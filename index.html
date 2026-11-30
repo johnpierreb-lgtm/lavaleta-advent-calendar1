@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>La Valeta Advent Calendar</title>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  background: #c91f32;
+  overflow-x: hidden;
+}
+
+/* CONTENEDOR */
+
+.calendar-container {
+  position: relative;
+  max-width: 900px;
+  margin: auto;
+}
+
+.cover {
+  width: 100%;
+  display: block;
+}
+
+/* PUERTAS */
+
+.doors{
+position:absolute;
+
+left:8.2%;
+top:67.9%;
+
+width:83.8%;
+height:21.0%;
+
+display:grid;
+
+grid-template-columns:repeat(8,1fr);
+grid-template-rows:repeat(3,1fr);
+
+column-gap:10px;
+row-gap:10px;
+}
+
+.door {
+  position: relative;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.door-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+
+  border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
+}
+
+.door-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.door-front {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: white;
+  font-weight: 700;
+  font-size: clamp(14px, 1.2vw, 24px);
+
+  /* FORMA DE IGLÚ */
+  border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
+
+  transform-origin: left center;
+
+  transition: transform .9s cubic-bezier(.4,.2,.2,1);
+
+  box-shadow: 0 4px 12px rgba(0,0,0,.25);
+}
+
+.door.open .door-front {
+  transform: rotateY(-110deg);
+}
+
+.locked .door-front {
+  filter: grayscale(1);
+  opacity: .8;
+  cursor: not-allowed;
+}
+
+/* MODAL */
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0,0,0,.92);
+
+  justify-content: center;
+  align-items: center;
+
+  z-index: 9999;
+  padding: 20px;
+}
+
+.modal img {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 20px;
+  animation: popup .6s ease;
+}
+@keyframes popup {
+  0% {
+    transform: scale(.5);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.close {
+  position: absolute;
+  right: 25px;
+  top: 10px;
+
+  font-size: 55px;
+  color: white;
+  cursor: pointer;
+}
+
+/* CONFETTI */
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* NIEVE */
+
+.snow {
+  position: fixed;
+  top: -10px;
+  color: white;
+  pointer-events: none;
+  animation: snowfall linear infinite;
+  z-index: 9000;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+/* MOVILES */
+
+@media (max-width: 600px) {
+
+  .doors {
+    gap: 4px;
+  }
+
+  .door-front {
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  .door-back {
+    border-radius: 5px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="calendar-container">
+
+  <img
+    src="Cover.png"
+    class="cover"
+    alt="La Valeta Advent Calendar"
+  >
+
+  <div class="doors" id="doors"></div>
+
+</div>
+
+<!-- MODAL -->
+
+<div class="modal" id="modal">
+
+  <span class="close" onclick="closeModal()">
+    &times;
+  </span>
+
+  <img id="modalImage" alt="Imagen del día">
+
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+
+/* =================================
+   SONIDO
+================================= */
+
+const bell = new Audio(
+  'https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'
+);
+
+bell.volume = 0.6;
+
+
+/* =================================
+   FECHA PERÚ
+================================= */
+
+const peruDate = new Date(
+  new Date().toLocaleString('en-US', {
+    timeZone: 'America/Lima'
+  })
+);
+
+const currentDay =
+  peruDate.getMonth() === 11
+    ? peruDate.getDate()
+    : 0;
+
+
+/* =================================
+   MODO PRUEBA
+================================= */
+
+const TEST_MODE = true;
+const TEST_DAY = 24;
+
+const availableDay = TEST_MODE
+  ? TEST_DAY
+  : currentDay;
+
+
+/* =================================
+   IMÁGENES
+================================= */
+
+const imageMap = {
+
+  1: 'Day 1.png',
+  2: 'Day 2.png',
+  3: 'Day 3.png',
+  4: 'Day 4.png',
+  5: 'Day 5.png',
+  6: 'Day 6 .png',
+  7: 'Day 7 .png',
+  8: 'Day 8 .png',
+  9: 'Day 9 .png',
+  10: 'Day 10.png',
+  11: 'Day 11.png',
+  12: 'Day 12.png',
+  13: 'Day 13.png',
+  14: 'Day 14.png',
+  15: 'Day 15.png',
+  16: 'Day 16.png',
+  17: 'Day 17.png',
+  18: 'Day 18.png',
+  19: 'Day 19.png',
+  20: 'Day 20.png',
+  21: 'Day 21.png',
+  22: 'Day 22.png',
+  23: 'Day 23.png',
+  24: 'Day 24.png'
+
+};
+
+
+/* =================================
+   COLORES
+================================= */
+
+const colors = [
+  '#1f8b4c',
+  '#202f6f',
+  '#9b194b',
+  '#e22b3f',
+  '#1f8b4c',
+  '#202f6f',
+  '#9b194b',
+  '#e22b3f'
+];
+
+
+/* =================================
+   GENERAR PUERTAS
+================================= */
+
+const doors = document.getElementById('doors');
+
+for (let i = 1; i <= 24; i++) {
+
+  const door = document.createElement('div');
+
+  door.className = 'door';
+
+  if (i > availableDay) {
+    door.classList.add('locked');
+  }
+
+  const color = colors[(i - 1) % 8];
+
+  door.innerHTML = `
+
+    <div class="door-back">
+
+      <img
+        src="${imageMap[i]}"
+        alt="Day ${i}"
+        loading="lazy"
+      >
+
+    </div>
+
+    <div
+      class="door-front"
+      style="background:${color}"
+    >
+      ${i}
+    </div>
+
+  `;
+
+
+  /* CLICK EN PUERTA */
+
+  door.addEventListener('click', () => {
+
+    if (i > availableDay) {
+
+      alert(
+        '🎅 Esta puerta estará disponible el ' +
+        i +
+        ' de diciembre.'
+      );
+
+      return;
+
+    }
+
+    // Evitar doble apertura
+    if (door.classList.contains('open')) {
+      return;
+    }
+
+    // Sonido
+    bell.currentTime = 0;
+
+    bell.play().catch(() => {});
+
+    // Confeti
+    launchConfetti();
+
+    // Animación
+    door.classList.add('open');
+
+    setTimeout(() => {
+
+      openModal(imageMap[i]);
+
+    }, 800);
+
+    setTimeout(() => {
+
+      door.classList.remove('open');
+
+    }, 1500);
+
+  });
+
+  doors.appendChild(door);
+
+}
+
+
+/* =================================
+   MODAL
+================================= */
+
+function openModal(img) {
+
+  const modal = document.getElementById('modal');
+
+  const modalImage = document.getElementById('modalImage');
+
+  modalImage.src = img;
+
+  modal.style.display = 'flex';
+
+}
+
+function closeModal() {
+
+  document.getElementById('modal').style.display = 'none';
+
+}
+
+
+/* CERRAR AL HACER CLICK FUERA */
+
+document.getElementById('modal').addEventListener('click', function(e) {
+
+  if (e.target === this) {
+    closeModal();
+  }
+
+});
+
+
+/* CERRAR CON ESC */
+
+document.addEventListener('keydown', function(e) {
+
+  if (e.key === 'Escape') {
+    closeModal();
+  }
+
+});
+
+
+/* =================================
+   CONFETTI
+================================= */
+
+const canvas = document.getElementById('confetti');
+
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+}
+
+resizeCanvas();
+
+window.addEventListener('resize', resizeCanvas);
+
+
+function launchConfetti() {
+
+  const particles = [];
+
+  for (let i = 0; i < 180; i++) {
+
+    particles.push({
+
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+
+      vx: (Math.random() - 0.5) * 14,
+      vy: (Math.random() - 0.5) * 14,
+
+      size: Math.random() * 8 + 3,
+
+      color: [
+        '#FFD700',
+        '#E22B3F',
+        '#1F8B4C',
+        '#202F6F',
+        '#FFFFFF'
+      ][Math.floor(Math.random() * 5)]
+
+    });
+
+  }
+
+  let anim;
+
+  function draw() {
+
+    ctx.clearRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    particles.forEach(p => {
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      p.vy += 0.15;
+
+      ctx.fillStyle = p.color;
+
+      ctx.fillRect(
+        p.x,
+        p.y,
+        p.size,
+        p.size
+      );
+
+    });
+
+    anim = requestAnimationFrame(draw);
+
+  }
+
+  draw();
+
+  setTimeout(() => {
+
+    cancelAnimationFrame(anim);
+
+    ctx.clearRect(
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+  }, 3000);
+
+}
+
+
+/* =================================
+   NIEVE
+================================= */
+
+for (let i = 0; i < 50; i++) {
+
+  const snow = document.createElement('div');
+
+  snow.className = 'snow';
+
+  snow.innerHTML = '❄';
+
+  snow.style.left = Math.random() * 100 + 'vw';
+
+  snow.style.opacity = Math.random();
+
+  snow.style.fontSize =
+    (12 + Math.random() * 24) + 'px';
+
+  snow.style.animationDuration =
+    (5 + Math.random() * 10) + 's';
+
+  snow.style.animationDelay =
+    (-Math.random() * 15) + 's';
+
+  document.body.appendChild(snow);
+
+}
+
+</script>
+
+</body>
+</html>
