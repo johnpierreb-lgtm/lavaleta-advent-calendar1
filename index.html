@@ -34,11 +34,15 @@ body {
     top: 15px;
     right: 15px;
     z-index: 10000;
+
     background: #FFD700;
     color: #000;
+
     border: none;
     border-radius: 25px;
+
     padding: 10px 18px;
+
     cursor: pointer;
     font-weight: bold;
 }
@@ -67,16 +71,23 @@ body {
 
 .doors {
     position: absolute;
+
     left: 8.2%;
     top: 67.9%;
+
     width: 83.8%;
     height: 21%;
+
     display: grid;
+
     grid-template-columns: repeat(8, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
+
     column-gap: 10px;
     row-gap: 10px;
+
     z-index: 10;
+
     pointer-events: auto;
 }
 
@@ -84,11 +95,15 @@ body {
 
 .door {
     position: relative;
+
     width: 100%;
     height: 100%;
+
     min-width: 0;
     min-height: 0;
+
     perspective: 1000px;
+
     cursor: pointer;
 }
 
@@ -97,15 +112,20 @@ body {
 .door-back {
     position: absolute;
     inset: 0;
+
     overflow: hidden;
+
     border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
+
     z-index: 1;
 }
 
 .door-back img {
     display: block;
+
     width: 100%;
     height: 100%;
+
     object-fit: cover;
 }
 
@@ -114,17 +134,28 @@ body {
 .door-front {
     position: absolute;
     inset: 0;
+
     display: flex;
+
     align-items: center;
     justify-content: center;
+
     color: white;
+
     font-weight: 700;
+
     font-size: clamp(14px, 1.5vw, 24px);
+
     border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
+
     transform-origin: left center;
+
     transition: transform .9s cubic-bezier(.4,.2,.2,1);
+
     box-shadow: 0 4px 12px rgba(0,0,0,.25);
+
     z-index: 2;
+
     backface-visibility: hidden;
 }
 
@@ -148,52 +179,71 @@ body {
 
 .modal {
     display: none;
+
     position: fixed;
     inset: 0;
+
     background: rgba(0,0,0,.92);
+
     justify-content: center;
     align-items: center;
+
     z-index: 9999;
+
     padding: 20px;
 }
 
 .modal img {
     display: block;
+
     width: 100%;
     max-width: 900px;
+
     height: auto;
     max-height: 90vh;
+
     object-fit: contain;
+
     border-radius: 20px;
+
     animation: popup .6s ease;
 }
 
 @keyframes popup {
+
     0% {
         transform: scale(.5);
         opacity: 0;
     }
+
     70% {
         transform: scale(1.08);
     }
+
     100% {
         transform: scale(1);
         opacity: 1;
     }
+
 }
 
 .close {
     position: absolute;
+
     right: 25px;
     top: 10px;
+
     font-size: 55px;
+
     color: white;
+
     cursor: pointer;
+
     z-index: 10001;
 }
 
 /* =================================
-   FUEGOS ARTIFICIALES
+   CONFETI
 ================================= */
 
 #fireworks {
@@ -211,17 +261,24 @@ body {
 
 .snow {
     position: fixed;
+
     top: -10px;
+
     color: white;
+
     pointer-events: none;
+
     animation: snowfall linear infinite;
+
     z-index: 9000;
 }
 
 @keyframes snowfall {
+
     to {
         transform: translateY(110vh);
     }
+
 }
 
 /* =================================
@@ -247,7 +304,9 @@ body {
     #musicBtn {
         top: 8px;
         right: 8px;
+
         padding: 8px 12px;
+
         font-size: 12px;
     }
 
@@ -308,12 +367,15 @@ body {
 </div>
 
 
-<!-- CANVAS DE FUEGOS ARTIFICIALES -->
+<!-- CONFETI -->
 
 <canvas id="fireworks"></canvas>
 
 
 <script>
+
+
+
 
 /* =================================
    MÚSICA CON CUALQUIER INTERACCIÓN
@@ -327,6 +389,8 @@ let musicStarted = false;
 
 music.volume = 0.25;
 
+// Actualizar botón
+
 function updateMusicButton() {
 
     musicBtn.textContent = musicPlaying
@@ -334,6 +398,8 @@ function updateMusicButton() {
         : '🎵 Música';
 
 }
+
+// Reproducir música
 
 async function startMusic() {
 
@@ -360,19 +426,27 @@ async function startMusic() {
 
 }
 
+// Activar con el primer toque o clic
+
 function firstInteraction() {
 
     if (!musicStarted) {
+
         startMusic();
+
     }
 
 }
+
+// Detectar interacción en toda la página
 
 document.addEventListener(
     'pointerdown',
     firstInteraction,
     { once: true }
 );
+
+// Botón de música
 
 musicBtn.addEventListener('click', async (event) => {
 
@@ -407,9 +481,12 @@ musicBtn.addEventListener('click', async (event) => {
 
 });
 
+// Sincronizar reproducción
+
 music.addEventListener('play', () => {
 
     musicPlaying = true;
+
     musicStarted = true;
 
     updateMusicButton();
@@ -425,6 +502,8 @@ music.addEventListener('pause', () => {
 });
 
 
+
+
 /* =================================
    SONIDO DE CAMPANAS
 ================================= */
@@ -435,9 +514,6 @@ const bell = new Audio(
 
 bell.volume = 0.6;
 
-   const fireworksSound = new Audio("fuegos artificiales.mp3");
-
-fireworksSound.volume = 0.8;
 
 /* =================================
    FECHA DE PERÚ
@@ -448,6 +524,7 @@ function getPeruDate() {
     const parts = new Intl.DateTimeFormat('en-US', {
 
         timeZone: 'America/Lima',
+
         day: 'numeric',
         month: 'numeric'
 
@@ -551,11 +628,17 @@ for (let i = 1; i <= 24; i++) {
 
     door.className = 'door';
 
+    // Bloquear días futuros
+
     if (i > availableDay) {
+
         door.classList.add('locked');
+
     }
 
     const color = colors[(i - 1) % colors.length];
+
+    // Crear contenido de la puerta
 
     door.innerHTML = `
 
@@ -587,6 +670,8 @@ for (let i = 1; i <= 24; i++) {
 
     door.addEventListener('click', () => {
 
+        // Comprobar si está bloqueada
+
         if (i > availableDay) {
 
             alert(
@@ -599,18 +684,22 @@ for (let i = 1; i <= 24; i++) {
 
         }
 
+        // Evitar doble apertura
+
         if (door.classList.contains('open')) {
+
             return;
+
         }
 
-        // Sonido de campanas
+        // Sonido
 
         bell.currentTime = 0;
 
         bell.play().catch(() => {});
 
 
-        // FUEGOS ARTIFICIALES
+        // Confeti
 
         launchFireworks();
 
@@ -640,13 +729,16 @@ for (let i = 1; i <= 24; i++) {
     });
 
 
+    // IMPORTANTE:
+    // Añadir cada puerta a la cuadrícula
+
     doors.appendChild(door);
 
 }
 
 
 /* =================================
-   COMPROBAR PUERTAS
+   COMPROBAR QUE SE CREARON LAS PUERTAS
 ================================= */
 
 console.log(
@@ -688,29 +780,44 @@ function openModal(img) {
 
 }
 
+
 function closeModal() {
 
     document.getElementById('modal').style.display = 'none';
 
 }
 
+
+// Botón cerrar
+
 document.getElementById('closeBtn').addEventListener('click', closeModal);
+
+
+// Cerrar al pulsar fuera de la imagen
 
 document.getElementById('modal').addEventListener('click', function(e) {
 
     if (e.target === this) {
+
         closeModal();
+
     }
 
 });
+
+
+// Cerrar con ESC
 
 document.addEventListener('keydown', function(e) {
 
     if (e.key === 'Escape') {
+
         closeModal();
+
     }
 
 });
+
 
 
 /* =================================
@@ -721,12 +828,9 @@ const canvas = document.getElementById('fireworks');
 const ctx = canvas.getContext('2d');
 
 let fireworksAnimation = null;
-let fireworksTimeouts = [];
+let fireworksTimeout = null;
 
 let particles = [];
-
-
-// Adaptar canvas a la pantalla
 
 function resizeCanvas() {
 
@@ -747,19 +851,15 @@ resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
 
-// Colores de los fuegos artificiales
+// Colores navideños
 
 const fireworkColors = [
-
     '#FFD700',
     '#FF3333',
     '#00FF88',
     '#FFFFFF',
     '#FF69B4',
-    '#00BFFF',
-    '#FFA500',
-    '#DA70D6'
-
+    '#00BFFF'
 ];
 
 
@@ -771,13 +871,13 @@ function createExplosion(x, y) {
         Math.floor(Math.random() * fireworkColors.length)
     ];
 
-    const count = 100;
+    const count = 90;
 
     for (let i = 0; i < count; i++) {
 
         const angle = Math.random() * Math.PI * 2;
 
-        const speed = Math.random() * 5 + 2;
+        const speed = Math.random() * 5 + 1;
 
         particles.push({
 
@@ -789,7 +889,7 @@ function createExplosion(x, y) {
 
             alpha: 1,
 
-            radius: Math.random() * 2.5 + 1,
+            radius: Math.random() * 3 + 1,
 
             color: color
 
@@ -800,164 +900,128 @@ function createExplosion(x, y) {
 }
 
 
-// Animar partículas
-
-function animateFireworks() {
-
-    ctx.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-
-        const p = particles[i];
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        p.vy += 0.035;
-
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-
-        p.alpha -= 0.009;
-
-        if (p.alpha <= 0) {
-
-            particles.splice(i, 1);
-
-            continue;
-
-        }
-
-        ctx.globalAlpha = p.alpha;
-
-        ctx.beginPath();
-
-        ctx.arc(
-            p.x,
-            p.y,
-            p.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = p.color;
-
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = p.color;
-
-        ctx.fill();
-
-    }
-
-    ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
-
-    if (particles.length > 0) {
-
-        fireworksAnimation = requestAnimationFrame(
-            animateFireworks
-        );
-
-    } else {
-
-        fireworksAnimation = null;
-
-        ctx.clearRect(
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-        );
-
-    }
-
-}
-
-
 // Lanzar fuegos artificiales
 
 function launchFireworks() {
 
-// Sonido de fuegos artificiales
-
-fireworksSound.pause();
-fireworksSound.currentTime = 0;
-
-fireworksSound.play().catch(() => {});
-
-    // Detener animación anterior
-
     if (fireworksAnimation) {
-
         cancelAnimationFrame(fireworksAnimation);
-
-        fireworksAnimation = null;
-
     }
 
-    // Limpiar temporizadores anteriores
-
-    fireworksTimeouts.forEach(clearTimeout);
-
-    fireworksTimeouts = [];
+    if (fireworksTimeout) {
+        clearTimeout(fireworksTimeout);
+    }
 
     particles = [];
-
-    ctx.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
 
     const width = window.innerWidth;
     const height = window.innerHeight;
 
+    // Tres explosiones en diferentes posiciones
 
-    // PRIMERA RONDA
+    createExplosion(
+        width * 0.25,
+        height * 0.35
+    );
 
-    createExplosion(width * 0.25, height * 0.30);
+    createExplosion(
+        width * 0.75,
+        height * 0.30
+    );
 
-    createExplosion(width * 0.75, height * 0.30);
-
-    createExplosion(width * 0.50, height * 0.45);
-
-
-    // SEGUNDA RONDA
-
-    fireworksTimeouts.push(setTimeout(() => {
-
-        createExplosion(width * 0.35, height * 0.25);
-
-        createExplosion(width * 0.65, height * 0.35);
-
-    }, 450));
+    createExplosion(
+        width * 0.50,
+        height * 0.45
+    );
 
 
-    // TERCERA RONDA
+    function animate() {
 
-    fireworksTimeouts.push(setTimeout(() => {
+        ctx.clearRect(
+            0,
+            0,
+            width,
+            height
+        );
 
-        createExplosion(width * 0.15, height * 0.45);
+        particles.forEach((p, index) => {
 
-        createExplosion(width * 0.85, height * 0.45);
+            p.x += p.vx;
+            p.y += p.vy;
 
-        createExplosion(width * 0.50, height * 0.20);
+            p.vy += 0.035;
 
-    }, 900));
+            p.vx *= 0.99;
+            p.vy *= 0.99;
 
+            p.alpha -= 0.012;
 
-    // INICIAR ANIMACIÓN
+            ctx.globalAlpha = Math.max(0, p.alpha);
 
-    animateFireworks();
+            ctx.beginPath();
+
+            ctx.arc(
+                p.x,
+                p.y,
+                p.radius,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = p.color;
+
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = p.color;
+
+            ctx.fill();
+
+            if (p.alpha <= 0) {
+                particles.splice(index, 1);
+            }
+
+        });
+
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        if (particles.length > 0) {
+
+            fireworksAnimation = requestAnimationFrame(animate);
+
+        } else {
+
+            fireworksAnimation = null;
+
+            ctx.clearRect(
+                0,
+                0,
+                width,
+                height
+            );
+
+        }
+
+    }
+
+    animate();
+
+    // Segunda ronda de explosiones
+
+    setTimeout(() => {
+
+        createExplosion(
+            width * 0.35,
+            height * 0.25
+        );
+
+        createExplosion(
+            width * 0.65,
+            height * 0.40
+        );
+
+    }, 450);
 
 }
-
 
 /* =================================
    NIEVE
@@ -976,12 +1040,15 @@ for (let i = 0; i < 50; i++) {
     snow.style.opacity = Math.random();
 
     snow.style.fontSize =
+
         (12 + Math.random() * 24) + 'px';
 
     snow.style.animationDuration =
+
         (5 + Math.random() * 10) + 's';
 
     snow.style.animationDelay =
+
         (-Math.random() * 15) + 's';
 
     document.body.appendChild(snow);
