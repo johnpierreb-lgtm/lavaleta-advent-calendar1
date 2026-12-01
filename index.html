@@ -435,6 +435,9 @@ const bell = new Audio(
 
 bell.volume = 0.6;
 
+   const fireworksSound = new Audio("fuegos artificiales.mp3");
+
+fireworksSound.volume = 0.8;
 
 /* =================================
    FECHA DE PERÚ
@@ -879,6 +882,13 @@ function animateFireworks() {
 // Lanzar fuegos artificiales
 
 function launchFireworks() {
+
+// Sonido de fuegos artificiales
+
+fireworksSound.pause();
+fireworksSound.currentTime = 0;
+
+fireworksSound.play().catch(() => {});
 
     // Detener animación anterior
 
