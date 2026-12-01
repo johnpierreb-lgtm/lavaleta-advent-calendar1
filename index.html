@@ -246,12 +246,12 @@ body {
    CONFETI
 ================================= */
 
-#confetti {
+#fireworks {
     position: fixed;
     inset: 0;
-
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-
     z-index: 9998;
 }
 
@@ -369,7 +369,7 @@ body {
 
 <!-- CONFETI -->
 
-<canvas id="confetti"></canvas>
+<canvas id="fireworks"></canvas>
 
 
 <script>
@@ -701,7 +701,7 @@ for (let i = 1; i <= 24; i++) {
 
         // Confeti
 
-        launchConfetti();
+        launchFireworks();
 
 
         // Animación de apertura
@@ -819,29 +819,27 @@ document.addEventListener('keydown', function(e) {
 });
 
 
+
 /* =================================
-   CONFETI
+   FUEGOS ARTIFICIALES
 ================================= */
 
-const canvas = document.getElementById('confetti');
-
+const canvas = document.getElementById('fireworks');
 const ctx = canvas.getContext('2d');
 
-let confettiAnimation = null;
+let fireworksAnimation = null;
+let fireworksTimeout = null;
 
-let confettiTimeout = null;
-
+let particles = [];
 
 function resizeCanvas() {
 
     const dpr = window.devicePixelRatio || 1;
 
     canvas.width = window.innerWidth * dpr;
-
     canvas.height = window.innerHeight * dpr;
 
     canvas.style.width = window.innerWidth + 'px';
-
     canvas.style.height = window.innerHeight + 'px';
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -853,113 +851,177 @@ resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
 
 
-function launchConfetti() {
+// Colores navideños
 
-    const particles = [];
-
-    if (confettiAnimation) {
-
-        cancelAnimationFrame(confettiAnimation);
-
-    }
-
-    if (confettiTimeout) {
-
-        clearTimeout(confettiTimeout);
-
-    }
+const fireworkColors = [
+    '#FFD700',
+    '#FF3333',
+    '#00FF88',
+    '#FFFFFF',
+    '#FF69B4',
+    '#00BFFF'
+];
 
 
-    for (let i = 0; i < 180; i++) {
+// Crear explosión
+
+function createExplosion(x, y) {
+
+    const color = fireworkColors[
+        Math.floor(Math.random() * fireworkColors.length)
+    ];
+
+    const count = 90;
+
+    for (let i = 0; i < count; i++) {
+
+        const angle = Math.random() * Math.PI * 2;
+
+        const speed = Math.random() * 5 + 1;
 
         particles.push({
 
-            x: window.innerWidth / 2,
+            x: x,
+            y: y,
 
-            y: window.innerHeight / 2,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
 
-            vx: (Math.random() - 0.5) * 14,
+            alpha: 1,
 
-            vy: (Math.random() - 0.5) * 14,
+            radius: Math.random() * 3 + 1,
 
-            size: Math.random() * 8 + 3,
-
-            color: [
-
-                '#FFD700',
-                '#E22B3F',
-                '#1F8B4C',
-                '#202F6F',
-                '#FFFFFF'
-
-            ][Math.floor(Math.random() * 5)]
+            color: color
 
         });
 
     }
-
-
-    function draw() {
-
-        ctx.clearRect(
-
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-
-        );
-
-
-        particles.forEach(p => {
-
-            p.x += p.vx;
-
-            p.y += p.vy;
-
-            p.vy += 0.15;
-
-            ctx.fillStyle = p.color;
-
-            ctx.fillRect(
-
-                p.x,
-                p.y,
-                p.size,
-                p.size
-
-            );
-
-        });
-
-
-        confettiAnimation = requestAnimationFrame(draw);
-
-    }
-
-
-    draw();
-
-
-    confettiTimeout = setTimeout(() => {
-
-        cancelAnimationFrame(confettiAnimation);
-
-        confettiAnimation = null;
-
-        ctx.clearRect(
-
-            0,
-            0,
-            window.innerWidth,
-            window.innerHeight
-
-        );
-
-    }, 3000);
 
 }
 
+
+// Lanzar fuegos artificiales
+
+function launchFireworks() {
+
+    if (fireworksAnimation) {
+        cancelAnimationFrame(fireworksAnimation);
+    }
+
+    if (fireworksTimeout) {
+        clearTimeout(fireworksTimeout);
+    }
+
+    particles = [];
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    // Tres explosiones en diferentes posiciones
+
+    createExplosion(
+        width * 0.25,
+        height * 0.35
+    );
+
+    createExplosion(
+        width * 0.75,
+        height * 0.30
+    );
+
+    createExplosion(
+        width * 0.50,
+        height * 0.45
+    );
+
+
+    function animate() {
+
+        ctx.clearRect(
+            0,
+            0,
+            width,
+            height
+        );
+
+        particles.forEach((p, index) => {
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            p.vy += 0.035;
+
+            p.vx *= 0.99;
+            p.vy *= 0.99;
+
+            p.alpha -= 0.012;
+
+            ctx.globalAlpha = Math.max(0, p.alpha);
+
+            ctx.beginPath();
+
+            ctx.arc(
+                p.x,
+                p.y,
+                p.radius,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = p.color;
+
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = p.color;
+
+            ctx.fill();
+
+            if (p.alpha <= 0) {
+                particles.splice(index, 1);
+            }
+
+        });
+
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
+
+        if (particles.length > 0) {
+
+            fireworksAnimation = requestAnimationFrame(animate);
+
+        } else {
+
+            fireworksAnimation = null;
+
+            ctx.clearRect(
+                0,
+                0,
+                width,
+                height
+            );
+
+        }
+
+    }
+
+    animate();
+
+    // Segunda ronda de explosiones
+
+    setTimeout(() => {
+
+        createExplosion(
+            width * 0.35,
+            height * 0.25
+        );
+
+        createExplosion(
+            width * 0.65,
+            height * 0.40
+        );
+
+    }, 450);
+
+}
 
 /* =================================
    NIEVE
