@@ -375,8 +375,9 @@ body {
 <script>
 
 
+
 /* =================================
-   MÚSICA AUTOMÁTICA
+   MÚSICA: ACTIVAR CON CUALQUIER TOQUE
 ================================= */
 
 const music = document.getElementById('bgMusic');
@@ -386,9 +387,11 @@ let musicPlaying = false;
 
 music.volume = 0.25;
 
-// Intentar reproducir al abrir la página
+// Activar música
 
 async function startMusic() {
+
+    if (musicPlaying) return;
 
     try {
 
@@ -400,27 +403,42 @@ async function startMusic() {
 
     } catch (error) {
 
-        musicPlaying = false;
-
-        musicBtn.textContent = '🎵 Activar Música';
+        console.log('No se pudo iniciar la música');
 
     }
 
 }
 
-// Reproducción automática
+// Primer toque o clic en cualquier parte de la pantalla
 
-window.addEventListener('load', startMusic);
-
-// Botón de música
-
-musicBtn.addEventListener('click', async () => {
+function activateMusic() {
 
     if (!musicPlaying) {
+        startMusic();
+    }
 
-        await startMusic();
+}
 
-    } else {
+// Detectar cualquier toque en móviles
+
+document.addEventListener('touchstart', activateMusic, {
+    once: true,
+    passive: true
+});
+
+// Detectar cualquier clic en ordenador
+
+document.addEventListener('click', activateMusic, {
+    once: true
+});
+
+// Botón para detener o activar música
+
+musicBtn.addEventListener('click', async (e) => {
+
+    e.stopPropagation();
+
+    if (musicPlaying) {
 
         music.pause();
 
@@ -428,7 +446,21 @@ musicBtn.addEventListener('click', async () => {
 
         musicBtn.textContent = '🎵 Activar Música';
 
+    } else {
+
+        await startMusic();
+
     }
+
+});
+
+// Sincronizar estado
+
+music.addEventListener('play', () => {
+
+    musicPlaying = true;
+
+    musicBtn.textContent = '🔇 Detener Música';
 
 });
 
@@ -440,13 +472,6 @@ music.addEventListener('pause', () => {
 
 });
 
-music.addEventListener('play', () => {
-
-    musicPlaying = true;
-
-    musicBtn.textContent = '🔇 Detener Música';
-
-});
 
 
 
