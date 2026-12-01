@@ -374,47 +374,80 @@ body {
 
 <script>
 
+
 /* =================================
-   MÚSICA
+   MÚSICA AUTOMÁTICA
 ================================= */
 
 const music = document.getElementById('bgMusic');
-
 const musicBtn = document.getElementById('musicBtn');
 
 let musicPlaying = false;
+
+music.volume = 0.25;
+
+// Intentar reproducir al abrir la página
+
+async function startMusic() {
+
+    try {
+
+        await music.play();
+
+        musicPlaying = true;
+
+        musicBtn.textContent = '🔇 Detener Música';
+
+    } catch (error) {
+
+        musicPlaying = false;
+
+        musicBtn.textContent = '🎵 Activar Música';
+
+    }
+
+}
+
+// Reproducción automática
+
+window.addEventListener('load', startMusic);
+
+// Botón de música
 
 musicBtn.addEventListener('click', async () => {
 
     if (!musicPlaying) {
 
-        music.volume = 0.25;
-
-        try {
-
-            await music.play();
-
-            musicBtn.textContent = '🔇 Detener Música';
-
-            musicPlaying = true;
-
-        } catch (error) {
-
-            alert('No se pudo reproducir la música. Comprueba el archivo MP3.');
-
-        }
+        await startMusic();
 
     } else {
 
         music.pause();
 
-        musicBtn.textContent = '🎵 Música';
-
         musicPlaying = false;
+
+        musicBtn.textContent = '🎵 Activar Música';
 
     }
 
 });
+
+music.addEventListener('pause', () => {
+
+    musicPlaying = false;
+
+    musicBtn.textContent = '🎵 Activar Música';
+
+});
+
+music.addEventListener('play', () => {
+
+    musicPlaying = true;
+
+    musicBtn.textContent = '🔇 Detener Música';
+
+});
+
 
 
 /* =================================
