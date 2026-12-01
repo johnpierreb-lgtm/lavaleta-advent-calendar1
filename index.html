@@ -376,67 +376,81 @@ body {
 
 
 
+
 /* =================================
-   MÚSICA: ACTIVAR CON CUALQUIER TOQUE
+   MÚSICA CON CUALQUIER INTERACCIÓN
 ================================= */
 
 const music = document.getElementById('bgMusic');
 const musicBtn = document.getElementById('musicBtn');
 
 let musicPlaying = false;
+let musicStarted = false;
 
 music.volume = 0.25;
 
-// Activar música
+// Actualizar botón
+
+function updateMusicButton() {
+
+    musicBtn.textContent = musicPlaying
+        ? '🔇 Música'
+        : '🎵 Música';
+
+}
+
+// Reproducir música
 
 async function startMusic() {
 
-    if (musicPlaying) return;
+    if (musicStarted) return;
 
     try {
 
         await music.play();
 
+        musicStarted = true;
         musicPlaying = true;
 
-        musicBtn.textContent = '🔇 Detener Música';
+        updateMusicButton();
 
     } catch (error) {
 
-        console.log('No se pudo iniciar la música');
+        console.error('Error al reproducir:', error);
+
+        musicPlaying = false;
+
+        updateMusicButton();
 
     }
 
 }
 
-// Primer toque o clic en cualquier parte de la pantalla
+// Activar con el primer toque o clic
 
-function activateMusic() {
+function firstInteraction() {
 
-    if (!musicPlaying) {
+    if (!musicStarted) {
+
         startMusic();
+
     }
 
 }
 
-// Detectar cualquier toque en móviles
+// Detectar interacción en toda la página
 
-document.addEventListener('touchstart', activateMusic, {
-    once: true,
-    passive: true
-});
+document.addEventListener(
+    'pointerdown',
+    firstInteraction,
+    { once: true }
+);
 
-// Detectar cualquier clic en ordenador
+// Botón de música
 
-document.addEventListener('click', activateMusic, {
-    once: true
-});
+musicBtn.addEventListener('click', async (event) => {
 
-// Botón para detener o activar música
-
-musicBtn.addEventListener('click', async (e) => {
-
-    e.stopPropagation();
+    event.stopPropagation();
 
     if (musicPlaying) {
 
@@ -444,23 +458,38 @@ musicBtn.addEventListener('click', async (e) => {
 
         musicPlaying = false;
 
-        musicBtn.textContent = '🎵 Activar Música';
+        updateMusicButton();
 
     } else {
 
-        await startMusic();
+        try {
+
+            await music.play();
+
+            musicStarted = true;
+            musicPlaying = true;
+
+            updateMusicButton();
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
 
     }
 
 });
 
-// Sincronizar estado
+// Sincronizar reproducción
 
 music.addEventListener('play', () => {
 
     musicPlaying = true;
 
-    musicBtn.textContent = '🔇 Detener Música';
+    musicStarted = true;
+
+    updateMusicButton();
 
 });
 
@@ -468,7 +497,7 @@ music.addEventListener('pause', () => {
 
     musicPlaying = false;
 
-    musicBtn.textContent = '🎵 Activar Música';
+    updateMusicButton();
 
 });
 
