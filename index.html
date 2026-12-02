@@ -18,15 +18,13 @@ body { background: #c91f32; overflow-x: hidden; }
 .door.open .door-front { transform: rotateY(-110deg); }
 .locked .door-front { filter: grayscale(1); opacity: .85; cursor: not-allowed; }
 .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
-.modal img { display: block; width: 100%; max-width: 900px; height: auto; max-height: 90vh; object-fit: contain; border-radius: 20px; animation: popup .6s ease; cursor: pointer; }
+.modal img { display: block; width: 100%; max-width: 900px; height: auto; max-height: 78vh; object-fit: contain; border-radius: 20px; animation: popup .6s ease; cursor: pointer; }
 @keyframes popup { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
 .close { position: absolute; right: 25px; top: 10px; font-size: 55px; color: white; cursor: pointer; z-index: 10001; }
 #fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; }
 .snow { position: fixed; top: -10px; color: white; pointer-events: none; animation: snowfall linear infinite; z-index: 9000; }
 @keyframes snowfall { to { transform: translateY(110vh); } }
-.hint { text-align: center; color: #fff; font-size: 13px; margin-top: 10px; opacity: .85; }
-
-/* ===== POP-UP DISEÑO QUE TE GUSTA ===== */
+.open-challenge-btn { display: block; width: 100%; max-width: 900px; margin: 14px auto 0; background: #00b8c4; color: #fff; border: none; padding: 16px; border-radius: 14px; font-weight: 800; font-size: 18px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,184,196,.5); }
 .challenge-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); justify-content: center; align-items: flex-start; z-index: 10002; padding: 15px; overflow-y: auto; }
 .challenge-card { background: #fff; width: 100%; max-width: 460px; border-radius: 20px; padding: 24px; margin: 20px auto; animation: popup .4s ease; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
 .challenge-card h2 { text-align: center; font-size: 19px; color: #111; line-height: 1.3; }
@@ -60,9 +58,7 @@ body { background: #c91f32; overflow-x: hidden; }
 <audio id="bgMusic" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
 <button id="musicBtn">🎵 Música</button>
 <div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
-<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center"><img id="modalImage"><p class="hint">👆 Toca la imagen para subir tu foto de este reto</p></div></div>
-
-<!-- POP-UP CON TU DISEÑO -->
+<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><img id="modalImage"><button id="openChallengeBtn" class="open-challenge-btn">✨ Participar en este reto</button><p style="color:#fff; font-size:13px; margin-top:8px; opacity:.85">También puedes tocar la imagen</p></div></div>
 <div class="challenge-modal" id="challengeModal">
   <div class="challenge-card">
     <span class="challenge-close" id="challengeClose">&times;</span>
@@ -72,33 +68,7 @@ body { background: #c91f32; overflow-x: hidden; }
     <img id="challengeImg" class="challenge-preview">
     <form id="wallForm">
       <label class="title">¿Qué actividad realizaste?</label>
-      <select id="actividad" required>
-      <option value="">Elige el día...</option>
-      <option>Día 1 - The Christmas Kick-Off</option>
-      <option>Día 2 - Good Karma</option>
-      <option>Día 3 - Gaming Trivia</option>
-      <option>Día 4 - Passion for Gaming</option>
-      <option>Día 5 - Our Values in Action</option>
-      <option>Día 6 - Emoji Christmas</option>
-      <option>Día 7 - The Fair Play Challenge</option>
-      <option>Día 8 - The Mystery Teammate</option>
-      <option>Día 9 - Christmas Bingo</option>
-      <option>Día 10 - The Compliment & Gratitude Box</option>
-      <option>Día 11 - The Random Act of Appreciation</option>
-      <option>Día 12 - The La Valeta Awards</option>
-      <option>Día 13 - Two Truths & a Lie</option>
-      <option>Día 14 - The Kindness Quest</option>
-      <option>Día 15 - Gaming Challenge</option>
-      <option>Día 16 - The Year in Review</option>
-      <option>Día 17 - The Power of Teamwork</option>
-      <option>Día 18 - Christmas Playlist</option>
-      <option>Día 19 - The Golden Rule</option>
-      <option>Día 20 - Guess the Baby</option>
-      <option>Día 21 - The Christmas Meme</option>
-      <option>Día 22 - The Future Quest</option>
-      <option>Día 23 - Festive Randomizer</option>
-      <option>Día 24 - The Final Boss</option>
-      </select>
+      <select id="actividad" required><option value="">Elige el día...</option><option>Día 1 - The Christmas Kick-Off</option><option>Día 2 - Good Karma</option><option>Día 3 - Gaming Trivia</option><option>Día 4 - Passion for Gaming</option><option>Día 5 - Our Values in Action</option><option>Día 6 - Emoji Christmas</option><option>Día 7 - The Fair Play Challenge</option><option>Día 8 - The Mystery Teammate</option><option>Día 9 - Christmas Bingo</option><option>Día 10 - The Compliment & Gratitude Box</option><option>Día 11 - The Random Act of Appreciation</option><option>Día 12 - The La Valeta Awards</option><option>Día 13 - Two Truths & a Lie</option><option>Día 14 - The Kindness Quest</option><option>Día 15 - Gaming Challenge</option><option>Día 16 - The Year in Review</option><option>Día 17 - The Power of Teamwork</option><option>Día 18 - Christmas Playlist</option><option>Día 19 - The Golden Rule</option><option>Día 20 - Guess the Baby</option><option>Día 21 - The Christmas Meme</option><option>Día 22 - The Future Quest</option><option>Día 23 - Festive Randomizer</option><option>Día 24 - The Final Boss</option></select>
       <label class="title">¿Qué quieres compartir?</label>
       <label class="radio-row"><input type="radio" name="tipo" value="Una fotografía"> 📷 Una fotografía</label>
       <label class="radio-row"><input type="radio" name="tipo" value="Mi experiencia"> 💭 Mi experiencia</label>
@@ -113,12 +83,11 @@ body { background: #c91f32; overflow-x: hidden; }
     </form>
   </div>
 </div>
-
 <div class="wall-section"><div class="wall-box"><h2>🎄 TEAM WORK WALL</h2><p style="text-align:center;color:#666;font-size:13px">Fotos que ya subió el equipo</p><div id="wallGrid" class="wall-grid"></div></div></div>
 <canvas id="fireworks"></canvas>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIkEh9eybCiBj_-9OuKjUxoslmGWPX74wqNOTU8H-CmkFq8AoFuXJwfd1bSDwzw3EtUA/exec";
-const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Reto del día',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
+const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
 let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
@@ -141,7 +110,9 @@ function closeModal(){ document.getElementById('modal').style.display='none'; }
 document.getElementById('closeBtn').addEventListener('click', closeModal);
 document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeModal(); closeChallenge(); } });
-document.getElementById('modalImage').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('actividad').value = activities[currentDayOpened] || ''; document.getElementById('challengeImg').src = currentImgOpened; document.getElementById('challengeModal').style.display='flex'; });
+function openChallenge(){ document.getElementById('actividad').value = activities[currentDayOpened] || ''; document.getElementById('challengeImg').src = currentImgOpened; document.getElementById('challengeModal').style.display='flex'; }
+document.getElementById('modalImage').addEventListener('click', (e)=>{ e.stopPropagation(); openChallenge(); });
+document.getElementById('openChallengeBtn').addEventListener('click', (e)=>{ e.stopPropagation(); openChallenge(); });
 function closeChallenge(){ document.getElementById('challengeModal').style.display='none'; }
 document.getElementById('challengeClose').addEventListener('click', closeChallenge);
 document.getElementById('challengeModal').addEventListener('click', function(e){ if(e.target===this) closeChallenge(); });
