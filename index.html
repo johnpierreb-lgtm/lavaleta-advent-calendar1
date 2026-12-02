@@ -86,7 +86,7 @@ body { background: #c91f32; overflow-x: hidden; }
 <div class="wall-section"><div class="wall-box"><h2>🎄 TEAM WORK WALL</h2><p style="text-align:center;color:#666;font-size:13px">Fotos que ya subió el equipo</p><div id="wallGrid" class="wall-grid"></div></div></div>
 <canvas id="fireworks"></canvas>
 <script>
-const SCRIPT_URL = "const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw69Wjte5wysvkl_BnCyfdDRfs0W_Im5F-aRApguIKX2qxOZUaY-L1dPlqOI5r7iamhuQ/exec"";
+const SCRIPT_URL = "const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw69Wjte5wysvkl_BnCyfdDRfs0W_Im5F-aRApguIKX2qxOZUaY-L1dPlqOI5r7iamhuQ/exec";
 const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
@@ -149,6 +149,8 @@ async function loadWall(){
     }).join('') || '<p style="text-align:center;color:#999">Aún no hay fotos. ¡Sé la primera!</p>';
   }catch(e){
     console.log('Error mural', e);
+
+    
   }
 }
 loadWall();
