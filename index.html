@@ -52,6 +52,11 @@ body { background: #c91f32; overflow-x: hidden; }
 .wall-card b { font-size: 14px; }
 .wall-card span { display: block; font-size: 12px; color: #666; }
 @media (max-width: 600px) { .doors { column-gap: 4px; row-gap: 4px; } .door-front { border-radius: 5px; font-size: 11px; } .door-back { border-radius: 5px; } .wall-grid { grid-template-columns: 1fr; } }
+#teamWorkMosaic{display:grid;grid-template-columns:repeat(23,1fr);gap:3px;max-width:900px;margin:15px auto}
+.mosaic-cell{aspect-ratio:1/1;background:#f3e2e2;border-radius:4px;overflow:hidden}
+.mosaic-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.mosaic-cell.empty{background:transparent}
+@media(max-width:600px){#teamWorkMosaic{gap:2px}}
 </style>
 </head>
 <body>
@@ -83,12 +88,10 @@ body { background: #c91f32; overflow-x: hidden; }
     </form>
   </div>
 </div>
-<div class="wall-section"><div class="wall-box"><h2>🎄 TEAM WORK WALL</h2><p style="text-align:center;color:#666;font-size:13px">Fotos que ya subió el equipo</p>
-<p id="wallStatus" style="text-align:center;color:#999;font-size:13px;margin:8px 0">Cargando fotos...</p>
-<div id="wallGrid" class="wall-grid"></div></div></div>
+<div class="wall-section"><div class="wall-box"><h2>✨ La Valeta Christmas Wall ✨</h2><p style="text-align:center;color:#666;font-size:13px"></p><div id="teamWorkMosaic"></div><div id="wallGrid" class="wall-grid" style="display:none"></div></div></div>
 <canvas id="fireworks"></canvas>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIkEh9eybCiBj_-9OuKjUxoslmGWPX74wqNOTU8H-CmkFq8AoFuXJwfd1bSDwzw3EtUA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
@@ -142,40 +145,77 @@ function toDirect(url){
   const id = getId(url);
   return id ? 'https://drive.google.com/uc?export=view&id=' + id : url;
 }
-
+const TEAMWORK_MAP = [
+"11111011111001110010001",
+"00100010000010001011011",
+"00100010000010001010101",
+"00100011110011111010101",
+"00100010000010001010001",
+"00100010000010001010001",
+"00100011111010001010001",
+"00000000000000000000000",
+"10001001110011110010001",
+"10001010001010001010010",
+"10001010001010001010100",
+"10101010001011110011000",
+"10101010001010100010100",
+"11011010001010010010010",
+"10001001110010001010001",
+];
 async function loadWall(){
-  const grid = document.getElementById('wallGrid');
   const st = document.getElementById('wallStatus');
+  function setStatus(t){ if(st) st.textContent = t; }
+  const mosaic = document.getElementById('teamWorkMosaic');
+  // --- BLOQUEO HASTA EL 24 DE DICIEMBRE ---
+  const hoy = getPeruDate();
+  const esDiaRevelacion = (hoy.month === 12 && hoy.day >= 24);
+  if(!esDiaRevelacion){
+    const faltan = hoy.month === 12 ? (24 - hoy.day) : '...';
+    const textoFaltan = hoy.month === 12 ? `Faltan ${faltan} días ⏳` : `Se revelará el 24 de Diciembre 🎄`;
+    mosaic.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align:center; background:#fff8f0; border:2px dashed #e2b84d; border-radius:16px; padding:30px 15px;">
+        <div style="font-size:50px">🔒</div>
+        <h3 style="color:#c91f32; margin:10px 0 5px;">¡Sorpresa en construcción!</h3>
+        <p style="color:#999; font-size:13px; margin-top:8px;">${textoFaltan}</p>
+      </div>`;
+    return;
+  }
+  // --- FIN BLOQUEO ---
   try{
-    const r = await fetch(SCRIPT_URL);
+    const r = await fetch(SCRIPT_URL + "?t=" + Date.now());
     let rows = await r.json();
-    // Si tu Apps Script devuelve {data:[...]} en vez de [...]
     if(rows && rows.data) rows = rows.data;
     if(!Array.isArray(rows)) rows = [];
-    console.log('MURAL:', rows);
-
     if(rows.length === 0){
-      st.textContent = 'Aún no hay fotos. ¡Sé la primera!';
-      grid.innerHTML = '';
+      setStatus('Aún no hay fotos. ¡Sé la primera!');
       return;
     }
-    st.textContent = rows.length + ' fotos en el mural';
-    grid.innerHTML = rows.slice().reverse().map(x => {
-      // Lee CUALQUIER nombre de columna que tengas en tu Excel
-      const actividad = x.actividad || x.Actividad || x['Actividad'] || x['ACTIVIDAD'] || '';
-      const tipo = x.tipo || x.Tipo || '';
-      const experiencia = x.experiencia || x.Experiencia || x['¿Cómo te sentiste?'] || '';
-      const foto = x.foto || x.Foto || x['Link Foto'] || x['link foto'] || x.LinkFoto || x.link || x.Link || x.url || x.URL || x['Foto URL'] || '';
+    setStatus(rows.length + ' fotos formando TEAM WORK');
+    const fotos = rows.map(x=>{
+      const actividad = x.actividad || x.Actividad || '';
+      const foto = x.foto || x.Foto || x['Link Foto'] || x.link || '';
       const thumb = toThumb(foto);
       const direct = toDirect(foto);
-      return `<div class="wall-card">
-        ${foto ? `<img src="${thumb}" onerror="this.onerror=null;this.src='${direct}'" alt="">` : `<div style="height:180px;background:#eee;display:flex;align-items:center;justify-content:center">Sin foto</div>`}
-        <div class="info"><b>${actividad}</b><span>${tipo} • ${experiencia}</span></div>
-      </div>`;
-    }).join('');
+      return {thumb, direct, actividad};
+    }).filter(f=>f.thumb);
+    if(fotos.length===0){ setStatus('Hay registros pero sin foto'); return; }
+    let idx = 0;
+    let html = '';
+    TEAMWORK_MAP.forEach(rowStr=>{
+      [...rowStr].forEach(ch=>{
+        if(ch==='1'){
+          const f = fotos[idx % fotos.length];
+          html += `<div class="mosaic-cell"><img src="${f.thumb}" onerror="this.onerror=null;this.src='${f.direct}'" title="${f.actividad}"></div>`;
+          idx++;
+        } else {
+          html += `<div class="mosaic-cell empty"></div>`;
+        }
+      });
+    });
+    mosaic.innerHTML = html;
   }catch(e){
-    console.log('Error mural', e);
-    st.textContent = 'No se pudo cargar el mural. Recarga la página.';
+    setStatus('Error real: ' + e.message);
+    console.log('ERROR MURAL', e);
   }
 }
 loadWall();
