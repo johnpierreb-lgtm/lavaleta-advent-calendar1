@@ -123,8 +123,34 @@ const fireworkColors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF
 function createExplosion(x,y){ const color=fireworkColors[Math.floor(Math.random()*fireworkColors.length)]; for(let i=0;i<90;i++){ const a=Math.random()*Math.PI*2; const s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color}); } }
 function launchFireworks(){ playFireworksSound(); if(fireworksAnimation) cancelAnimationFrame(fireworksAnimation); particles=[]; const w=window.innerWidth,h=window.innerHeight; createExplosion(w*0.25,h*0.35); createExplosion(w*0.75,h*0.30); createExplosion(w*0.50,h*0.45); function animate(){ ctx.clearRect(0,0,w,h); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.99; p.vy*=0.99; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.shadowBlur=12; ctx.shadowColor=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; ctx.shadowBlur=0; if(particles.length>0) fireworksAnimation=requestAnimationFrame(animate); else { fireworksAnimation=null; ctx.clearRect(0,0,w,h); } } animate(); setTimeout(()=>{ createExplosion(w*0.35,h*0.25); createExplosion(w*0.65,h*0.40); },450); }
 for(let i=0;i<50;i++){ const snow=document.createElement('div'); snow.className='snow'; snow.textContent='❄'; snow.style.left=Math.random()*100+'vw'; snow.style.opacity=Math.random(); snow.style.fontSize=(12+Math.random()*24)+'px'; snow.style.animationDuration=(5+Math.random()*10)+'s'; snow.style.animationDelay=(-Math.random()*15)+'s'; document.body.appendChild(snow); }
-function toDriveThumb(url){ if(!url) return ''; const m=url.match(/\/d\/([^\/]+)/); return m ? 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w600' : url; }
-async function loadWall(){ try{ const r=await fetch(SCRIPT_URL); const rows=await r.json(); const grid=document.getElementById('wallGrid'); grid.innerHTML=rows.reverse().map(x=>`<div class="wall-card">${x.foto?`<img src="${toDriveThumb(x.foto)}">`:''}<div class="info"><b>${x.actividad||''}</b><span>${x.tipo||''} • ${x.experiencia||''}</span></div></div>`).join('') || '<p style="text-align:center;color:#999">Aún no hay fotos. ¡Sé la primera!</p>'; }catch(e){} }
+function toDriveThumb(url){
+  if(!url) return '';
+  let id = '';
+  let m1 = url.match(/\/d\/([^\/]+)/);
+  let m2 = url.match(/[?&]id=([^&]+)/);
+  if(m1) id = m1[1];
+  else if(m2) id = m2[1];
+  else return url;
+  return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600';
+}
+
+async function loadWall(){
+  try{
+    const r = await fetch(SCRIPT_URL);
+    const rows = await r.json();
+    const grid = document.getElementById('wallGrid');
+    grid.innerHTML = rows.reverse().map(x => {
+      // Lee como se llame la columna en tu Excel
+      const actividad = x.actividad || x.Actividad || '';
+      const tipo = x.tipo || x.Tipo || '';
+      const experiencia = x.experiencia || x.Experiencia || '';
+      const foto = x.foto || x['Link Foto'] || x.LinkFoto || x.link || '';
+      return `<div class="wall-card">${foto ? `<img src="${toDriveThumb(foto)}">` : ''}<div class="info"><b>${actividad}</b><span>${tipo} • ${experiencia}</span></div></div>`;
+    }).join('') || '<p style="text-align:center;color:#999">Aún no hay fotos. ¡Sé la primera!</p>';
+  }catch(e){
+    console.log('Error mural', e);
+  }
+}
 loadWall();
 document.getElementById('wallForm').addEventListener('submit', async (e)=>{ e.preventDefault(); const btn=document.getElementById('wallSubmit'); btn.disabled=true; btn.textContent='Enviando...'; const file=document.getElementById('foto').files[0]; const tipo = document.querySelector('input[name="tipo"]:checked')?.value || '¡Ambos!'; let base64=''; let fotoNombre=''; if(file){ base64=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.readAsDataURL(file); }); fotoNombre=file.name; } const payload={actividad:document.getElementById('actividad').value, tipo:tipo, experiencia:document.getElementById('experiencia').value, fotoBase64:base64, fotoNombre:fotoNombre}; try{ await fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); document.getElementById('wallMsg').textContent='✅ ¡Gracias! Tu participación ya quedó guardada.'; e.target.reset(); document.querySelector('input[value="¡Ambos!"]').checked=true; document.getElementById('fileName').textContent=''; setTimeout(()=>{ loadWall(); closeChallenge(); closeModal(); },1200); }catch(err){ document.getElementById('wallMsg').textContent='❌ Error, inténtalo de nuevo'; } btn.disabled=false; btn.textContent='Enviar participación'; });
 </script>
