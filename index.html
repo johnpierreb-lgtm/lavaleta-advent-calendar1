@@ -125,32 +125,57 @@ const fireworkColors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF
 function createExplosion(x,y){ const color=fireworkColors[Math.floor(Math.random()*fireworkColors.length)]; for(let i=0;i<90;i++){ const a=Math.random()*Math.PI*2; const s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color}); } }
 function launchFireworks(){ playFireworksSound(); if(fireworksAnimation) cancelAnimationFrame(fireworksAnimation); particles=[]; const w=window.innerWidth,h=window.innerHeight; createExplosion(w*0.25,h*0.35); createExplosion(w*0.75,h*0.30); createExplosion(w*0.50,h*0.45); function animate(){ ctx.clearRect(0,0,w,h); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.99; p.vy*=0.99; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.shadowBlur=12; ctx.shadowColor=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; ctx.shadowBlur=0; if(particles.length>0) fireworksAnimation=requestAnimationFrame(animate); else { fireworksAnimation=null; ctx.clearRect(0,0,w,h); } } animate(); setTimeout(()=>{ createExplosion(w*0.35,h*0.25); createExplosion(w*0.65,h*0.40); },450); }
 for(let i=0;i<50;i++){ const snow=document.createElement('div'); snow.className='snow'; snow.textContent='❄'; snow.style.left=Math.random()*100+'vw'; snow.style.opacity=Math.random(); snow.style.fontSize=(12+Math.random()*24)+'px'; snow.style.animationDuration=(5+Math.random()*10)+'s'; snow.style.animationDelay=(-Math.random()*15)+'s'; document.body.appendChild(snow); }
-function toDriveThumb(url){
+function getId(url){
   if(!url) return '';
-  let id = '';
-  let m1 = url.match(/\/d\/([^\/]+)/);
+  url = url.toString().trim();
+  let m1 = url.match(/\/d\/([^\/\?]+)/);
+  if(m1) return m1[1];
   let m2 = url.match(/[?&]id=([^&]+)/);
-  if(m1) id = m1[1];
-  else if(m2) id = m2[1];
-  else return url;
-  return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w600';
+  if(m2) return m2[1];
+  return '';
+}
+function toThumb(url){
+  const id = getId(url);
+  return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800' : url;
+}
+function toDirect(url){
+  const id = getId(url);
+  return id ? 'https://drive.google.com/uc?export=view&id=' + id : url;
 }
 
 async function loadWall(){
+  const grid = document.getElementById('wallGrid');
+  const st = document.getElementById('wallStatus');
   try{
     const r = await fetch(SCRIPT_URL);
-    const rows = await r.json();
-    const grid = document.getElementById('wallGrid');
-    grid.innerHTML = rows.reverse().map(x => {
-      // Lee como se llame la columna en tu Excel
-      const actividad = x.actividad || x.Actividad || '';
+    let rows = await r.json();
+    // Si tu Apps Script devuelve {data:[...]} en vez de [...]
+    if(rows && rows.data) rows = rows.data;
+    if(!Array.isArray(rows)) rows = [];
+    console.log('MURAL:', rows);
+
+    if(rows.length === 0){
+      st.textContent = 'Aún no hay fotos. ¡Sé la primera!';
+      grid.innerHTML = '';
+      return;
+    }
+    st.textContent = rows.length + ' fotos en el mural';
+    grid.innerHTML = rows.slice().reverse().map(x => {
+      // Lee CUALQUIER nombre de columna que tengas en tu Excel
+      const actividad = x.actividad || x.Actividad || x['Actividad'] || x['ACTIVIDAD'] || '';
       const tipo = x.tipo || x.Tipo || '';
-      const experiencia = x.experiencia || x.Experiencia || '';
-      const foto = x.foto || x['Link Foto'] || x.LinkFoto || x.link || '';
-      return `<div class="wall-card">${foto ? `<img src="${toDriveThumb(foto)}">` : ''}<div class="info"><b>${actividad}</b><span>${tipo} • ${experiencia}</span></div></div>`;
-    }).join('') || '<p style="text-align:center;color:#999">Aún no hay fotos. ¡Sé la primera!</p>';
+      const experiencia = x.experiencia || x.Experiencia || x['¿Cómo te sentiste?'] || '';
+      const foto = x.foto || x.Foto || x['Link Foto'] || x['link foto'] || x.LinkFoto || x.link || x.Link || x.url || x.URL || x['Foto URL'] || '';
+      const thumb = toThumb(foto);
+      const direct = toDirect(foto);
+      return `<div class="wall-card">
+        ${foto ? `<img src="${thumb}" onerror="this.onerror=null;this.src='${direct}'" alt="">` : `<div style="height:180px;background:#eee;display:flex;align-items:center;justify-content:center">Sin foto</div>`}
+        <div class="info"><b>${actividad}</b><span>${tipo} • ${experiencia}</span></div>
+      </div>`;
+    }).join('');
   }catch(e){
     console.log('Error mural', e);
+    st.textContent = 'No se pudo cargar el mural. Recarga la página.';
   }
 }
 loadWall();
