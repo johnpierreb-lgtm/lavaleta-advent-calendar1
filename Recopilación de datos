@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESTA NAVIDAD LA HACEMOS JUNTOS</title>
+<style>
+  *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{margin:0;background:#f3f6f6;padding:20px}
+  .card{max-width:580px;margin:auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #e8eeee}
+  .top{text-align:center;border-bottom:1px solid #eee;padding-bottom:16px;margin-bottom:20px}
+  .top h1{font-size:22px;margin:0;color:#2d2d2d}
+  .top p{margin:6px 0 0;font-size:15px}
+  .top small{color:#777}
+  label{font-weight:700;display:block;margin:18px 0 8px;font-size:15px}
+  select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:15px;outline:none;background:#fff}
+  textarea{height:90px;resize:none}
+  .opt{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer}
+  .opt input{accent-color:#000;width:18px;height:18px}
+  .upload{border:1px dashed #ccc;border-radius:12px;padding:14px;text-align:center;cursor:pointer;background:#fbfbfb}
+  .upload img{max-width:100%;border-radius:10px;margin-top:10px;display:none}
+  #fileInput{display:none}
+  button{width:100%;padding:15px;border:none;border-radius:12px;background:#19BFC2;color:white;font-weight:800;font-size:16px;cursor:pointer;margin-top:20px}
+  button:disabled{background:#ddd;color:#888}
+  #msg{text-align:center;font-size:13px;margin-top:10px;color:#19BFC2}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top">
+    <h1>🎄 ESTA NAVIDAD LA HACEMOS JUNTOS 🎄</h1>
+    <p><b>¡Tu experiencia también forma parte de esta Navidad!</b></p>
+    <small>Comparte tu momento y construyamos juntos nuestro recuerdo.</small>
+  </div>
+
+  <form id="form">
+    <label>¿Qué actividad realizaste?</label>
+    <select id="actividad" required>
+      <option value="">Elige el día...</option>
+      <option>Día 1 - The Christmas Kick-Off</option>
+      <option>Día 2 - Good Karma</option>
+      <option>Día 3 - Gaming Trivia</option>
+      <option>Día 4 - Passion for Gaming</option>
+      <option>Día 5 - Our Values in Action</option>
+      <option>Día 6 - Emoji Christmas</option>
+      <option>Día 7 - The Fair Play Challenge</option>
+      <option>Día 8 - The Mystery Teammate</option>
+      <option>Día 9 - Christmas Bingo</option>
+      <option>Día 10 - The Compliment & Gratitude Box</option>
+      <option>Día 11 - The Random Act of Appreciation</option>
+      <option>Día 12 - The La Valeta Awards</option>
+      <option>Día 13 - Two Truths & a Lie</option>
+      <option>Día 14 - The Kindness Quest</option>
+      <option>Día 15 - Gaming Challenge</option>
+      <option>Día 16 - The Year in Review</option>
+      <option>Día 17 - The Power of Teamwork</option>
+      <option>Día 18 - Christmas Playlist</option>
+      <option>Día 19 - The Golden Rule</option>
+      <option>Día 20 - Guess the Baby</option>
+      <option>Día 21 - The Christmas Meme</option>
+      <option>Día 22 - The Future Quest</option>
+      <option>Día 23 - Festive Randomizer</option>
+      <option>Día 24 - The Final Boss</option>
+    </select>
+
+    <label>¿Qué quieres compartir?</label>
+    <label class="opt"><input type="radio" name="tipo" value="Una fotografía" required> 📸 Una fotografía</label>
+    <label class="opt"><input type="radio" name="tipo" value="Mi experiencia"> 💬 Mi experiencia</label>
+    <label class="opt"><input type="radio" name="tipo" value="Ambos" checked> ❤️ ¡Ambos!</label>
+
+    <label>¿Cómo te sentiste realizando el desafío?</label>
+    <textarea id="experiencia" placeholder="Cuéntanos cómo te sentiste..."></textarea>
+
+    <label>🖼️ Adjuntar fotografía</label>
+    <div class="upload" onclick="document.getElementById('fileInput').click()">
+      <span id="uploadText">Haz clic para elegir tu foto</span>
+      <img id="preview">
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+
+    <button id="btn" type="submit">Enviar participación</button>
+    <p id="msg"></p>
+  </form>
+</div>
+
+<script>
+  // PEGA AQUÍ LA URL DE TU APPS SCRIPT (paso 2)
+  const SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT";
+
+  const fileInput = document.getElementById('fileInput');
+  const preview = document.getElementById('preview');
+  let base64Foto = "";
+  let nombreFoto = "";
+
+  fileInput.onchange = () => {
+    const f = fileInput.files[0];
+    if(!f) return;
+    nombreFoto = f.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      base64Foto = e.target.result.split(',')[1];
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+      document.getElementById('uploadText').textContent = f.name;
+    };
+    reader.readAsDataURL(f);
+  };
+
+  document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btn');
+    const msg = document.getElementById('msg');
+    btn.disabled = true;
+    btn.textContent = "Enviando...";
+    msg.textContent = "";
+
+    const datos = {
+      actividad: document.getElementById('actividad').value,
+      tipo: document.querySelector('input[name="tipo"]:checked').value,
+      experiencia: document.getElementById('experiencia').value,
+      fotoBase64: base64Foto,
+      fotoNombre: nombreFoto,
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(datos),
+      });
+      msg.textContent = "✅ ¡Gracias! Tu participación ya forma parte del TEAM WORK WALL";
+      document.getElementById('form').reset();
+      preview.style.display = 'none';
+    } catch(err) {
+      msg.textContent = "Hubo un error, inténtalo de nuevo";
+    }
+    btn.disabled = false;
+    btn.textContent = "Enviar participación";
+  });
+</script>
+</body>
+</html>
