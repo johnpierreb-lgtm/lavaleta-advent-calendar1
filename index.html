@@ -1,1073 +1,161 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>La Valeta Advent Calendar</title>
-
 <style>
-
-/* =================================
-   ESTILOS GENERALES
-================================= */
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
-}
-
-body {
-    background: #c91f32;
-    overflow-x: hidden;
-}
-
-/* =================================
-   MÚSICA
-================================= */
-
-#musicBtn {
-    position: fixed;
-    top: 15px;
-    right: 15px;
-    z-index: 10000;
-
-    background: #FFD700;
-    color: #000;
-
-    border: none;
-    border-radius: 25px;
-
-    padding: 10px 18px;
-
-    cursor: pointer;
-    font-weight: bold;
-}
-
-/* =================================
-   CALENDARIO
-================================= */
-
-.calendar-container {
-    position: relative;
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    line-height: 0;
-}
-
-.cover {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-/* =================================
-   CUADRÍCULA DE PUERTAS
-================================= */
-
-.doors {
-    position: absolute;
-
-    left: 8.2%;
-    top: 67.9%;
-
-    width: 83.8%;
-    height: 21%;
-
-    display: grid;
-
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-
-    column-gap: 10px;
-    row-gap: 10px;
-
-    z-index: 10;
-
-    pointer-events: auto;
-}
-
-/* CADA PUERTA */
-
-.door {
-    position: relative;
-
-    width: 100%;
-    height: 100%;
-
-    min-width: 0;
-    min-height: 0;
-
-    perspective: 1000px;
-
-    cursor: pointer;
-}
-
-/* IMAGEN INTERIOR */
-
-.door-back {
-    position: absolute;
-    inset: 0;
-
-    overflow: hidden;
-
-    border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
-
-    z-index: 1;
-}
-
-.door-back img {
-    display: block;
-
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-}
-
-/* PUERTA DE COLOR */
-
-.door-front {
-    position: absolute;
-    inset: 0;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    color: white;
-
-    font-weight: 700;
-
-    font-size: clamp(14px, 1.5vw, 24px);
-
-    border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px;
-
-    transform-origin: left center;
-
-    transition: transform .9s cubic-bezier(.4,.2,.2,1);
-
-    box-shadow: 0 4px 12px rgba(0,0,0,.25);
-
-    z-index: 2;
-
-    backface-visibility: hidden;
-}
-
-/* ANIMACIÓN */
-
-.door.open .door-front {
-    transform: rotateY(-110deg);
-}
-
-/* PUERTAS BLOQUEADAS */
-
-.locked .door-front {
-    filter: grayscale(1);
-    opacity: .85;
-    cursor: not-allowed;
-}
-
-/* =================================
-   MODAL
-================================= */
-
-.modal {
-    display: none;
-
-    position: fixed;
-    inset: 0;
-
-    background: rgba(0,0,0,.92);
-
-    justify-content: center;
-    align-items: center;
-
-    z-index: 9999;
-
-    padding: 20px;
-}
-
-.modal img {
-    display: block;
-
-    width: 100%;
-    max-width: 900px;
-
-    height: auto;
-    max-height: 90vh;
-
-    object-fit: contain;
-
-    border-radius: 20px;
-
-    animation: popup .6s ease;
-}
-
-@keyframes popup {
-
-    0% {
-        transform: scale(.5);
-        opacity: 0;
-    }
-
-    70% {
-        transform: scale(1.08);
-    }
-
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-
-}
-
-.close {
-    position: absolute;
-
-    right: 25px;
-    top: 10px;
-
-    font-size: 55px;
-
-    color: white;
-
-    cursor: pointer;
-
-    z-index: 10001;
-}
-
-/* =================================
-   CONFETI
-================================= */
-
-#fireworks {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 9998;
-}
-
-/* =================================
-   NIEVE
-================================= */
-
-.snow {
-    position: fixed;
-
-    top: -10px;
-
-    color: white;
-
-    pointer-events: none;
-
-    animation: snowfall linear infinite;
-
-    z-index: 9000;
-}
-
-@keyframes snowfall {
-
-    to {
-        transform: translateY(110vh);
-    }
-
-}
-
-/* =================================
-   MÓVILES
-================================= */
-
-@media (max-width: 600px) {
-
-    .doors {
-        column-gap: 4px;
-        row-gap: 4px;
-    }
-
-    .door-front {
-        border-radius: 5px;
-        font-size: 11px;
-    }
-
-    .door-back {
-        border-radius: 5px;
-    }
-
-    #musicBtn {
-        top: 8px;
-        right: 8px;
-
-        padding: 8px 12px;
-
-        font-size: 12px;
-    }
-
-    .close {
-        font-size: 45px;
-    }
-
-}
-
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #c91f32; overflow-x: hidden; }
+#musicBtn { position: fixed; top: 15px; right: 15px; z-index: 10000; background: #FFD700; color: #000; border: none; border-radius: 25px; padding: 10px 18px; cursor: pointer; font-weight: bold; }
+.calendar-container { position: relative; width: 100%; max-width: 900px; margin: 0 auto; line-height: 0; }
+.cover { display: block; width: 100%; height: auto; }
+.doors { position: absolute; left: 8.2%; top: 67.9%; width: 83.8%; height: 21%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; z-index: 10; }
+.door { position: relative; width: 100%; height: 100%; perspective: 1000px; cursor: pointer; }
+.door-back { position: absolute; inset: 0; overflow: hidden; border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px; z-index: 1; }
+.door-back img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.door-front { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: clamp(14px, 1.5vw, 24px); border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px; transform-origin: left center; transition: transform .9s cubic-bezier(.4,.2,.2,1); box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 2; }
+.door.open .door-front { transform: rotateY(-110deg); }
+.locked .door-front { filter: grayscale(1); opacity: .85; cursor: not-allowed; }
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
+.modal img { display: block; width: 100%; max-width: 900px; height: auto; max-height: 90vh; object-fit: contain; border-radius: 20px; animation: popup .6s ease; cursor: pointer; }
+@keyframes popup { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+.close { position: absolute; right: 25px; top: 10px; font-size: 55px; color: white; cursor: pointer; z-index: 10001; }
+#fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; }
+.snow { position: fixed; top: -10px; color: white; pointer-events: none; animation: snowfall linear infinite; z-index: 9000; }
+@keyframes snowfall { to { transform: translateY(110vh); } }
+.hint { text-align: center; color: #fff; font-size: 13px; margin-top: 10px; opacity: .85; }
+
+/* ===== POP-UP DISEÑO QUE TE GUSTA ===== */
+.challenge-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); justify-content: center; align-items: flex-start; z-index: 10002; padding: 15px; overflow-y: auto; }
+.challenge-card { background: #fff; width: 100%; max-width: 460px; border-radius: 20px; padding: 24px; margin: 20px auto; animation: popup .4s ease; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.challenge-card h2 { text-align: center; font-size: 19px; color: #111; line-height: 1.3; }
+.challenge-card .sub1 { text-align: center; font-weight: 700; font-size: 14px; color: #333; margin-top: 6px; }
+.challenge-card .sub2 { text-align: center; font-size: 12.5px; color: #888; margin-top: 3px; padding-bottom: 14px; border-bottom: 1px solid #eee; }
+.challenge-card label.title { display: block; font-weight: 800; font-size: 14px; margin: 18px 0 8px; color: #111; }
+.challenge-card select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; font-size: 14px; background: #fff; }
+.radio-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; font-weight: 700; font-size: 14px; }
+.radio-row input { width: 18px; height: 18px; accent-color: #111; }
+.challenge-card textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; font-size: 14px; min-height: 80px; resize: vertical; }
+.file-label { display: block; text-align: center; border: 1px dashed #ccc; border-radius: 10px; padding: 14px; color: #333; font-size: 14px; cursor: pointer; background: #fafafa; }
+.file-label span { display: block; margin-top: 4px; font-size: 12px; color: #1f8b4c; font-weight: 700; }
+.challenge-btn { width: 100%; margin-top: 16px; background: #00b8c4; color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer; }
+.challenge-btn:disabled { opacity: .6; }
+.challenge-close { position: absolute; right: 14px; top: 8px; font-size: 28px; cursor: pointer; color: #999; }
+#wallMsg { text-align: center; margin-top: 10px; font-weight: 700; color: #1f8b4c; }
+.challenge-preview { width: 100%; border-radius: 12px; height: 150px; object-fit: cover; margin-top: 14px; }
+.wall-section { max-width: 900px; margin: 30px auto 60px; padding: 0 15px; }
+.wall-box { background: #fff; border-radius: 20px; padding: 22px; }
+.wall-box h2 { text-align: center; color: #c91f32; }
+.wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 15px; }
+.wall-card { background: #fff8f0; border-radius: 14px; overflow: hidden; border: 1px solid #f0d9a0; }
+.wall-card img { width: 100%; height: 180px; object-fit: cover; }
+.wall-card .info { padding: 10px; }
+.wall-card b { font-size: 14px; }
+.wall-card span { display: block; font-size: 12px; color: #666; }
+@media (max-width: 600px) { .doors { column-gap: 4px; row-gap: 4px; } .door-front { border-radius: 5px; font-size: 11px; } .door-back { border-radius: 5px; } .wall-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
-
 <body>
+<audio id="bgMusic" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
+<button id="musicBtn">🎵 Música</button>
+<div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
+<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center"><img id="modalImage"><p class="hint">👆 Toca la imagen para subir tu foto de este reto</p></div></div>
 
-<!-- =================================
-     MÚSICA
-================================= -->
-
-<audio id="bgMusic" loop>
-    <source src="Mariah Carey - All I Want.mp3" type="audio/mpeg">
-</audio>
-
-<button id="musicBtn">
-    🎵 Música
-</button>
-
-
-<!-- =================================
-     CALENDARIO
-================================= -->
-
-<div class="calendar-container" id="calendar">
-
-    <img
-        src="Cover.png"
-        class="cover"
-        id="coverImage"
-        alt="La Valeta Advent Calendar"
-    >
-
-    <div class="doors" id="doors"></div>
-
+<!-- POP-UP CON TU DISEÑO -->
+<div class="challenge-modal" id="challengeModal">
+  <div class="challenge-card">
+    <span class="challenge-close" id="challengeClose">&times;</span>
+    <h2>🎄 ESTA NAVIDAD LA HACEMOS JUNTOS 🎄</h2>
+    <p class="sub1">¡Tu experiencia también forma parte de esta Navidad!</p>
+    <p class="sub2">Comparte tu momento y construyamos juntos nuestro recuerdo.</p>
+    <img id="challengeImg" class="challenge-preview">
+    <form id="wallForm">
+      <label class="title">¿Qué actividad realizaste?</label>
+      <select id="actividad" required>
+      <option value="">Elige el día...</option>
+      <option>Día 1 - The Christmas Kick-Off</option>
+      <option>Día 2 - Good Karma</option>
+      <option>Día 3 - Gaming Trivia</option>
+      <option>Día 4 - Passion for Gaming</option>
+      <option>Día 5 - Our Values in Action</option>
+      <option>Día 6 - Emoji Christmas</option>
+      <option>Día 7 - The Fair Play Challenge</option>
+      <option>Día 8 - The Mystery Teammate</option>
+      <option>Día 9 - Christmas Bingo</option>
+      <option>Día 10 - The Compliment & Gratitude Box</option>
+      <option>Día 11 - The Random Act of Appreciation</option>
+      <option>Día 12 - The La Valeta Awards</option>
+      <option>Día 13 - Two Truths & a Lie</option>
+      <option>Día 14 - The Kindness Quest</option>
+      <option>Día 15 - Gaming Challenge</option>
+      <option>Día 16 - The Year in Review</option>
+      <option>Día 17 - The Power of Teamwork</option>
+      <option>Día 18 - Christmas Playlist</option>
+      <option>Día 19 - The Golden Rule</option>
+      <option>Día 20 - Guess the Baby</option>
+      <option>Día 21 - The Christmas Meme</option>
+      <option>Día 22 - The Future Quest</option>
+      <option>Día 23 - Festive Randomizer</option>
+      <option>Día 24 - The Final Boss</option>
+      </select>
+      <label class="title">¿Qué quieres compartir?</label>
+      <label class="radio-row"><input type="radio" name="tipo" value="Una fotografía"> 📷 Una fotografía</label>
+      <label class="radio-row"><input type="radio" name="tipo" value="Mi experiencia"> 💭 Mi experiencia</label>
+      <label class="radio-row"><input type="radio" name="tipo" value="¡Ambos!" checked> 💖 ¡Ambos!</label>
+      <label class="title">¿Cómo te sentiste realizando el desafío?</label>
+      <textarea id="experiencia" required placeholder="Cuéntanos cómo te sentiste..."></textarea>
+      <label class="title">🖼️ Adjuntar fotografía</label>
+      <label class="file-label" for="foto">Haz clic para elegir tu foto<span id="fileName"></span></label>
+      <input type="file" id="foto" accept="image/*" style="display:none">
+      <button class="challenge-btn" id="wallSubmit" type="submit">Enviar participación</button>
+      <div id="wallMsg"></div>
+    </form>
+  </div>
 </div>
 
-
-<!-- =================================
-     MODAL
-================================= -->
-
-<div class="modal" id="modal">
-
-    <span class="close" id="closeBtn">
-        &times;
-    </span>
-
-    <img id="modalImage" alt="Imagen del día">
-
-</div>
-
-
-<!-- CONFETI -->
-
+<div class="wall-section"><div class="wall-box"><h2>🎄 TEAM WORK WALL</h2><p style="text-align:center;color:#666;font-size:13px">Fotos que ya subió el equipo</p><div id="wallGrid" class="wall-grid"></div></div></div>
 <canvas id="fireworks"></canvas>
-
-
 <script>
-
-
-
-
-/* =================================
-   MÚSICA CON CUALQUIER INTERACCIÓN
-================================= */
-
-const music = document.getElementById('bgMusic');
-const musicBtn = document.getElementById('musicBtn');
-
-let musicPlaying = false;
-let musicStarted = false;
-
-music.volume = 0.25;
-
-// Actualizar botón
-
-function updateMusicButton() {
-
-    musicBtn.textContent = musicPlaying
-        ? '🔇 Música'
-        : '🎵 Música';
-
-}
-
-// Reproducir música
-
-async function startMusic() {
-
-    if (musicStarted) return;
-
-    try {
-
-        await music.play();
-
-        musicStarted = true;
-        musicPlaying = true;
-
-        updateMusicButton();
-
-    } catch (error) {
-
-        console.error('Error al reproducir:', error);
-
-        musicPlaying = false;
-
-        updateMusicButton();
-
-    }
-
-}
-
-// Activar con el primer toque o clic
-
-function firstInteraction() {
-
-    if (!musicStarted) {
-
-        startMusic();
-
-    }
-
-}
-
-// Detectar interacción en toda la página
-
-document.addEventListener(
-    'pointerdown',
-    firstInteraction,
-    { once: true }
-);
-
-// Botón de música
-
-musicBtn.addEventListener('click', async (event) => {
-
-    event.stopPropagation();
-
-    if (musicPlaying) {
-
-        music.pause();
-
-        musicPlaying = false;
-
-        updateMusicButton();
-
-    } else {
-
-        try {
-
-            await music.play();
-
-            musicStarted = true;
-            musicPlaying = true;
-
-            updateMusicButton();
-
-        } catch (error) {
-
-            console.error(error);
-
-        }
-
-    }
-
-});
-
-// Sincronizar reproducción
-
-music.addEventListener('play', () => {
-
-    musicPlaying = true;
-
-    musicStarted = true;
-
-    updateMusicButton();
-
-});
-
-music.addEventListener('pause', () => {
-
-    musicPlaying = false;
-
-    updateMusicButton();
-
-});
-
-
-
-
-/* =================================
-   SONIDO DE CAMPANAS
-================================= */
-
-const bell = new Audio(
-    'https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'
-);
-
-bell.volume = 0.6;
-
-/* =================================
-   SONIDO DE FUEGOS ARTIFICIALES
-================================= */
-
-function playFireworksSound() {
-
-    const sound = new Audio("Fuegos - artificiales.mp3");
-
-    sound.volume = 0.8;
-
-    sound.play().catch(err => {
-        console.log("Error sonido Fuegos - artificiales:", err);
-    });
-
-}
-
-/* =================================
-   FECHA DE PERÚ
-================================= */
-
-function getPeruDate() {
-
-    const parts = new Intl.DateTimeFormat('en-US', {
-
-        timeZone: 'America/Lima',
-
-        day: 'numeric',
-        month: 'numeric'
-
-    }).formatToParts(new Date());
-
-    return {
-
-        day: Number(parts.find(p => p.type === 'day').value),
-
-        month: Number(parts.find(p => p.type === 'month').value)
-
-    };
-
-}
-
-const peruDate = getPeruDate();
-
-const currentDay = peruDate.month === 12
-    ? peruDate.day
-    : 0;
-
-
-/* =================================
-   MODO PRUEBA
-================================= */
-
-// TRUE = permite abrir todos los días
-// FALSE = utiliza la fecha real de Perú
-
-const availableDay = currentDay;
-
-/* =================================
-   IMÁGENES
-================================= */
-
-const imageMap = {
-
-    1: 'Day 1.png',
-    2: 'Day 2.png',
-    3: 'Day 3.png',
-    4: 'Day 4.png',
-    5: 'Day 5.png',
-    6: 'Day 6 .png',
-    7: 'Day 7 .png',
-    8: 'Day 8 .png',
-    9: 'Day 9 .png',
-    10: 'Day 10.png',
-    11: 'Day 11.png',
-    12: 'Day 12.png',
-    13: 'Day 13.png',
-    14: 'Day 14.png',
-    15: 'Day 15.png',
-    16: 'Day 16.png',
-    17: 'Day 17.png',
-    18: 'Day 18.png',
-    19: 'Day 19.png',
-    20: 'Day 20.png',
-    21: 'Day 21.png',
-    22: 'Day 22.png',
-    23: 'Day 23.png',
-    24: 'Day 24.png'
-
-};
-
-
-/* =================================
-   COLORES
-================================= */
-
-const colors = [
-
-    '#1f8b4c',
-    '#202f6f',
-    '#9b194b',
-    '#e22b3f',
-
-    '#1f8b4c',
-    '#202f6f',
-    '#9b194b',
-    '#e22b3f'
-
-];
-
-
-/* =================================
-   GENERAR LAS 24 PUERTAS
-================================= */
-
-const doors = document.getElementById('doors');
-
-for (let i = 1; i <= 24; i++) {
-
-    const door = document.createElement('div');
-
-    door.className = 'door';
-
-    // Bloquear días futuros
-
-    if (i > availableDay) {
-
-        door.classList.add('locked');
-
-    }
-
-    const color = colors[(i - 1) % colors.length];
-
-    // Crear contenido de la puerta
-
-    door.innerHTML = `
-
-        <div class="door-back">
-
-            <img
-                src="${imageMap[i]}"
-                alt="Imagen del día ${i}"
-                loading="lazy"
-            >
-
-        </div>
-
-        <div
-            class="door-front"
-            style="background-color:${color}"
-        >
-
-            ${i}
-
-        </div>
-
-    `;
-
-
-    /* =================================
-       ABRIR PUERTA
-    ================================= */
-
-    door.addEventListener('click', () => {
-
-        // Comprobar si está bloqueada
-
-        if (i > availableDay) {
-
-            alert(
-                '🎅 Esta puerta estará disponible el ' +
-                i +
-                ' de diciembre.'
-            );
-
-            return;
-
-        }
-
-        // Evitar doble apertura
-
-        if (door.classList.contains('open')) {
-
-            return;
-
-        }
-
-        // Sonido
-
-        bell.currentTime = 0;
-
-        bell.play().catch(() => {});
-
-
-        // Confeti
-
-        launchFireworks();
-
-
-        // Animación de apertura
-
-        door.classList.add('open');
-
-
-        // Mostrar imagen correspondiente
-
-        setTimeout(() => {
-
-            openModal(imageMap[i]);
-
-        }, 850);
-
-
-        // Cerrar visualmente la puerta
-
-        setTimeout(() => {
-
-            door.classList.remove('open');
-
-        }, 1600);
-
-    });
-
-
-    // IMPORTANTE:
-    // Añadir cada puerta a la cuadrícula
-
-    doors.appendChild(door);
-
-}
-
-
-/* =================================
-   COMPROBAR QUE SE CREARON LAS PUERTAS
-================================= */
-
-console.log(
-    'Puertas creadas:',
-    doors.children.length
-);
-
-if (doors.children.length !== 24) {
-
-    console.error('Error: no se han creado las 24 puertas.');
-
-}
-
-
-/* =================================
-   COMPROBAR PORTADA
-================================= */
-
-document.getElementById('coverImage').addEventListener('error', () => {
-
-    console.error('No se encuentra Cover.png');
-
-});
-
-
-/* =================================
-   MODAL
-================================= */
-
-function openModal(img) {
-
-    const modal = document.getElementById('modal');
-
-    const modalImage = document.getElementById('modalImage');
-
-    modalImage.src = img;
-
-    modal.style.display = 'flex';
-
-}
-
-
-function closeModal() {
-
-    document.getElementById('modal').style.display = 'none';
-
-}
-
-
-// Botón cerrar
-
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIkEh9eybCiBj_-9OuKjUxoslmGWPX74wqNOTU8H-CmkFq8AoFuXJwfd1bSDwzw3EtUA/exec";
+const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Reto del día',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
+let currentDayOpened = 1; let currentImgOpened = '';
+const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
+let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
+function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔇 Música' : '🎵 Música'; }
+async function startMusic(){ if(musicStarted) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){} }
+document.addEventListener('pointerdown', ()=>{ if(!musicStarted) startMusic(); }, {once:true});
+musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){} } });
+music.addEventListener('play', ()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); });
+music.addEventListener('pause', ()=>{ musicPlaying=false; updateMusicButton(); });
+const bell = new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'); bell.volume=0.6;
+function playFireworksSound(){ const s=new Audio("Fuegos - artificiales.mp3"); s.volume=0.8; s.play().catch(()=>{}); }
+function getPeruDate(){ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',day:'numeric',month:'numeric'}).formatToParts(new Date()); return {day:Number(parts.find(p=>p.type==='day').value), month:Number(parts.find(p=>p.type==='month').value)}; }
+const peruDate=getPeruDate(); const currentDay=peruDate.month===12?peruDate.day:0; const availableDay=currentDay;
+const imageMap={1:'Day 1.png',2:'Day 2.png',3:'Day 3.png',4:'Day 4.png',5:'Day 5.png',6:'Day 6 .png',7:'Day 7 .png',8:'Day 8 .png',9:'Day 9.png',10:'Day 10.png',11:'Day 11.png',12:'Day 12.png',13:'Day 13.png',14:'Day 14.png',15:'Day 15.png',16:'Day 16.png',17:'Day 17.png',18:'Day 18.png',19:'Day 19.png',20:'Day 20.png',21:'Day 21.png',22:'Day 22.png',23:'Day 23.png',24:'Day 24.png'};
+const colors=['#1f8b4c','#202f6f','#9b194b','#e22b3f','#1f8b4c','#202f6f','#9b194b','#e22b3f'];
+const doors=document.getElementById('doors');
+for(let i=1;i<=24;i++){ const door=document.createElement('div'); door.className='door'; if(i>availableDay) door.classList.add('locked'); const color=colors[(i-1)%colors.length]; door.innerHTML=`<div class="door-back"><img src="${imageMap[i]}" loading="lazy"></div><div class="door-front" style="background-color:${color}">${i}</div>`; door.addEventListener('click', ()=>{ if(i>availableDay){ alert('🎅 Esta puerta estará disponible el '+i+' de diciembre.'); return; } if(door.classList.contains('open')) return; bell.currentTime=0; bell.play().catch(()=>{}); launchFireworks(); door.classList.add('open'); setTimeout(()=>{ openModal(imageMap[i], i); },850); setTimeout(()=>{ door.classList.remove('open'); },1600); }); doors.appendChild(door); }
+function openModal(img, day){ currentDayOpened=day; currentImgOpened=img; document.getElementById('modalImage').src=img; document.getElementById('modal').style.display='flex'; }
+function closeModal(){ document.getElementById('modal').style.display='none'; }
 document.getElementById('closeBtn').addEventListener('click', closeModal);
-
-
-// Cerrar al pulsar fuera de la imagen
-
-document.getElementById('modal').addEventListener('click', function(e) {
-
-    if (e.target === this) {
-
-        closeModal();
-
-    }
-
-});
-
-
-// Cerrar con ESC
-
-document.addEventListener('keydown', function(e) {
-
-    if (e.key === 'Escape') {
-
-        closeModal();
-
-    }
-
-});
-
-
-
-/* =================================
-   FUEGOS ARTIFICIALES
-================================= */
-
-const canvas = document.getElementById('fireworks');
-const ctx = canvas.getContext('2d');
-
-let fireworksAnimation = null;
-let fireworksTimeout = null;
-
-let particles = [];
-
-function resizeCanvas() {
-
-    const dpr = window.devicePixelRatio || 1;
-
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-}
-
-resizeCanvas();
-
-window.addEventListener('resize', resizeCanvas);
-
-
-// Colores navideños
-
-const fireworkColors = [
-    '#FFD700',
-    '#FF3333',
-    '#00FF88',
-    '#FFFFFF',
-    '#FF69B4',
-    '#00BFFF'
-];
-
-
-// Crear explosión
-
-function createExplosion(x, y) {
-
-    const color = fireworkColors[
-        Math.floor(Math.random() * fireworkColors.length)
-    ];
-
-    const count = 90;
-
-    for (let i = 0; i < count; i++) {
-
-        const angle = Math.random() * Math.PI * 2;
-
-        const speed = Math.random() * 5 + 1;
-
-        particles.push({
-
-            x: x,
-            y: y,
-
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-
-            alpha: 1,
-
-            radius: Math.random() * 3 + 1,
-
-            color: color
-
-        });
-
-    }
-
-}
-
-
-// Lanzar fuegos artificiales
-
-function launchFireworks() {
-
-// Sonido de fuegos artificiales
-
-playFireworksSound();
-
-    if (fireworksAnimation) {
-        cancelAnimationFrame(fireworksAnimation);
-    }
-
-    if (fireworksTimeout) {
-        clearTimeout(fireworksTimeout);
-    }
-
-    particles = [];
-
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    // Tres explosiones en diferentes posiciones
-
-    createExplosion(
-        width * 0.25,
-        height * 0.35
-    );
-
-    createExplosion(
-        width * 0.75,
-        height * 0.30
-    );
-
-    createExplosion(
-        width * 0.50,
-        height * 0.45
-    );
-
-
-    function animate() {
-
-        ctx.clearRect(
-            0,
-            0,
-            width,
-            height
-        );
-
-        particles.forEach((p, index) => {
-
-            p.x += p.vx;
-            p.y += p.vy;
-
-            p.vy += 0.035;
-
-            p.vx *= 0.99;
-            p.vy *= 0.99;
-
-            p.alpha -= 0.012;
-
-            ctx.globalAlpha = Math.max(0, p.alpha);
-
-            ctx.beginPath();
-
-            ctx.arc(
-                p.x,
-                p.y,
-                p.radius,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.fillStyle = p.color;
-
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = p.color;
-
-            ctx.fill();
-
-            if (p.alpha <= 0) {
-                particles.splice(index, 1);
-            }
-
-        });
-
-        ctx.globalAlpha = 1;
-        ctx.shadowBlur = 0;
-
-        if (particles.length > 0) {
-
-            fireworksAnimation = requestAnimationFrame(animate);
-
-        } else {
-
-            fireworksAnimation = null;
-
-            ctx.clearRect(
-                0,
-                0,
-                width,
-                height
-            );
-
-        }
-
-    }
-
-    animate();
-
-    // Segunda ronda de explosiones
-
-    setTimeout(() => {
-
-        createExplosion(
-            width * 0.35,
-            height * 0.25
-        );
-
-        createExplosion(
-            width * 0.65,
-            height * 0.40
-        );
-
-    }, 450);
-
-}
-
-/* =================================
-   NIEVE
-================================= */
-
-for (let i = 0; i < 50; i++) {
-
-    const snow = document.createElement('div');
-
-    snow.className = 'snow';
-
-    snow.textContent = '❄';
-
-    snow.style.left = Math.random() * 100 + 'vw';
-
-    snow.style.opacity = Math.random();
-
-    snow.style.fontSize =
-
-        (12 + Math.random() * 24) + 'px';
-
-    snow.style.animationDuration =
-
-        (5 + Math.random() * 10) + 's';
-
-    snow.style.animationDelay =
-
-        (-Math.random() * 15) + 's';
-
-    document.body.appendChild(snow);
-
-}
-
+document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeModal(); closeChallenge(); } });
+document.getElementById('modalImage').addEventListener('click', (e)=>{ e.stopPropagation(); document.getElementById('actividad').value = activities[currentDayOpened] || ''; document.getElementById('challengeImg').src = currentImgOpened; document.getElementById('challengeModal').style.display='flex'; });
+function closeChallenge(){ document.getElementById('challengeModal').style.display='none'; }
+document.getElementById('challengeClose').addEventListener('click', closeChallenge);
+document.getElementById('challengeModal').addEventListener('click', function(e){ if(e.target===this) closeChallenge(); });
+document.getElementById('foto').addEventListener('change', function(){ document.getElementById('fileName').textContent = this.files[0] ? '✅ ' + this.files[0].name : ''; });
+const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d'); let fireworksAnimation=null; let particles=[];
+function resizeCanvas(){ const dpr=window.devicePixelRatio||1; canvas.width=window.innerWidth*dpr; canvas.height=window.innerHeight*dpr; canvas.style.width=window.innerWidth+'px'; canvas.style.height=window.innerHeight+'px'; ctx.setTransform(dpr,0,0,dpr,0,0); } resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+const fireworkColors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF'];
+function createExplosion(x,y){ const color=fireworkColors[Math.floor(Math.random()*fireworkColors.length)]; for(let i=0;i<90;i++){ const a=Math.random()*Math.PI*2; const s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color}); } }
+function launchFireworks(){ playFireworksSound(); if(fireworksAnimation) cancelAnimationFrame(fireworksAnimation); particles=[]; const w=window.innerWidth,h=window.innerHeight; createExplosion(w*0.25,h*0.35); createExplosion(w*0.75,h*0.30); createExplosion(w*0.50,h*0.45); function animate(){ ctx.clearRect(0,0,w,h); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.99; p.vy*=0.99; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.shadowBlur=12; ctx.shadowColor=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; ctx.shadowBlur=0; if(particles.length>0) fireworksAnimation=requestAnimationFrame(animate); else { fireworksAnimation=null; ctx.clearRect(0,0,w,h); } } animate(); setTimeout(()=>{ createExplosion(w*0.35,h*0.25); createExplosion(w*0.65,h*0.40); },450); }
+for(let i=0;i<50;i++){ const snow=document.createElement('div'); snow.className='snow'; snow.textContent='❄'; snow.style.left=Math.random()*100+'vw'; snow.style.opacity=Math.random(); snow.style.fontSize=(12+Math.random()*24)+'px'; snow.style.animationDuration=(5+Math.random()*10)+'s'; snow.style.animationDelay=(-Math.random()*15)+'s'; document.body.appendChild(snow); }
+function toDriveThumb(url){ if(!url) return ''; const m=url.match(/\/d\/([^\/]+)/); return m ? 'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w600' : url; }
+async function loadWall(){ try{ const r=await fetch(SCRIPT_URL); const rows=await r.json(); const grid=document.getElementById('wallGrid'); grid.innerHTML=rows.reverse().map(x=>`<div class="wall-card">${x.foto?`<img src="${toDriveThumb(x.foto)}">`:''}<div class="info"><b>${x.actividad||''}</b><span>${x.tipo||''} • ${x.experiencia||''}</span></div></div>`).join('') || '<p style="text-align:center;color:#999">Aún no hay fotos. ¡Sé la primera!</p>'; }catch(e){} }
+loadWall();
+document.getElementById('wallForm').addEventListener('submit', async (e)=>{ e.preventDefault(); const btn=document.getElementById('wallSubmit'); btn.disabled=true; btn.textContent='Enviando...'; const file=document.getElementById('foto').files[0]; const tipo = document.querySelector('input[name="tipo"]:checked')?.value || '¡Ambos!'; let base64=''; let fotoNombre=''; if(file){ base64=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.readAsDataURL(file); }); fotoNombre=file.name; } const payload={actividad:document.getElementById('actividad').value, tipo:tipo, experiencia:document.getElementById('experiencia').value, fotoBase64:base64, fotoNombre:fotoNombre}; try{ await fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); document.getElementById('wallMsg').textContent='✅ ¡Gracias! Tu participación ya quedó guardada.'; e.target.reset(); document.querySelector('input[value="¡Ambos!"]').checked=true; document.getElementById('fileName').textContent=''; setTimeout(()=>{ loadWall(); closeChallenge(); closeModal(); },1200); }catch(err){ document.getElementById('wallMsg').textContent='❌ Error, inténtalo de nuevo'; } btn.disabled=false; btn.textContent='Enviar participación'; });
 </script>
-
 </body>
 </html>
