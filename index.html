@@ -98,7 +98,6 @@ const music = document.getElementById('bgMusic'); const musicBtn = document.getE
 let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
 function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔇 Música' : '🎵 Música'; }
 async function startMusic(){ if(musicStarted) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){} }
-document.addEventListener('pointerdown', ()=>{ if(!musicStarted) startMusic(); }, {once:true});
 musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){} } });
 music.addEventListener('play', ()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); });
 music.addEventListener('pause', ()=>{ musicPlaying=false; updateMusicButton(); });
@@ -106,10 +105,10 @@ const bell = new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells
 function playFireworksSound(){ const s=new Audio("Fuegos - artificiales.mp3"); s.volume=0.8; s.play().catch(()=>{}); }
 function getPeruDate(){ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',day:'numeric',month:'numeric'}).formatToParts(new Date()); return {day:Number(parts.find(p=>p.type==='day').value), month:Number(parts.find(p=>p.type==='month').value)}; }
 const peruDate=getPeruDate(); const currentDay=peruDate.month===12?peruDate.day:0; const availableDay=currentDay;
-const imageMap={1:'Day 1.png',2:'Day 2.png',3:'Day 3.png',4:'Day 4.png',5:'Day 5.png',6:'Day 6 .png',7:'Day 7 .png',8:'Day 8 .png',9:'Day 9.png',10:'Day 10.png',11:'Day 11.png',12:'Day 12.png',13:'Day 13.png',14:'Day 14.png',15:'Day 15.png',16:'Day 16.png',17:'Day 17.png',18:'Day 18.png',19:'Day 19.png',20:'Day 20.png',21:'Day 21.png',22:'Day 22.png',23:'Day 23.png',24:'Day 24.png'};
+const imageMap={1:'Day 1.png',2:'Day 2.png',3:'Day 3.png',4:'Day 4.png',5:'Day 5.png',6:'Day 6 .png',7:'Day 7 .png',8:'Day 8.png',9:'Day 9.png',10:'Day 10.png',11:'Day 11.png',12:'Day 12.png',13:'Day 13.png',14:'Day 14.png',15:'Day 15.png',16:'Day 16.png',17:'Day 17.png',18:'Day 18.png',19:'Day 19.png',20:'Day 20.png',21:'Day 21.png',22:'Day 22.png',23:'Day 23.png',24:'Day 24.png'};
 const colors=['#1f8b4c','#202f6f','#9b194b','#e22b3f','#1f8b4c','#202f6f','#9b194b','#e22b3f'];
 const doors=document.getElementById('doors');
-for(let i=1;i<=24;i++){ const door=document.createElement('div'); door.className='door'; if(i>availableDay) door.classList.add('locked'); const color=colors[(i-1)%colors.length]; door.innerHTML=`<div class="door-back"><img src="${imageMap[i]}" loading="lazy"></div><div class="door-front" style="background-color:${color}">${i}</div>`; door.addEventListener('click', ()=>{ if(i>availableDay){ alert('🎅 Esta puerta estará disponible el '+i+' de diciembre.'); return; } if(door.classList.contains('open')) return; bell.currentTime=0; bell.play().catch(()=>{}); launchFireworks(); door.classList.add('open'); setTimeout(()=>{ openModal(imageMap[i], i); },850); setTimeout(()=>{ door.classList.remove('open'); },1600); }); doors.appendChild(door); }
+for(let i=1;i<=24;i++){ const door=document.createElement('div'); door.className='door'; if(i>availableDay) door.classList.add('locked'); const color=colors[(i-1)%colors.length]; door.innerHTML=`<div class="door-back"><img src="${imageMap[i]}" loading="lazy"></div><div class="door-front" style="background-color:${color}">${i}</div>`; door.addEventListener('click', ()=>{ if(i>availableDay){ alert('🎅 Esta puerta estará disponible el '+i+' de diciembre.'); return; } if(door.classList.contains('open')) return; startMusic(); bell.currentTime=0; bell.play().catch(()=>{}); launchFireworks(); door.classList.add('open'); setTimeout(()=>{ openModal(imageMap[i], i); },850); setTimeout(()=>{ door.classList.remove('open'); },1600); }); doors.appendChild(door); }
 function openModal(img, day){ currentDayOpened=day; currentImgOpened=img; document.getElementById('modalImage').src=img; document.getElementById('modal').style.display='flex'; }
 function closeModal(){ document.getElementById('modal').style.display='none'; }
 document.getElementById('closeBtn').addEventListener('click', closeModal);
@@ -166,7 +165,6 @@ async function loadWall(){
   const st = document.getElementById('wallStatus');
   function setStatus(t){ if(st) st.textContent = t; }
   const mosaic = document.getElementById('teamWorkMosaic');
-  // --- BLOQUEO HASTA EL 24 DE DICIEMBRE ---
   const hoy = getPeruDate();
   const esDiaRevelacion = (hoy.month === 12 && hoy.day >= 24);
   if(!esDiaRevelacion){
@@ -180,7 +178,6 @@ async function loadWall(){
       </div>`;
     return;
   }
-  // --- FIN BLOQUEO ---
   try{
     const r = await fetch(SCRIPT_URL + "?t=" + Date.now());
     let rows = await r.json();
