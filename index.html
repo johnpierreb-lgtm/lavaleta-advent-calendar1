@@ -63,7 +63,7 @@ body { background: #c91f32; overflow-x: hidden; }
 <audio id="bgMusic" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
 <button id="musicBtn">🎵 Música</button>
 <div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
-<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><img id="modalImage"><button id="openChallengeBtn" class="open-challenge-btn">✨ Participar en este reto</button><p style="color:#fff; font-size:13px; margin-top:8px; opacity:.85">También puedes tocar la imagen</p></div></div>
+<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><img id="modalImage"><button id="openChallengeBtn" class="open-challenge-btn">✨ Comparte tu experiencia</button></div></div>
 <div class="challenge-modal" id="challengeModal">
   <div class="challenge-card">
     <span class="challenge-close" id="challengeClose">&times;</span>
@@ -92,6 +92,8 @@ body { background: #c91f32; overflow-x: hidden; }
 <canvas id="fireworks"></canvas>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
+// === JUEGOS ESPECIALES POR DÍA - SOLO DÍA 9 TIENE JUEGO ===
+const gameLinks = { 9: 'dia9.html' };
 const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
@@ -109,13 +111,25 @@ const imageMap={1:'Day 1.png',2:'Day 2.png',3:'Day 3.png',4:'Day 4.png',5:'Day 5
 const colors=['#1f8b4c','#202f6f','#9b194b','#e22b3f','#1f8b4c','#202f6f','#9b194b','#e22b3f'];
 const doors=document.getElementById('doors');
 for(let i=1;i<=24;i++){ const door=document.createElement('div'); door.className='door'; if(i>availableDay) door.classList.add('locked'); const color=colors[(i-1)%colors.length]; door.innerHTML=`<div class="door-back"><img src="${imageMap[i]}" loading="lazy"></div><div class="door-front" style="background-color:${color}">${i}</div>`; door.addEventListener('click', ()=>{ if(i>availableDay){ alert('🎅 Esta puerta estará disponible el '+i+' de diciembre.'); return; } if(door.classList.contains('open')) return; startMusic(); bell.currentTime=0; bell.play().catch(()=>{}); launchFireworks(); door.classList.add('open'); setTimeout(()=>{ openModal(imageMap[i], i); },850); setTimeout(()=>{ door.classList.remove('open'); },1600); }); doors.appendChild(door); }
-function openModal(img, day){ currentDayOpened=day; currentImgOpened=img; document.getElementById('modalImage').src=img; document.getElementById('modal').style.display='flex'; }
+function openModal(img, day){
+  currentDayOpened=day; currentImgOpened=img;
+  document.getElementById('modalImage').src=img;
+  document.getElementById('modal').style.display='flex';
+}
 function closeModal(){ document.getElementById('modal').style.display='none'; }
 document.getElementById('closeBtn').addEventListener('click', closeModal);
 document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeModal(); closeChallenge(); } });
 function openChallenge(){ document.getElementById('actividad').value = activities[currentDayOpened] || ''; document.getElementById('challengeImg').src = currentImgOpened; document.getElementById('challengeModal').style.display='flex'; }
-document.getElementById('modalImage').addEventListener('click', (e)=>{ e.stopPropagation(); openChallenge(); });
+// === SOLO LA IMAGEN LLEVA AL JUEGO, EL BOTÓN SIEMPRE ABRE EL FORMULARIO ===
+document.getElementById('modalImage').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  if(gameLinks[currentDayOpened]){
+    window.location.href = gameLinks[currentDayOpened];
+    return;
+  }
+  openChallenge();
+});
 document.getElementById('openChallengeBtn').addEventListener('click', (e)=>{ e.stopPropagation(); openChallenge(); });
 function closeChallenge(){ document.getElementById('challengeModal').style.display='none'; }
 document.getElementById('challengeClose').addEventListener('click', closeChallenge);
