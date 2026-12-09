@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Día 9 - Bingo Navideño La Valeta</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
+.game{width:100%;max-width:480px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D}
+.header h1{margin:0;font-size:20px}
+.header h1 span{color:#2EB872}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
+.screen{padding:20px;display:none}
+.screen.active{display:block}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
+.btn-red{background:#C1272D;color:#fff}
+.btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
+.btn-green{background:#1E7A4C;color:#fff}
+.btn:disabled{background:#ccc;cursor:not-allowed}
+.countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
+.leader{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.leader b{color:#C1272D}
+.leader.top1{background:#FFF0F0;border:2px solid #C1272D;border-radius:12px;margin-bottom:8px}
+.badge{font-size:20px}
+.snowflake{position:fixed;top:-20px;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:1;animation:caer linear infinite}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+.bingo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:15px}
+.cell{background:#FFF8E6;border:2px solid #E8DCC0;border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;min-height:95px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;font-weight:700;line-height:1.3}
+.cell small{font-weight:400;font-size:11px;color:#666;margin-top:6px}
+.cell.free{background:#0F1E3D;color:#fff;border-color:#0F1E3D;font-size:16px}
+.cell.marked{background:#1E7A4C;color:#fff;border-color:#1E7A4C}
+.cell.marked small{color:#D6FFDF}
+.cell img{width:100%;height:45px;object-fit:cover;border-radius:8px;margin-top:6px}
+.progress{background:#eee;height:12px;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;background:#1E7A4C;width:0%;transition:width .3s}
+.proof{font-size:12px;color:#555;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;white-space:pre-line}
+.proof img{width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:6px 0}
+.rules-box{background:#F2F6FC;border:2px solid #0F1E3D;border-radius:14px;padding:15px;margin:15px 0;text-align:left}
+.rules-box h3{margin:0 0 10px 0;color:#0F1E3D;text-align:center}
+.rules-box p{margin:7px 0;font-size:14px;color:#222}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,30,61,.85);z-index:100;justify-content:center;align-items:center;padding:15px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:420px;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.modal-header{background:#0F1E3D;color:#fff;padding:16px;text-align:center;border-bottom:4px solid #C1272D}
+.modal-header h2{margin:5px 0;font-size:18px}
+.modal-header p{margin:0;color:#DCEBF5;font-size:13px}
+.modal-body{padding:18px}
+.modal-body label{font-weight:800;font-size:13px;color:#0F1E3D}
+#fotoPreview{width:100%;max-height:160px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
+.file-btn{display:block;background:#F2F6FC;border:2px dashed #0F1E3D;border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#0F1E3D;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="nieve"></div>
+<div class="game">
+  <div class="header">
+    <div style="font-size:32px">🎄🎅</div>
+    <h1>🎄 DÍA 9 - <span>CHRISTMAS BINGO</span> 🎄</h1>
+    <p>❄️ La Valeta • Solo 9 de Diciembre - Hasta las 11:59 PM ❄️</p>
+  </div>
+  <div class="countdown" id="countdown">Cargando...</div>
+
+  <div class="screen active" id="s1">
+    <div id="bloqueoHora" style="display:none;text-align:center">
+      <h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2>
+      <p style="color:#666" id="textoBloqueo"></p>
+    </div>
+    <div id="formInicio">
+      <h3 style="text-align:center">🎄 Christmas Bingo 🎄</h3>
+      <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y el sistema te asignará una cartilla al azar del 01 al 30. Toca cada casilla cuando pase.</p>
+      <input id="nombre" placeholder="Ej: Juan Perez" style="margin-bottom:10px">
+      <button class="btn btn-red" id="btnStart">🎮 ASIGNARME MI CARTILLA</button>
+      <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
+      <div class="rules-box">
+        <h3>📖 REGLAS DEL JUEGO</h3>
+        <p>🎲 <b>Cartilla al azar:</b> Al registrarte, se te asigna una cartilla del 01 al 30. Nadie más tendrá tu misma cartilla.</p>
+        <p>👀 <b>Observa:</b> Durante el día, estate atento a lo que pasa en Teams / en la oficina.</p>
+        <p>✅ <b>Marca:</b> Toca la casilla cuando pase. Escribe quién lo hizo y adjunta foto si puedes, esa es tu prueba.</p>
+        <p>📷 <b>Foto:</b> La foto se guarda solo en tu celular y es tu prueba para el host.</p>
+        <p>⭐ <b>FREE:</b> El centro ya está marcado, solo te faltan 8.</p>
+        <p>🎉 <b>BINGO:</b> Cuando completes las 8 casillas, dale a ¡BINGO! El host verificará tus pruebas en tu celular.</p>
+        <p>🔒 <b>Solo 1 cartilla</b> por persona. No puedes cambiar de cartilla.</p>
+        <p>📅 <b>Solo 9 de Diciembre</b> hasta las 11:59 PM.</p>
+      </div>
+    </div>
+    <div id="ranking" style="margin-top:20px">
+      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine el concurso.</span></div>
+    </div>
+    <div id="ganadoresFull" style="margin-top:20px"></div>
+  </div>
+
+  <div class="screen" id="s2">
+    <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D"><span id="infoCartilla">Cartilla #01</span><span id="infoNombre"></span></div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <p style="text-align:center;font-weight:800;margin:0" id="progressText">0 / 8 marcados</p>
+    <p style="text-align:center;color:#888;font-size:12px">Toca una casilla cuando pase. Te pedirá quién lo hizo y puedes adjuntar foto.</p>
+    <div class="bingo-grid" id="grid"></div>
+    <div class="proof" id="proofBox" style="display:none"></div>
+    <button class="btn btn-green" id="btnBingo" disabled>🎉 ¡BINGO! - RECLAMAR GANADOR</button>
+  </div>
+
+  <div class="screen" id="s3">
+    <h2 style="text-align:center">🎉 ¡BINGO! 🎉</h2>
+    <h2 style="text-align:center" id="finalScore">¡Cartilla Completa!</h2>
+    <p style="text-align:center;color:#666" id="finalMsg"></p>
+    <p id="msgGuardado" style="text-align:center;color:#1E7A4C;font-weight:800">💾 Guardando...</p>
+    <div class="proof" id="proofFinal"></div>
+    <button class="btn btn-white" onclick="location.reload()">Ver Ganadores</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="proofModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="font-size:28px">📷</div>
+      <h2 id="proofModalTitle">¿Quién lo hizo?</h2>
+      <p>Esa es tu prueba para el host</p>
+    </div>
+    <div class="modal-body">
+      <label>¿Quién lo hizo? (Ej: María en Teams)</label>
+      <input id="proofQuien" placeholder="Ej: María en Teams" style="margin-top:6px">
+      <label style="margin-top:14px;display:block">📷 Adjuntar foto (opcional - solo se guarda en tu celular)</label>
+      <label class="file-btn" for="proofFoto">📷 TOCA AQUÍ PARA TOMAR / SUBIR FOTO</label>
+      <input id="proofFoto" type="file" accept="image/*" capture="environment" style="display:none">
+      <img id="fotoPreview">
+      <p id="fotoMsg" style="font-size:12px;color:#666;text-align:center;margin:6px 0 0"></p>
+      <button class="btn btn-green" id="btnConfirmProof">✅ GUARDAR PRUEBA</button>
+      <button class="btn btn-white" id="btnCancelProof">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+const MODO_TEST = false;
+async function enviarASheet(payload){
+  try{
+    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia9&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+(function(){
+  const cont = document.getElementById('nieve');
+  const copos = ['❄','❅','❆'];
+  for(let i=0;i<15;i++){
+    const s = document.createElement('div');
+    s.className='snowflake';
+    s.textContent = copos[Math.floor(Math.random()*copos.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (10 + Math.random()*12) + 'px';
+    s.style.opacity = (0.4 + Math.random()*0.5);
+    s.style.animationDuration = (6 + Math.random()*6) + 's';
+    s.style.animationDelay = (Math.random()*5) + 's';
+    cont.appendChild(s);
+  }
+})();
+const MOMENTOS = [
+  "Someone mentions a Christmas movie","Someone wears red","Someone says they are tired","Someone talks about food",
+  "Someone says “Merry Christmas”","Someone has a festive Teams background","Someone mentions holiday plans","Someone forgets to unmute",
+  "Someone sends a GIF","Someone mentions Secret Santa","Someone complains about the heat","Someone drinks coffee on camera",
+  "Someone mentions panettone","Someone sings or hums a song","Someone wears a Christmas accessory","Someone talks about a match or game",
+  "Someone laughs out loud","Someone says “give me one minute”","Someone mentions a family dinner","Someone uses a Christmas emoji",
+  "Someone says “this year flew by”","Someone mentions shopping","A pet appears on camera","Someone mentions end-of-year reports"
+];
+const CARTILLAS = {
+  1:[18,11,4,8,14,17,22,24], 2:[4,1,11,10,15,24,7,16], 3:[15,10,3,24,18,21,19,11],
+  4:[3,13,19,18,16,15,14,12], 5:[8,19,5,14,21,16,17,1], 6:[4,24,8,15,16,9,18,21],
+  7:[1,9,10,7,15,2,5,17], 8:[11,2,4,10,14,18,15,22], 9:[14,9,3,21,4,23,16,12],
+  10:[3,7,19,15,4,8,18,1], 11:[16,19,5,11,22,8,18,23], 12:[22,17,19,5,13,6,14,10],
+  13:[17,1,2,12,21,19,3,22], 14:[20,5,17,6,15,7,16,19], 15:[18,2,7,13,6,19,22,24],
+  16:[24,6,5,21,18,17,7,22], 17:[23,6,15,16,10,9,12,14], 18:[17,8,1,3,7,4,9,24],
+  19:[6,4,22,18,19,7,12,9], 20:[9,12,4,24,2,22,14,6], 21:[3,6,14,21,11,1,9,10],
+  22:[23,19,18,10,15,11,12,4], 23:[13,10,9,17,12,22,4,14], 24:[24,20,10,4,19,1,14,11],
+  25:[14,2,1,10,12,5,17,4], 26:[6,22,8,1,18,5,20,13], 27:[18,5,9,16,6,11,14,3],
+  28:[1,22,20,2,24,16,21,8], 29:[12,7,22,18,15,20,11,16], 30:[17,10,6,24,2,14,3,12]
+};
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(MODO_TEST) return 'ABIERTO';
+  const h = horaPeru();
+  if(h.getDate()===9 && h.getMonth()===11) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,9)) return 'NO_ABRE';
+  return 'CERRADO';
+}
+function actualizarCountdown(){
+  const estado = estadoConcurso();
+  const el = document.getElementById('countdown');
+  if(estado==='ABIERTO'){ el.textContent = '⏰ Cierra hoy 9 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
+  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 9 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='El Bingo abre solo el 9 de Diciembre.'; }
+  else { el.textContent='⏰ BINGO CERRADO - 9 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Bingo Terminado!'; document.getElementById('textoBloqueo').textContent='Estos son los ganadores:'; }
+}
+actualizarCountdown(); setInterval(actualizarCountdown,1000);
+let nombre="", numCartilla=0, marcados={}, pruebas={}, fotos={};
+let idxActual = null, fotoTemp = "";
+function guardarLocal(){ localStorage.setItem('dia9_progreso', JSON.stringify({nombre, numCartilla, marcados, pruebas, fotos})); }
+function cargarLocal(){ try{ const d=JSON.parse(localStorage.getItem('dia9_progreso')||'null'); if(d){ nombre=d.nombre; numCartilla=d.numCartilla; marcados=d.marcados||{}; pruebas=d.pruebas||{}; fotos=d.fotos||{}; return true; } }catch(e){} return false; }
+document.getElementById('btnStart').onclick = async ()=>{
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 9 de Diciembre'); return; }
+  nombre = document.getElementById('nombre').value.trim();
+  if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
+  if(cargarLocal() && nombre.toLowerCase() === (JSON.parse(localStorage.getItem('dia9_progreso')||'{}').nombre||'').toLowerCase()){ mostrarCartilla(); return; }
+  document.getElementById('msg1').textContent='Verificando...';
+  try{
+    const r = await fetch(SCRIPT_URL + '?concurso=dia9&check='+encodeURIComponent(nombre)+'&t='+Date.now());
+    const d = await r.json();
+    if(d.existe && !cargarLocal()){ document.getElementById('msg1').textContent='❌ Este nombre ya participó.'; return; }
+  }catch(e){}
+  document.getElementById('msg1').textContent='🎲 Asignando tu cartilla...';
+  try{
+    const rA = await fetch(SCRIPT_URL + '?action=asignar&concurso=dia9&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now());
+    const dA = await rA.json();
+    if(dA.error === 'sin_cartillas' || !dA.cartilla){ document.getElementById('msg1').textContent='❌ Ya no quedan cartillas libres. ¡Avísale al host!'; return; }
+    numCartilla = Number(dA.cartilla);
+  }catch(e){ document.getElementById('msg1').textContent='❌ Error asignando cartilla. Intenta de nuevo.'; return; }
+  marcados={}; pruebas={}; fotos={};
+  localStorage.setItem('dia9_bloqueado', nombre);
+  enviarASheet({tipoConcurso:'DIA9_INICIO', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:0, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  guardarLocal();
+  mostrarCartilla();
+};
+function mostrarCartilla(){
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  document.getElementById('infoCartilla').textContent = 'Cartilla #' + String(numCartilla).padStart(2,'0');
+  document.getElementById('infoNombre').textContent = nombre;
+  renderGrid();
+}
+function abrirModalPrueba(idx, texto){
+  idxActual = idx; fotoTemp = "";
+  document.getElementById('proofModalTitle').textContent = texto;
+  document.getElementById('proofQuien').value = "";
+  document.getElementById('proofFoto').value = "";
+  document.getElementById('fotoPreview').style.display = 'none';
+  document.getElementById('fotoPreview').src = "";
+  document.getElementById('fotoMsg').textContent = "";
+  document.getElementById('proofModal').classList.add('show');
+  setTimeout(()=>document.getElementById('proofQuien').focus(), 100);
+}
+function cerrarModalPrueba(){ document.getElementById('proofModal').classList.remove('show'); idxActual = null; }
+document.getElementById('btnCancelProof').onclick = cerrarModalPrueba;
+document.getElementById('proofFoto').onchange = function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      const max = 800;
+      let w = img.width, h = img.height;
+      if(w > max){ h = h * max / w; w = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      fotoTemp = canvas.toDataURL('image/jpeg', 0.7);
+      const prev = document.getElementById('fotoPreview');
+      prev.src = fotoTemp; prev.style.display = 'block';
+      document.getElementById('fotoMsg').textContent = '✅ Foto lista - solo se guardará en tu celular';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById('btnConfirmProof').onclick = ()=>{
+  if(idxActual === null) return;
+  const quien = document.getElementById('proofQuien').value.trim();
+  if(!quien){ alert('Escribe quién lo hizo para validar tu Bingo'); return; }
+  marcados[idxActual]=true; pruebas[idxActual]=quien;
+  if(fotoTemp) fotos[idxActual]=fotoTemp;
+  guardarLocal();
+  cerrarModalPrueba();
+  renderGrid();
+};
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  const items = CARTILLAS[numCartilla];
+  const orden = [items[0], items[1], items[2], items[3], 'FREE', items[4], items[5], items[6], items[7]];
+  orden.forEach((item, idx)=>{
+    const div = document.createElement('div');
+    if(item==='FREE'){ div.className='cell free'; div.innerHTML='⭐<br>FREE'; }
+    else{
+      const texto = MOMENTOS[item-1];
+      const esta = !!marcados[idx];
+      div.className='cell' + (esta ? ' marked' : '');
+      let html = (esta ? '✅ ' : '') + texto;
+      if(esta && pruebas[idx]) html += `<small>👤 ${pruebas[idx]}${fotos[idx] ? ' • 📷 Con foto' : ''}</small>`;
+      if(esta && fotos[idx]) html += `<img src="${fotos[idx]}">`;
+      div.innerHTML = html;
+      div.onclick = ()=>{
+        if(marcados[idx]){ if(confirm('¿Desmarcar esta casilla? Se borrará su foto también.')){ delete marcados[idx]; delete pruebas[idx]; delete fotos[idx]; guardarLocal(); renderGrid(); } return; }
+        abrirModalPrueba(idx, texto);
+      };
+    }
+    grid.appendChild(div);
+  });
+  const total = Object.keys(marcados).length;
+  document.getElementById('progressBar').style.width = (total/8*100)+'%';
+  document.getElementById('progressText').textContent = total + ' / 8 marcados';
+  document.getElementById('btnBingo').disabled = total < 8;
+  const proofBox = document.getElementById('proofBox');
+  if(total>0){
+    proofBox.style.display='block';
+    proofBox.innerHTML = '<b>📋 Tus pruebas:</b><br>';
+    Object.keys(marcados).forEach(k=>{
+      const it = orden[k]; if(it==='FREE') return;
+      let h = '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' 📷' : '') + '<br>';
+      if(fotos[k]) h += `<img src="${fotos[k]}">`;
+      proofBox.innerHTML += h;
+    });
+  } else proofBox.style.display='none';
+}
+document.getElementById('btnBingo').onclick = ()=>{
+  if(Object.keys(marcados).length < 8) return;
+  if(!confirm('¿Ya completaste los 8? El host va a verificar tus pruebas en tu celular.')) return;
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s3').classList.add('active');
+  document.getElementById('finalMsg').textContent = nombre + ' - Cartilla #' + String(numCartilla).padStart(2,'0') + ' - ¡Fuiste el primero en completar!';
+  document.getElementById('msgGuardado').textContent = '✅ Bingo guardado: ' + nombre;
+  let txt = '';
+  const orden = CARTILLAS[numCartilla];
+  let htmlFinal = '<b>📋 Pruebas para el host (muestra tu celular):</b><br>';
+  Object.keys(marcados).forEach(k=>{
+    const idxMap=[orden[0],orden[1],orden[2],orden[3],'FREE',orden[4],orden[5],orden[6],orden[7]]; const it=idxMap[k]; if(it==='FREE') return;
+    txt += '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' [CON FOTO EN CELULAR]' : ' [SIN FOTO]') + '\n';
+    htmlFinal += '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' 📷' : '') + '<br>';
+    if(fotos[k]) htmlFinal += `<img src="${fotos[k]}">`;
+  });
+  document.getElementById('proofFinal').innerHTML = htmlFinal;
+  enviarASheet({tipoConcurso:'DIA9_ACTUALIZAR', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:100, guess: txt, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+};
+async function loadRanking(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?concurso=dia9&t='+Date.now());
+    let data=await r.json(); if(data.data) data=data.data;
+    if(!Array.isArray(data)) return;
+    const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
+    if(todos.length===0) return;
+    if(estadoConcurso()!=='CERRADO'){
+      document.getElementById('ranking').innerHTML = '<div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px;margin-top:15px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine el concurso.</span></div>';
+      document.getElementById('ganadoresFull').innerHTML='';
+    } else {
+      document.getElementById('ganadoresFull').innerHTML = '<h3 style="text-align:center">🏆 GANADORES - DÍA 9 BINGO 🎄</h3>' + todos.map((x,i)=>{
+        const cls = i===0?'top1':'';
+        const medalla = i===0?'🥇':`${i+1}.`;
+        return `<div class="leader ${cls}"><span><span class="badge">${medalla}</span> ${x.nombre||x.Nombre}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+      }).join('');
+      document.getElementById('ranking').innerHTML='';
+    }
+  }catch(e){}
+}
+loadRanking(); setInterval(loadRanking,15000);
+if(cargarLocal() && nombre && numCartilla){ mostrarCartilla(); }
+</script>
+</body>
+</html>
