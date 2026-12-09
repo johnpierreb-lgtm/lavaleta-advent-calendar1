@@ -3,246 +3,351 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>La Valeta Advent Calendar</title>
+<title>Día 9 - Bingo Navideño La Valeta</title>
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-body { background: #c91f32; overflow-x: hidden; }
-#musicBtn { position: fixed; top: 15px; right: 15px; z-index: 10000; background: #FFD700; color: #000; border: none; border-radius: 25px; padding: 10px 18px; cursor: pointer; font-weight: bold; }
-.calendar-container { position: relative; width: 100%; max-width: 900px; margin: 0 auto; line-height: 0; }
-.cover { display: block; width: 100%; height: auto; }
-.doors { position: absolute; left: 8.2%; top: 67.9%; width: 83.8%; height: 21%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; z-index: 10; }
-.door { position: relative; width: 100%; height: 100%; perspective: 1000px; cursor: pointer; }
-.door-back { position: absolute; inset: 0; overflow: hidden; border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px; z-index: 1; }
-.door-back img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.door-front { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: clamp(14px, 1.5vw, 24px); border-radius: 50% 50% 12px 12px / 35% 35% 12px 12px; transform-origin: left center; transition: transform .9s cubic-bezier(.4,.2,.2,1); box-shadow: 0 4px 12px rgba(0,0,0,.25); z-index: 2; }
-.door.open .door-front { transform: rotateY(-110deg); }
-.locked .door-front { filter: grayscale(1); opacity: .85; cursor: not-allowed; }
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
-.modal img { display: block; width: 100%; max-width: 900px; height: auto; max-height: 78vh; object-fit: contain; border-radius: 20px; animation: popup .6s ease; cursor: pointer; }
-@keyframes popup { 0% { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
-.close { position: absolute; right: 25px; top: 10px; font-size: 55px; color: white; cursor: pointer; z-index: 10001; }
-#fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; }
-.snow { position: fixed; top: -10px; color: white; pointer-events: none; animation: snowfall linear infinite; z-index: 9000; }
-@keyframes snowfall { to { transform: translateY(110vh); } }
-.open-challenge-btn { display: block; width: 100%; max-width: 900px; margin: 14px auto 0; background: #00b8c4; color: #fff; border: none; padding: 16px; border-radius: 14px; font-weight: 800; font-size: 18px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,184,196,.5); }
-.challenge-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.85); justify-content: center; align-items: flex-start; z-index: 10002; padding: 15px; overflow-y: auto; }
-.challenge-card { background: #fff; width: 100%; max-width: 460px; border-radius: 20px; padding: 24px; margin: 20px auto; animation: popup .4s ease; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
-.challenge-card h2 { text-align: center; font-size: 19px; color: #111; line-height: 1.3; }
-.challenge-card .sub1 { text-align: center; font-weight: 700; font-size: 14px; color: #333; margin-top: 6px; }
-.challenge-card .sub2 { text-align: center; font-size: 12.5px; color: #888; margin-top: 3px; padding-bottom: 14px; border-bottom: 1px solid #eee; }
-.challenge-card label.title { display: block; font-weight: 800; font-size: 14px; margin: 18px 0 8px; color: #111; }
-.challenge-card select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; font-size: 14px; background: #fff; }
-.radio-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; font-weight: 700; font-size: 14px; }
-.radio-row input { width: 18px; height: 18px; accent-color: #111; }
-.challenge-card textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ddd; font-size: 14px; min-height: 80px; resize: vertical; }
-.file-label { display: block; text-align: center; border: 1px dashed #ccc; border-radius: 10px; padding: 14px; color: #333; font-size: 14px; cursor: pointer; background: #fafafa; }
-.file-label span { display: block; margin-top: 4px; font-size: 12px; color: #1f8b4c; font-weight: 700; }
-.challenge-btn { width: 100%; margin-top: 16px; background: #00b8c4; color: #fff; border: none; padding: 14px; border-radius: 10px; font-weight: 800; font-size: 16px; cursor: pointer; }
-.challenge-btn:disabled { opacity: .6; }
-.challenge-close { position: absolute; right: 14px; top: 8px; font-size: 28px; cursor: pointer; color: #999; }
-#wallMsg { text-align: center; margin-top: 10px; font-weight: 700; color: #1f8b4c; }
-.challenge-preview { width: 100%; border-radius: 12px; height: 150px; object-fit: cover; margin-top: 14px; }
-.wall-section { max-width: 900px; margin: 30px auto 60px; padding: 0 15px; }
-.wall-box { background: #fff; border-radius: 20px; padding: 22px; }
-.wall-box h2 { text-align: center; color: #c91f32; }
-.wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 15px; }
-.wall-card { background: #fff8f0; border-radius: 14px; overflow: hidden; border: 1px solid #f0d9a0; }
-.wall-card img { width: 100%; height: 180px; object-fit: cover; }
-.wall-card .info { padding: 10px; }
-.wall-card b { font-size: 14px; }
-.wall-card span { display: block; font-size: 12px; color: #666; }
-@media (max-width: 600px) { .doors { column-gap: 4px; row-gap: 4px; } .door-front { border-radius: 5px; font-size: 11px; } .door-back { border-radius: 5px; } .wall-grid { grid-template-columns: 1fr; } }
-#teamWorkMosaic{display:grid;grid-template-columns:repeat(23,1fr);gap:3px;max-width:900px;margin:15px auto}
-.mosaic-cell{aspect-ratio:1/1;background:#f3e2e2;border-radius:4px;overflow:hidden}
-.mosaic-cell img{width:100%;height:100%;object-fit:cover;display:block}
-.mosaic-cell.empty{background:transparent}
-@media(max-width:600px){#teamWorkMosaic{gap:2px}}
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
+.game{width:100%;max-width:480px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D}
+.header h1{margin:0;font-size:20px}
+.header h1 span{color:#2EB872}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
+.screen{padding:20px;display:none}
+.screen.active{display:block}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
+.btn-red{background:#C1272D;color:#fff}
+.btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
+.btn-green{background:#1E7A4C;color:#fff}
+.btn:disabled{background:#ccc;cursor:not-allowed}
+.countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
+.leader{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.leader b{color:#C1272D}
+.leader.top1{background:#FFF0F0;border:2px solid #C1272D;border-radius:12px;margin-bottom:8px}
+.badge{font-size:20px}
+.snowflake{position:fixed;top:-20px;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:1;animation:caer linear infinite}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+.bingo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:15px}
+.cell{background:#FFF8E6;border:2px solid #E8DCC0;border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;min-height:95px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;font-weight:700;line-height:1.3}
+.cell small{font-weight:400;font-size:11px;color:#666;margin-top:6px}
+.cell.free{background:#0F1E3D;color:#fff;border-color:#0F1E3D;font-size:16px}
+.cell.marked{background:#1E7A4C;color:#fff;border-color:#1E7A4C}
+.cell.marked small{color:#D6FFDF}
+.cell img{width:100%;height:45px;object-fit:cover;border-radius:8px;margin-top:6px}
+.progress{background:#eee;height:12px;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;background:#1E7A4C;width:0%;transition:width .3s}
+.proof{font-size:12px;color:#555;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;white-space:pre-line}
+.proof img{width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin:6px 0}
+.rules-box{background:#F2F6FC;border:2px solid #0F1E3D;border-radius:14px;padding:15px;margin:15px 0;text-align:left}
+.rules-box h3{margin:0 0 10px 0;color:#0F1E3D;text-align:center}
+.rules-box p{margin:7px 0;font-size:14px;color:#222}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,30,61,.85);z-index:100;justify-content:center;align-items:center;padding:15px}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;width:100%;max-width:420px;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.modal-header{background:#0F1E3D;color:#fff;padding:16px;text-align:center;border-bottom:4px solid #C1272D}
+.modal-header h2{margin:5px 0;font-size:18px}
+.modal-header p{margin:0;color:#DCEBF5;font-size:13px}
+.modal-body{padding:18px}
+.modal-body label{font-weight:800;font-size:13px;color:#0F1E3D}
+#fotoPreview{width:100%;max-height:160px;object-fit:cover;border-radius:12px;display:none;margin-top:10px}
+.file-btn{display:block;background:#F2F6FC;border:2px dashed #0F1E3D;border-radius:12px;padding:14px;text-align:center;font-weight:800;color:#0F1E3D;cursor:pointer;margin-top:8px}
 </style>
 </head>
 <body>
-<audio id="bgMusic" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
-<button id="musicBtn">🎵 Música</button>
-<div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
-<div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><img id="modalImage"><button id="openChallengeBtn" class="open-challenge-btn">✨ Participar en este reto</button><p id="modalHint" style="color:#fff; font-size:13px; margin-top:8px; opacity:.85">También puedes tocar la imagen</p></div></div>
-<div class="challenge-modal" id="challengeModal">
-  <div class="challenge-card">
-    <span class="challenge-close" id="challengeClose">&times;</span>
-    <h2>🎄 ESTA NAVIDAD LA HACEMOS JUNTOS 🎄</h2>
-    <p class="sub1">¡Tu experiencia también forma parte de esta Navidad!</p>
-    <p class="sub2">Comparte tu momento y construyamos juntos nuestro recuerdo.</p>
-    <img id="challengeImg" class="challenge-preview">
-    <form id="wallForm">
-      <label class="title">¿Qué actividad realizaste?</label>
-      <select id="actividad" required><option value="">Elige el día...</option><option>Día 1 </option><option>Día 2 </option><option>Día 3 </option><option>Día 4 </option><option>Día 5 </option><option>Día 6 </option><option>Día 7 </option><option>Día 8 </option><option>Día 9 </option><option>Día 10 </option><option>Día 11 </option><option>Día 12 </option><option>Día 13 </option><option>Día 14 </option><option>Día 15 </option><option>Día 16 </option><option>Día 17 </option><option>Día 18 </option><option>Día 19 </option><option>Día 20 </option><option>Día 21 </option><option>Día 22 </option><option>Día 23 </option><option>Día 24 </option></select>
-      <label class="title">¿Qué quieres compartir?</label>
-      <label class="radio-row"><input type="radio" name="tipo" value="Una fotografía"> 📷 Una fotografía</label>
-      <label class="radio-row"><input type="radio" name="tipo" value="Mi experiencia"> 💭 Mi experiencia</label>
-      <label class="radio-row"><input type="radio" name="tipo" value="¡Ambos!" checked> 💖 ¡Ambos!</label>
-      <label class="title">¿Cómo te sentiste realizando el desafío?</label>
-      <textarea id="experiencia" required placeholder="Cuéntanos cómo te sentiste..."></textarea>
-      <label class="title">🖼️ Adjuntar fotografía</label>
-      <label class="file-label" for="foto">Haz clic para elegir tu foto<span id="fileName"></span></label>
-      <input type="file" id="foto" accept="image/*" style="display:none">
-      <button class="challenge-btn" id="wallSubmit" type="submit">Enviar participación</button>
-      <div id="wallMsg"></div>
-    </form>
+<div id="nieve"></div>
+<div class="game">
+  <div class="header">
+    <div style="font-size:32px">🎄🎅</div>
+    <h1>🎄 DÍA 9 - <span>CHRISTMAS BINGO</span> 🎄</h1>
+    <p>❄️ La Valeta • Solo 9 de Diciembre - Hasta las 11:59 PM ❄️</p>
+  </div>
+  <div class="countdown" id="countdown">Cargando...</div>
+  <div class="screen active" id="s1">
+    <div id="bloqueoHora" style="display:none;text-align:center">
+      <h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2>
+      <p style="color:#666" id="textoBloqueo"></p>
+    </div>
+    <div id="formInicio">
+      <h3 style="text-align:center">🎄 Christmas Bingo 🎄</h3>
+      <p style="color:#666;font-size:14px;text-align:center">Escribe tu nombre y el sistema te asignará una cartilla al azar del 01 al 30. Toca cada casilla cuando pase.</p>
+      <input id="nombre" placeholder="Ej: Juan Perez" style="margin-bottom:10px">
+      <button class="btn btn-red" id="btnStart">🎮 ASIGNARME MI CARTILLA</button>
+      <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
+      <div class="rules-box">
+        <h3>📖 REGLAS DEL JUEGO</h3>
+        <p>🎲 <b>Cartilla al azar:</b> Al registrarte, se te asigna una cartilla del 01 al 30. Nadie más tendrá tu misma cartilla.</p>
+        <p>👀 <b>Observa:</b> Durante el día, estate atento a lo que pasa en Teams / en la oficina.</p>
+        <p>✅ <b>Marca:</b> Toca la casilla cuando pase. Escribe quién lo hizo y adjunta foto si puedes, esa es tu prueba.</p>
+        <p>📷 <b>Foto:</b> La foto se guarda solo en tu celular y es tu prueba para el host.</p>
+        <p>⭐ <b>FREE:</b> El centro ya está marcado, solo te faltan 8.</p>
+        <p>🎉 <b>BINGO:</b> Cuando completes las 8 casillas, dale a ¡BINGO! El host verificará tus pruebas en tu celular.</p>
+        <p>🔒 <b>Solo 1 cartilla</b> por persona. No puedes cambiar de cartilla.</p>
+        <p>📅 <b>Solo 9 de Diciembre</b> hasta las 11:59 PM.</p>
+      </div>
+    </div>
+    <div id="ranking" style="margin-top:20px">
+      <div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine el concurso.</span></div>
+    </div>
+    <div id="ganadoresFull" style="margin-top:20px"></div>
+  </div>
+  <div class="screen" id="s2">
+    <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D"><span id="infoCartilla">Cartilla #01</span><span id="infoNombre"></span></div>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <p style="text-align:center;font-weight:800;margin:0" id="progressText">0 / 8 marcados</p>
+    <p style="text-align:center;color:#888;font-size:12px">Toca una casilla cuando pase. Te pedirá quién lo hizo y puedes adjuntar foto.</p>
+    <div class="bingo-grid" id="grid"></div>
+    <div class="proof" id="proofBox" style="display:none"></div>
+    <button class="btn btn-green" id="btnBingo" disabled>🎉 ¡BINGO! - RECLAMAR GANADOR</button>
+  </div>
+  <div class="screen" id="s3">
+    <h2 style="text-align:center">🎉 ¡BINGO! 🎉</h2>
+    <h2 style="text-align:center" id="finalScore">¡Cartilla Completa!</h2>
+    <p style="text-align:center;color:#666" id="finalMsg"></p>
+    <p id="msgGuardado" style="text-align:center;color:#1E7A4C;font-weight:800">💾 Guardando...</p>
+    <div class="proof" id="proofFinal"></div>
+    <button class="btn btn-white" onclick="location.reload()">Ver Ganadores</button>
   </div>
 </div>
-<div class="wall-section"><div class="wall-box"><h2>✨ La Valeta Christmas Wall ✨</h2><p style="text-align:center;color:#666;font-size:13px"></p><div id="teamWorkMosaic"></div><div id="wallGrid" class="wall-grid" style="display:none"></div></div></div>
-<canvas id="fireworks"></canvas>
+<div class="modal-overlay" id="proofModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div style="font-size:28px">📷</div>
+      <h2 id="proofModalTitle">¿Quién lo hizo?</h2>
+      <p>Esa es tu prueba para el host</p>
+    </div>
+    <div class="modal-body">
+      <label>¿Quién lo hizo? (Ej: María en Teams)</label>
+      <input id="proofQuien" placeholder="Ej: María en Teams" style="margin-top:6px">
+      <label style="margin-top:14px;display:block">📷 Adjuntar foto (opcional - solo se guarda en tu celular)</label>
+      <label class="file-btn" for="proofFoto">📷 TOCA AQUÍ PARA TOMAR / SUBIR FOTO</label>
+      <input id="proofFoto" type="file" accept="image/*" capture="environment" style="display:none">
+      <img id="fotoPreview">
+      <p id="fotoMsg" style="font-size:12px;color:#666;text-align:center;margin:6px 0 0"></p>
+      <button class="btn btn-green" id="btnConfirmProof">✅ GUARDAR PRUEBA</button>
+      <button class="btn btn-white" id="btnCancelProof">Cancelar</button>
+    </div>
+  </div>
+</div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
-// === JUEGOS ESPECIALES POR DÍA - SOLO DÍA 9 TIENE JUEGO ===
-const gameLinks = { 9: 'dia9.html' };
-const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Reto del día',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - Reto del día',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
-let currentDayOpened = 1; let currentImgOpened = '';
-const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
-let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
-function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔇 Música' : '🎵 Música'; }
-async function startMusic(){ if(musicStarted) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){} }
-musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){} } });
-music.addEventListener('play', ()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); });
-music.addEventListener('pause', ()=>{ musicPlaying=false; updateMusicButton(); });
-const bell = new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'); bell.volume=0.6;
-function playFireworksSound(){ const s=new Audio("Fuegos - artificiales.mp3"); s.volume=0.8; s.play().catch(()=>{}); }
-function getPeruDate(){ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',day:'numeric',month:'numeric'}).formatToParts(new Date()); return {day:Number(parts.find(p=>p.type==='day').value), month:Number(parts.find(p=>p.type==='month').value)}; }
-const peruDate=getPeruDate(); const currentDay=peruDate.month===12?peruDate.day:0; const availableDay=currentDay;
-const imageMap={1:'Day 1.png',2:'Day 2.png',3:'Day 3.png',4:'Day 4.png',5:'Day 5.png',6:'Day 6 .png',7:'Day 7 .png',8:'Day 8.png',9:'Day 9.png',10:'Day 10.png',11:'Day 11.png',12:'Day 12.png',13:'Day 13.png',14:'Day 14.png',15:'Day 15.png',16:'Day 16.png',17:'Day 17.png',18:'Day 18.png',19:'Day 19.png',20:'Day 20.png',21:'Day 21.png',22:'Day 22.png',23:'Day 23.png',24:'Day 24.png'};
-const colors=['#1f8b4c','#202f6f','#9b194b','#e22b3f','#1f8b4c','#202f6f','#9b194b','#e22b3f'];
-const doors=document.getElementById('doors');
-for(let i=1;i<=24;i++){ const door=document.createElement('div'); door.className='door'; if(i>availableDay) door.classList.add('locked'); const color=colors[(i-1)%colors.length]; door.innerHTML=`<div class="door-back"><img src="${imageMap[i]}" loading="lazy"></div><div class="door-front" style="background-color:${color}">${i}</div>`; door.addEventListener('click', ()=>{ if(i>availableDay){ alert('🎅 Esta puerta estará disponible el '+i+' de diciembre.'); return; } if(door.classList.contains('open')) return; startMusic(); bell.currentTime=0; bell.play().catch(()=>{}); launchFireworks(); door.classList.add('open'); setTimeout(()=>{ openModal(imageMap[i], i); },850); setTimeout(()=>{ door.classList.remove('open'); },1600); }); doors.appendChild(door); }
-function openModal(img, day){
-  currentDayOpened=day; currentImgOpened=img;
-  document.getElementById('modalImage').src=img;
-  // === CAMBIO DÍA 9: botón y texto cambian si es juego ===
-  const btn = document.getElementById('openChallengeBtn');
-  const hint = document.getElementById('modalHint');
-  if(gameLinks[day]){
-    btn.textContent = '🎮 JUGAR EL BINGO - DÍA 9';
-    btn.style.background = '#C1272D';
-    hint.textContent = 'Toca la imagen o el botón para jugar 🎄';
-  } else {
-    btn.textContent = '✨ Participar en este reto';
-    btn.style.background = '#00b8c4';
-    hint.textContent = 'También puedes tocar la imagen';
-  }
-  document.getElementById('modal').style.display='flex';
-}
-function closeModal(){ document.getElementById('modal').style.display='none'; }
-document.getElementById('closeBtn').addEventListener('click', closeModal);
-document.getElementById('modal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
-document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ closeModal(); closeChallenge(); } });
-function openChallenge(){ document.getElementById('actividad').value = activities[currentDayOpened] || ''; document.getElementById('challengeImg').src = currentImgOpened; document.getElementById('challengeModal').style.display='flex'; }
-// === CAMBIO DÍA 9: click en imagen / botón va al juego ===
-function handleModalAction(){
-  if(gameLinks[currentDayOpened]){
-    window.location.href = gameLinks[currentDayOpened];
-    return;
-  }
-  openChallenge();
-}
-document.getElementById('modalImage').addEventListener('click', (e)=>{ e.stopPropagation(); handleModalAction(); });
-document.getElementById('openChallengeBtn').addEventListener('click', (e)=>{ e.stopPropagation(); handleModalAction(); });
-function closeChallenge(){ document.getElementById('challengeModal').style.display='none'; }
-document.getElementById('challengeClose').addEventListener('click', closeChallenge);
-document.getElementById('challengeModal').addEventListener('click', function(e){ if(e.target===this) closeChallenge(); });
-document.getElementById('foto').addEventListener('change', function(){ document.getElementById('fileName').textContent = this.files[0] ? '✅ ' + this.files[0].name : ''; });
-const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d'); let fireworksAnimation=null; let particles=[];
-function resizeCanvas(){ const dpr=window.devicePixelRatio||1; canvas.width=window.innerWidth*dpr; canvas.height=window.innerHeight*dpr; canvas.style.width=window.innerWidth+'px'; canvas.style.height=window.innerHeight+'px'; ctx.setTransform(dpr,0,0,dpr,0,0); } resizeCanvas(); window.addEventListener('resize', resizeCanvas);
-const fireworkColors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF'];
-function createExplosion(x,y){ const color=fireworkColors[Math.floor(Math.random()*fireworkColors.length)]; for(let i=0;i<90;i++){ const a=Math.random()*Math.PI*2; const s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color}); } }
-function launchFireworks(){ playFireworksSound(); if(fireworksAnimation) cancelAnimationFrame(fireworksAnimation); particles=[]; const w=window.innerWidth,h=window.innerHeight; createExplosion(w*0.25,h*0.35); createExplosion(w*0.75,h*0.30); createExplosion(w*0.50,h*0.45); function animate(){ ctx.clearRect(0,0,w,h); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.99; p.vy*=0.99; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.shadowBlur=12; ctx.shadowColor=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; ctx.shadowBlur=0; if(particles.length>0) fireworksAnimation=requestAnimationFrame(animate); else { fireworksAnimation=null; ctx.clearRect(0,0,w,h); } } animate(); setTimeout(()=>{ createExplosion(w*0.35,h*0.25); createExplosion(w*0.65,h*0.40); },450); }
-for(let i=0;i<50;i++){ const snow=document.createElement('div'); snow.className='snow'; snow.textContent='❄'; snow.style.left=Math.random()*100+'vw'; snow.style.opacity=Math.random(); snow.style.fontSize=(12+Math.random()*24)+'px'; snow.style.animationDuration=(5+Math.random()*10)+'s'; snow.style.animationDelay=(-Math.random()*15)+'s'; document.body.appendChild(snow); }
-function getId(url){
-  if(!url) return '';
-  url = url.toString().trim();
-  let m1 = url.match(/\/d\/([^\/\?]+)/);
-  if(m1) return m1[1];
-  let m2 = url.match(/[?&]id=([^&]+)/);
-  if(m2) return m2[1];
-  return '';
-}
-function toThumb(url){
-  const id = getId(url);
-  return id ? 'https://drive.google.com/thumbnail?id=' + id + '&sz=w800' : url;
-}
-function toDirect(url){
-  const id = getId(url);
-  return id ? 'https://drive.google.com/uc?export=view&id=' + id : url;
-}
-const TEAMWORK_MAP = [
-"11111011111001110010001",
-"00100010000010001011011",
-"00100010000010001010101",
-"00100011110011111010101",
-"00100010000010001010001",
-"00100010000010001010001",
-"00100011111010001010001",
-"00000000000000000000000",
-"10001001110011110010001",
-"10001010001010001010010",
-"10001010001010001010100",
-"10101010001011110011000",
-"10101010001010100010100",
-"11011010001010010010010",
-"10001001110010001010001",
-];
-async function loadWall(){
-  const st = document.getElementById('wallStatus');
-  function setStatus(t){ if(st) st.textContent = t; }
-  const mosaic = document.getElementById('teamWorkMosaic');
-  const hoy = getPeruDate();
-  const esDiaRevelacion = (hoy.month === 12 && hoy.day >= 24);
-  if(!esDiaRevelacion){
-    const faltan = hoy.month === 12 ? (24 - hoy.day) : '...';
-    const textoFaltan = hoy.month === 12 ? `Faltan ${faltan} días ⏳` : `Se revelará el 24 de Diciembre 🎄`;
-    mosaic.innerHTML = `
-      <div style="grid-column: 1 / -1; text-align:center; background:#fff8f0; border:2px dashed #e2b84d; border-radius:16px; padding:30px 15px;">
-        <div style="font-size:50px">🔒</div>
-        <h3 style="color:#c91f32; margin:10px 0 5px;">¡Sorpresa en construcción!</h3>
-        <p style="color:#999; font-size:13px; margin-top:8px;">${textoFaltan}</p>
-      </div>`;
-    return;
-  }
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+const MODO_TEST = false;
+async function enviarASheet(payload){
   try{
-    const r = await fetch(SCRIPT_URL + "?t=" + Date.now());
-    let rows = await r.json();
-    if(rows && rows.data) rows = rows.data;
-    if(!Array.isArray(rows)) rows = [];
-    if(rows.length === 0){
-      setStatus('Aún no hay fotos. ¡Sé la primera!');
-      return;
-    }
-    setStatus(rows.length + ' fotos formando TEAM WORK');
-    const fotos = rows.map(x=>{
-      const actividad = x.actividad || x.Actividad || '';
-      const foto = x.foto || x.Foto || x['Link Foto'] || x.link || '';
-      const thumb = toThumb(foto);
-      const direct = toDirect(foto);
-      return {thumb, direct, actividad};
-    }).filter(f=>f.thumb);
-    if(fotos.length===0){ setStatus('Hay registros pero sin foto'); return; }
-    let idx = 0;
-    let html = '';
-    TEAMWORK_MAP.forEach(rowStr=>{
-      [...rowStr].forEach(ch=>{
-        if(ch==='1'){
-          const f = fotos[idx % fotos.length];
-          html += `<div class="mosaic-cell"><img src="${f.thumb}" onerror="this.onerror=null;this.src='${f.direct}'" title="${f.actividad}"></div>`;
-          idx++;
-        } else {
-          html += `<div class="mosaic-cell empty"></div>`;
-        }
-      });
-    });
-    mosaic.innerHTML = html;
-  }catch(e){
-    setStatus('Error real: ' + e.message);
-    console.log('ERROR MURAL', e);
-  }
+    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia9&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
+  }catch(e){}
 }
-loadWall();
-document.getElementById('wallForm').addEventListener('submit', async (e)=>{ e.preventDefault(); const btn=document.getElementById('wallSubmit'); btn.disabled=true; btn.textContent='Enviando...'; const file=document.getElementById('foto').files[0]; const tipo = document.querySelector('input[name="tipo"]:checked')?.value || '¡Ambos!'; let base64=''; let fotoNombre=''; if(file){ base64=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(',')[1]); r.readAsDataURL(file); }); fotoNombre=file.name; } const payload={actividad:document.getElementById('actividad').value, tipo:tipo, experiencia:document.getElementById('experiencia').value, fotoBase64:base64, fotoNombre:fotoNombre}; try{ await fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(payload)}); document.getElementById('wallMsg').textContent='✅ ¡Gracias! Tu participación ya quedó guardada.'; e.target.reset(); document.querySelector('input[value="¡Ambos!"]').checked=true; document.getElementById('fileName').textContent=''; setTimeout(()=>{ loadWall(); closeChallenge(); closeModal(); },1200); }catch(err){ document.getElementById('wallMsg').textContent='❌ Error, inténtalo de nuevo'; } btn.disabled=false; btn.textContent='Enviar participación'; });
+(function(){
+  const cont = document.getElementById('nieve');
+  const copos = ['❄','❅','❆'];
+  for(let i=0;i<15;i++){
+    const s = document.createElement('div');
+    s.className='snowflake';
+    s.textContent = copos[Math.floor(Math.random()*copos.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (10 + Math.random()*12) + 'px';
+    s.style.opacity = (0.4 + Math.random()*0.5);
+    s.style.animationDuration = (6 + Math.random()*6) + 's';
+    s.style.animationDelay = (Math.random()*5) + 's';
+    cont.appendChild(s);
+  }
+})();
+const MOMENTOS = [
+  "Someone mentions a Christmas movie","Someone wears red","Someone says they are tired","Someone talks about food",
+  "Someone says “Merry Christmas”","Someone has a festive Teams background","Someone mentions holiday plans","Someone forgets to unmute",
+  "Someone sends a GIF","Someone mentions Secret Santa","Someone complains about the heat","Someone drinks coffee on camera",
+  "Someone mentions panettone","Someone sings or hums a song","Someone wears a Christmas accessory","Someone talks about a match or game",
+  "Someone laughs out loud","Someone says “give me one minute”","Someone mentions a family dinner","Someone uses a Christmas emoji",
+  "Someone says “this year flew by”","Someone mentions shopping","A pet appears on camera","Someone mentions end-of-year reports"
+];
+const CARTILLAS = {
+  1:[18,11,4,8,14,17,22,24], 2:[4,1,11,10,15,24,7,16], 3:[15,10,3,24,18,21,19,11],
+  4:[3,13,19,18,16,15,14,12], 5:[8,19,5,14,21,16,17,1], 6:[4,24,8,15,16,9,18,21],
+  7:[1,9,10,7,15,2,5,17], 8:[11,2,4,10,14,18,15,22], 9:[14,9,3,21,4,23,16,12],
+  10:[3,7,19,15,4,8,18,1], 11:[16,19,5,11,22,8,18,23], 12:[22,17,19,5,13,6,14,10],
+  13:[17,1,2,12,21,19,3,22], 14:[20,5,17,6,15,7,16,19], 15:[18,2,7,13,6,19,22,24],
+  16:[24,6,5,21,18,17,7,22], 17:[23,6,15,16,10,9,12,14], 18:[17,8,1,3,7,4,9,24],
+  19:[6,4,22,18,19,7,12,9], 20:[9,12,4,24,2,22,14,6], 21:[3,6,14,21,11,1,9,10],
+  22:[23,19,18,10,15,11,12,4], 23:[13,10,9,17,12,22,4,14], 24:[24,20,10,4,19,1,14,11],
+  25:[14,2,1,10,12,5,17,4], 26:[6,22,8,1,18,5,20,13], 27:[18,5,9,16,6,11,14,3],
+  28:[1,22,20,2,24,16,21,8], 29:[12,7,22,18,15,20,11,16], 30:[17,10,6,24,2,14,3,12]
+};
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(MODO_TEST) return 'ABIERTO';
+  const h = horaPeru();
+  if(h.getDate()===9 && h.getMonth()===11) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,9)) return 'NO_ABRE';
+  return 'CERRADO';
+}
+function actualizarCountdown(){
+  const estado = estadoConcurso();
+  const el = document.getElementById('countdown');
+  if(estado==='ABIERTO'){ el.textContent = '⏰ Cierra hoy 9 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
+  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 9 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='El Bingo abre solo el 9 de Diciembre.'; }
+  else { el.textContent='⏰ BINGO CERRADO - 9 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Bingo Terminado!'; document.getElementById('textoBloqueo').textContent='Estos son los ganadores:'; }
+}
+actualizarCountdown(); setInterval(actualizarCountdown,1000);
+let nombre="", numCartilla=0, marcados={}, pruebas={}, fotos={};
+let idxActual = null, fotoTemp = "";
+function guardarLocal(){ localStorage.setItem('dia9_progreso', JSON.stringify({nombre, numCartilla, marcados, pruebas, fotos})); }
+function cargarLocal(){ try{ const d=JSON.parse(localStorage.getItem('dia9_progreso')||'null'); if(d){ nombre=d.nombre; numCartilla=d.numCartilla; marcados=d.marcados||{}; pruebas=d.pruebas||{}; fotos=d.fotos||{}; return true; } }catch(e){} return false; }
+document.getElementById('btnStart').onclick = async ()=>{
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 9 de Diciembre'); return; }
+  nombre = document.getElementById('nombre').value.trim();
+  if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
+  if(cargarLocal() && nombre.toLowerCase() === (JSON.parse(localStorage.getItem('dia9_progreso')||'{}').nombre||'').toLowerCase()){ mostrarCartilla(); return; }
+  document.getElementById('msg1').textContent='Verificando...';
+  try{
+    const r = await fetch(SCRIPT_URL + '?concurso=dia9&check='+encodeURIComponent(nombre)+'&t='+Date.now());
+    const d = await r.json();
+    if(d.existe && !cargarLocal()){ document.getElementById('msg1').textContent='❌ Este nombre ya participó.'; return; }
+  }catch(e){}
+  document.getElementById('msg1').textContent='🎲 Asignando tu cartilla...';
+  try{
+    const rA = await fetch(SCRIPT_URL + '?action=asignar&concurso=dia9&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now());
+    const dA = await rA.json();
+    if(dA.error === 'sin_cartillas' || !dA.cartilla){ document.getElementById('msg1').textContent='❌ Ya no quedan cartillas libres. ¡Avísale al host!'; return; }
+    numCartilla = Number(dA.cartilla);
+  }catch(e){ document.getElementById('msg1').textContent='❌ Error asignando cartilla. Intenta de nuevo.'; return; }
+  marcados={}; pruebas={}; fotos={};
+  localStorage.setItem('dia9_bloqueado', nombre);
+  enviarASheet({tipoConcurso:'DIA9_INICIO', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:0, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  guardarLocal();
+  mostrarCartilla();
+};
+function mostrarCartilla(){
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  document.getElementById('infoCartilla').textContent = 'Cartilla #' + String(numCartilla).padStart(2,'0');
+  document.getElementById('infoNombre').textContent = nombre;
+  renderGrid();
+}
+function abrirModalPrueba(idx, texto){
+  idxActual = idx; fotoTemp = "";
+  document.getElementById('proofModalTitle').textContent = texto;
+  document.getElementById('proofQuien').value = "";
+  document.getElementById('proofFoto').value = "";
+  document.getElementById('fotoPreview').style.display = 'none';
+  document.getElementById('fotoPreview').src = "";
+  document.getElementById('fotoMsg').textContent = "";
+  document.getElementById('proofModal').classList.add('show');
+  setTimeout(()=>document.getElementById('proofQuien').focus(), 100);
+}
+function cerrarModalPrueba(){ document.getElementById('proofModal').classList.remove('show'); idxActual = null; }
+document.getElementById('btnCancelProof').onclick = cerrarModalPrueba;
+document.getElementById('proofFoto').onchange = function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      const max = 800;
+      let w = img.width, h = img.height;
+      if(w > max){ h = h * max / w; w = max; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      fotoTemp = canvas.toDataURL('image/jpeg', 0.7);
+      const prev = document.getElementById('fotoPreview');
+      prev.src = fotoTemp; prev.style.display = 'block';
+      document.getElementById('fotoMsg').textContent = '✅ Foto lista - solo se guardará en tu celular';
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById('btnConfirmProof').onclick = ()=>{
+  if(idxActual === null) return;
+  const quien = document.getElementById('proofQuien').value.trim();
+  if(!quien){ alert('Escribe quién lo hizo para validar tu Bingo'); return; }
+  marcados[idxActual]=true; pruebas[idxActual]=quien;
+  if(fotoTemp) fotos[idxActual]=fotoTemp;
+  guardarLocal();
+  cerrarModalPrueba();
+  renderGrid();
+};
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  const items = CARTILLAS[numCartilla];
+  const orden = [items[0], items[1], items[2], items[3], 'FREE', items[4], items[5], items[6], items[7]];
+  orden.forEach((item, idx)=>{
+    const div = document.createElement('div');
+    if(item==='FREE'){ div.className='cell free'; div.innerHTML='⭐<br>FREE'; }
+    else{
+      const texto = MOMENTOS[item-1];
+      const esta = !!marcados[idx];
+      div.className='cell' + (esta ? ' marked' : '');
+      let html = (esta ? '✅ ' : '') + texto;
+      if(esta && pruebas[idx]) html += `<small>👤 ${pruebas[idx]}${fotos[idx] ? ' • 📷 Con foto' : ''}</small>`;
+      if(esta && fotos[idx]) html += `<img src="${fotos[idx]}">`;
+      div.innerHTML = html;
+      div.onclick = ()=>{
+        if(marcados[idx]){ if(confirm('¿Desmarcar esta casilla? Se borrará su foto también.')){ delete marcados[idx]; delete pruebas[idx]; delete fotos[idx]; guardarLocal(); renderGrid(); } return; }
+        abrirModalPrueba(idx, texto);
+      };
+    }
+    grid.appendChild(div);
+  });
+  const total = Object.keys(marcados).length;
+  document.getElementById('progressBar').style.width = (total/8*100)+'%';
+  document.getElementById('progressText').textContent = total + ' / 8 marcados';
+  document.getElementById('btnBingo').disabled = total < 8;
+  const proofBox = document.getElementById('proofBox');
+  if(total>0){
+    proofBox.style.display='block';
+    proofBox.innerHTML = '<b>📋 Tus pruebas:</b><br>';
+    Object.keys(marcados).forEach(k=>{
+      const it = orden[k]; if(it==='FREE') return;
+      let h = '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' 📷' : '') + '<br>';
+      if(fotos[k]) h += `<img src="${fotos[k]}">`;
+      proofBox.innerHTML += h;
+    });
+  } else proofBox.style.display='none';
+}
+document.getElementById('btnBingo').onclick = ()=>{
+  if(Object.keys(marcados).length < 8) return;
+  if(!confirm('¿Ya completaste los 8? El host va a verificar tus pruebas en tu celular.')) return;
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s3').classList.add('active');
+  document.getElementById('finalMsg').textContent = nombre + ' - Cartilla #' + String(numCartilla).padStart(2,'0') + ' - ¡Fuiste el primero en completar!';
+  document.getElementById('msgGuardado').textContent = '✅ Bingo guardado: ' + nombre;
+  let txt = '';
+  const orden = CARTILLAS[numCartilla];
+  let htmlFinal = '<b>📋 Pruebas para el host (muestra tu celular):</b><br>';
+  Object.keys(marcados).forEach(k=>{
+    const idxMap=[orden[0],orden[1],orden[2],orden[3],'FREE',orden[4],orden[5],orden[6],orden[7]]; const it=idxMap[k]; if(it==='FREE') return;
+    txt += '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' [CON FOTO EN CELULAR]' : ' [SIN FOTO]') + '\n';
+    htmlFinal += '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + (fotos[k] ? ' 📷' : '') + '<br>';
+    if(fotos[k]) htmlFinal += `<img src="${fotos[k]}">`;
+  });
+  document.getElementById('proofFinal').innerHTML = htmlFinal;
+  enviarASheet({tipoConcurso:'DIA9_ACTUALIZAR', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:100, guess: txt, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+};
+async function loadRanking(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?concurso=dia9&t='+Date.now());
+    let data=await r.json(); if(data.data) data=data.data;
+    if(!Array.isArray(data)) return;
+    const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
+    if(todos.length===0) return;
+    if(estadoConcurso()!=='CERRADO'){
+      document.getElementById('ranking').innerHTML = '<div style="text-align:center;padding:15px;background:#F2F6FC;border-radius:12px;margin-top:15px"><b>🔒 Ganadores ocultos</b><br><span style="color:#666;font-size:13px">Se revelarán cuando termine el concurso.</span></div>';
+      document.getElementById('ganadoresFull').innerHTML='';
+    } else {
+      document.getElementById('ganadoresFull').innerHTML = '<h3 style="text-align:center">🏆 GANADORES - DÍA 9 BINGO 🎄</h3>' + todos.map((x,i)=>{
+        const cls = i===0?'top1':'';
+        const medalla = i===0?'🥇':`${i+1}.`;
+        return `<div class="leader ${cls}"><span><span class="badge">${medalla}</span> ${x.nombre||x.Nombre}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+      }).join('');
+      document.getElementById('ranking').innerHTML='';
+    }
+  }catch(e){}
+}
+loadRanking(); setInterval(loadRanking,15000);
+if(cargarLocal() && nombre && numCartilla){ mostrarCartilla(); }
 </script>
 </body>
 </html>
