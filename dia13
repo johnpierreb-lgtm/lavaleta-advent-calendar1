@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Día 13 - Two Truths & a Lie | Advent Calendar</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:#F7F9FA;color:#1D2A57;padding:16px}
+  .wrap{max-width:620px;margin:0 auto}
+  .header{background:#D22737;color:white;border-radius:18px;padding:22px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+  .header small{letter-spacing:2px;color:#F4C344;font-weight:800}
+  .header h1{font-size:28px;line-height:1.1;margin:8px 0}
+  .header p{opacity:.9;font-size:14px}
+  .progress{background:white;border-radius:12px;padding:12px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+  .bar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:#1C7D4B;transition:.3s}
+  .card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.08);border-top:6px solid #F4C344}
+  .agent{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+  .avatar{width:58px;height:58px;border-radius:50%;background:#1D2A57;color:white;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0}
+  .agent h2{font-size:21px}
+  .agent p{font-size:13px;color:#777}
+  .opt{width:100%;text-align:left;background:#F7F9FA;border:2px solid #eee;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;font-size:15px;line-height:1.4}
+  .opt b{color:#D22737;margin-right:8px}
+  .opt:hover{border-color:#D22737}
+  .opt:disabled{cursor:default;opacity:1}
+  .opt.correct{background:#d8f5e3;border-color:#1C7D4B}
+  .opt.wrong{background:#fde2e2;border-color:#D22737}
+  .reveal{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#FFF8E1;border:1px solid #F4C344}
+  .reveal b{color:#1D2A57}
+  .btn{width:100%;background:#D22737;color:white;border:0;padding:15px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:14px}
+  .btn.green{background:#1C7D4B}
+  .btn:disabled{opacity:.6}
+  input{width:100%;padding:14px;border-radius:12px;border:2px solid #ddd;font-size:16px;margin-top:10px}
+  .center{text-align:center}
+  .score-big{font-size:48px;font-weight:900;color:#1C7D4B}
+  .top{margin-top:14px;text-align:left;background:#F7F9FA;padding:12px;border-radius:12px;font-size:14px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <small>ADVENT CALENDAR • DÍA 13</small>
+    <h1>🎄 Two Truths & a Lie<br>Edición Navidad</h1>
+    <p>2 verdades, 1 mentira. ¿Puedes adivinar la mentira de cada agente? ¡Solo 1 oportunidad!</p>
+  </div>
+
+  <!-- PASO 1: NOMBRE -->
+  <div id="stepNombre" class="card" style="margin-top:14px">
+    <h2>¿Cómo te llamas?</h2>
+    <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez.</p>
+    <input id="nombreInput" placeholder="Ej: Juan Perez" />
+    <button class="btn" onclick="empezar()">▶️ EMPEZAR JUEGO</button>
+    <p id="msgNombre" style="color:#D22737;font-weight:700;margin-top:10px;text-align:center"></p>
+  </div>
+
+  <!-- PASO 2: JUEGO -->
+  <div id="stepJuego" class="hidden">
+    <div class="progress">
+      <span id="txtProgreso">Agente 1 de 6</span>
+      <span id="txtPuntos">⭐ 0 pts</span>
+    </div>
+    <div class="bar"><i id="barFill" style="width:16%"></i></div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="agent">
+        <div class="avatar" id="avatar">A</div>
+        <div>
+          <h2 id="nombreAgente">Alonso</h2>
+          <p>¿Cuál es la mentira? Elige una 👇</p>
+        </div>
+      </div>
+      <div id="opciones"></div>
+      <div id="revealBox" class="reveal"></div>
+      <button id="btnSiguiente" class="btn green hidden" onclick="siguiente()">Siguiente agente ➡️</button>
+    </div>
+  </div>
+
+  <!-- PASO 3: RESULTADO -->
+  <div id="stepFinal" class="card hidden center" style="margin-top:14px">
+    <h2>🎉 ¡Terminaste!</h2>
+    <div class="score-big" id="txtFinal">0 / 6</div>
+    <p id="txtMensaje">¡Buen intento!</p>
+    <div id="topBox" class="top">Cargando TOP 5...</div>
+    <button class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar mi puntaje</button>
+    <p id="msgGuardar" style="margin-top:10px;font-weight:700"></p>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "PON_AQUI_TU_SCRIPT_URL";
+
+const AGENTES = [
+  { nombre:"Alonso Barandiaran", inicial:"A", color:"#D22737",
+    frases:[
+      {t:"Por 2 meses trabajé como guardabosque", mentira:false},
+      {t:"Mi primera carrera fue programación", mentira:false},
+      {t:"No me gusta trabajar fuera de mi horario", mentira:true}
+    ]},
+  { nombre:"Carlos Caro", inicial:"C", color:"#1D2A57",
+    frases:[
+      {t:"Mi primer piercing me lo hice yo mismo", mentira:false},
+      {t:"Me gusta pescar", mentira:false},
+      {t:"No sé nadar", mentira:true}
+    ]},
+  { nombre:"Anggelo Arrestigue", inicial:"A", color:"#1C7D4B",
+    frases:[
+      {t:"De pequeño me gustaba comer el néctar de una flor", mentira:false},
+      {t:"Le rompí la ceja a mi hermano jugando de pequeños", mentira:false},
+      {t:"Me gustan las lombrices", mentira:true}
+    ]},
+  { nombre:"Diego Fiestas", inicial:"D", color:"#A11D35",
+    frases:[
+      {t:"Una vez un ratón me mordió la mano", mentira:true},
+      {t:"Rescaté y adopté un gato, pero solo tenía un ojo", mentira:false},
+      {t:"Tengo ornitofobia (miedo a las aves)", mentira:false}
+    ]},
+  { nombre:"Luis Otalora", inicial:"L", color:"#E8A100",
+    frases:[
+      {t:"Mi primer nombre de RN fue Josué", mentira:false},
+      {t:"No me gusta sentarme en las esquinas de la oficina", mentira:true},
+      {t:"Fui team lechuza mucho tiempo", mentira:false}
+    ]},
+  { nombre:"Gabriela Martinez", inicial:"G", color:"#6A4C93",
+    frases:[
+      {t:"No me gustan las películas de terror", mentira:true},
+      {t:"Nunca me he roto un hueso", mentira:false},
+      {t:"No me gustan los deportes", mentira:false}
+    ]}
+];
+
+let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[];
+
+function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function empezar(){
+  nombre = document.getElementById('nombreInput').value.trim();
+  if(nombre.length<3){ document.getElementById('msgNombre').textContent="Escribe tu nombre completo"; return; }
+  if(localStorage.getItem('lavaleta_dia13')){
+    document.getElementById('msgNombre').textContent="❌ Ya jugaste. Solo 1 vez.";
+    return;
+  }
+  document.getElementById('stepNombre').classList.add('hidden');
+  document.getElementById('stepJuego').classList.remove('hidden');
+  mostrarAgente();
+}
+
+function mostrarAgente(){
+  yaVoto=false;
+  const a = AGENTES[idx];
+  ordenActual = mezclar(a.frases);
+  document.getElementById('txtProgreso').textContent = `Agente ${idx+1} de ${AGENTES.length}`;
+  document.getElementById('barFill').style.width = `${((idx+1)/AGENTES.length)*100}%`;
+  document.getElementById('avatar').textContent = a.inicial;
+  document.getElementById('avatar').style.background = a.color;
+  document.getElementById('nombreAgente').textContent = a.nombre;
+  document.getElementById('revealBox').style.display="none";
+  document.getElementById('btnSiguiente').classList.add('hidden');
+  const cont = document.getElementById('opciones');
+  cont.innerHTML="";
+  const letras=["A","B","C"];
+  ordenActual.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.className="opt"; b.innerHTML=`<b>${letras[i]}</b> ${f.t}`;
+    b.onclick=()=>votar(i,b);
+    cont.appendChild(b);
+  });
+}
+
+function votar(i, btn){
+  if(yaVoto) return; yaVoto=true;
+  const a = AGENTES[idx];
+  const elegida = ordenActual[i];
+  const botones = document.querySelectorAll('.opt');
+  botones.forEach(b=>b.disabled=true);
+  ordenActual.forEach((f,j)=>{
+    if(f.mentira) botones[j].classList.add('correct');
+  });
+  if(elegida.mentira){
+    puntos++;
+    document.getElementById('txtPuntos').textContent=`⭐ ${puntos} pts`;
+    document.getElementById('revealBox').innerHTML=`<b>✅ ¡Correcto!</b><br>La mentira de ${a.nombre} era: <b>"${elegida.t}"</b>`;
+  } else {
+    btn.classList.add('wrong');
+    const real = ordenActual.find(f=>f.mentira);
+    document.getElementById('revealBox').innerHTML=`<b>❌ ¡Casi!</b><br>La mentira de ${a.nombre} era: <b>"${real.t}"</b>`;
+  }
+  document.getElementById('revealBox').style.display="block";
+  document.getElementById('btnSiguiente').classList.remove('hidden');
+}
+
+function siguiente(){
+  idx++;
+  if(idx < AGENTES.length){ mostrarAgente(); }
+  else {
+    document.getElementById('stepJuego').classList.add('hidden');
+    document.getElementById('stepFinal').classList.remove('hidden');
+    document.getElementById('txtFinal').textContent=`${puntos} / ${AGENTES.length}`;
+    document.getElementById('txtMensaje').textContent = puntos===6 ? "🏆 ¡PERFECTO! ¡Eres el/la mejor detective!" : puntos>=4 ? "🎄 ¡Muy bien! Casi los descubres a todos." : "😅 ¡Los agentes te engañaron! Inténtalo el próximo año.";
+    cargarTop();
+  }
+}
+
+async function guardar(){
+  const btn=document.getElementById('btnGuardar');
+  btn.disabled=true; btn.textContent="Guardando...";
+  localStorage.setItem('lavaleta_dia13', JSON.stringify({nombre, puntos}));
+  try{
+    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tipo:'DIA13', nombre, puntaje:puntos, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})})});
+  }catch(e){}
+  document.getElementById('msgGuardar').textContent="✅ Puntaje guardado. ¡Gracias por jugar!";
+  cargarTop();
+}
+
+async function cargarTop(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?concurso=1&t='+Date.now());
+    const data=await r.json();
+    const rows=data.data||data;
+    if(!Array.isArray(rows)) return;
+    const top=rows.filter(x=>x.puntaje!=null).sort((a,b)=>b.puntaje-a.puntaje).slice(0,5);
+    if(top.length===0){ document.getElementById('topBox').innerHTML="Sé el primero en el TOP 5 🏆"; return; }
+    document.getElementById('topBox').innerHTML="<b>🏆 TOP 5:</b><br>"+top.map((x,i)=>`${i+1}. ${x.nombre} - ${x.puntaje} pts`).join('<br>');
+  }catch(e){ document.getElementById('topBox').innerHTML="TOP 5 se mostrará al guardar."; }
+}
+</script>
+</body>
+</html>
