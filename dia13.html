@@ -5,106 +5,138 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Día 13 - Two Truths & a Lie | Advent Calendar</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-  body{background:#F7F9FA;color:#1D2A57;padding:16px}
-  .wrap{max-width:620px;margin:0 auto}
-  .header{background:#D22737;color:white;border-radius:18px;padding:22px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.15)}
-  .header small{letter-spacing:2px;color:#F4C344;font-weight:800}
-  .header h1{font-size:28px;line-height:1.1;margin:8px 0}
-  .header p{opacity:.9;font-size:14px}
-  .progress{background:white;border-radius:12px;padding:12px;margin:14px 0;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-  .bar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-top:8px}
-  .bar i{display:block;height:100%;background:#1C7D4B;transition:.3s}
-  .card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.08);border-top:6px solid #F4C344}
-  .agent{display:flex;gap:14px;align-items:center;margin-bottom:14px}
-  .avatar{width:58px;height:58px;border-radius:50%;background:#1D2A57;color:white;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0}
-  .agent h2{font-size:21px}
-  .agent p{font-size:13px;color:#777}
-  .opt{width:100%;text-align:left;background:#F7F9FA;border:2px solid #eee;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;font-size:15px;line-height:1.4}
-  .opt b{color:#D22737;margin-right:8px}
-  .opt:hover{border-color:#D22737}
-  .opt:disabled{cursor:default;opacity:1}
-  .opt.correct{background:#d8f5e3;border-color:#1C7D4B}
-  .opt.wrong{background:#fde2e2;border-color:#D22737}
-  .reveal{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#FFF8E1;border:1px solid #F4C344}
-  .reveal b{color:#1D2A57}
-  .btn{width:100%;background:#D22737;color:white;border:0;padding:15px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:14px}
-  .btn.green{background:#1C7D4B}
-  .btn:disabled{opacity:.6}
-  input{width:100%;padding:14px;border-radius:12px;border:2px solid #ddd;font-size:16px;margin-top:10px}
-  .center{text-align:center}
-  .score-big{font-size:48px;font-weight:900;color:#1C7D4B}
-  .top{margin-top:14px;text-align:left;background:#F7F9FA;padding:12px;border-radius:12px;font-size:14px}
-  .hidden{display:none}
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
+.game{width:100%;max-width:620px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D;position:relative}
+.header h1{margin:0;font-size:22px;line-height:1.2}
+.header h1 span{color:#2EB872}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
+.header small{letter-spacing:2px;color:#FFD700;font-weight:800;font-size:11px}
+.countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
+.snowflake{position:fixed;top:-20px;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:1;animation:caer linear infinite}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+@keyframes popup{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetti{position:fixed;top:-10px;width:10px;height:10px;z-index:999;pointer-events:none;animation:confettiFall linear forwards}
+.progress{background:#eee;height:12px;border-radius:10px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;background:#C1272D;width:0%;transition:width .3s}
+.card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.08);border-top:6px solid #FFD700;margin-top:14px}
+.agent{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.avatar{width:58px;height:58px;border-radius:50%;background:#0F1E3D;color:white;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0}
+.agent h2{font-size:21px;color:#0F1E3D}
+.agent p{font-size:13px;color:#777}
+.opt{width:100%;text-align:left;background:#FFF8E6;border:2px solid #E8DCC0;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;font-size:15px;line-height:1.4;color:#111}
+.opt b{color:#C1272D;margin-right:8px}
+.opt:hover{border-color:#C1272D}
+.opt:disabled{cursor:default;opacity:1}
+.opt.correct{background:#d8f5e3;border-color:#1E7A4C}
+.opt.wrong{background:#fde2e2;border-color:#C1272D}
+.reveal{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#FFF8E1;border:1px solid #FFD700}
+.reveal b{color:#0F1E3D}
+.btn{width:100%;background:#C1272D;color:white;border:0;padding:15px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:14px}
+.btn.green{background:#1E7A4C}
+.btn.gold{background:#FFD700;color:#000}
+.btn:disabled{opacity:.6}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-top:10px}
+.center{text-align:center}
+.score-big{font-size:48px;font-weight:900;color:#1E7A4C}
+.top{margin-top:14px;text-align:left;background:#F2F6FC;padding:12px;border-radius:12px;font-size:14px;color:#111}
+.hidden{display:none}
+.winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
+.winner-card b{color:#C1272D;font-size:16px}
+#btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;line-height:1}
+#btnMusica:active{transform:scale(.92)}
+.lock-box{background:#F2F6FC;border-radius:14px;padding:20px;text-align:center;margin-top:14px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<audio id="songJuego" loop><source src="votacion.mp3" type="audio/mpeg"></audio>
+<audio id="songGanadores" loop><source src="ganadores-1.mp3" type="audio/mpeg"></audio>
+<button id="btnMusica" aria-label="Música">🔊</button>
+
+<div id="nieve"></div>
+<div id="confettiBox"></div>
+
+<div class="game">
   <div class="header">
     <small>ADVENT CALENDAR • DÍA 13</small>
-    <h1>🎄 Two Truths & a Lie<br>Edición Navidad</h1>
-    <p>2 verdades, 1 mentira. ¿Puedes adivinar la mentira de cada agente? ¡Solo 1 oportunidad!</p>
+    <div style="font-size:32px">🎄🕵️</div>
+    <h1>🎄 DÍA 13 - <span>TWO TRUTHS & A LIE</span> 🎄</h1>
+    <p>✨ 2 verdades, 1 mentira. ¿Puedes adivinar la mentira de cada agente? ✨</p>
+  </div>
+  <div class="countdown" id="countdown">Cargando...</div>
+
+  <!-- BLOQUEO ANTES DE LAS 10 AM -->
+  <div id="bloqueo" class="lock-box hidden" style="margin:14px">
+    <h2 id="tituloBloqueo">🔒 Aún no abre</h2>
+    <p id="textoBloqueo" style="color:#666;margin-top:8px">El juego abre el 13 de Diciembre a las 10:00 AM.</p>
   </div>
 
-  <!-- PASO 1: NOMBRE -->
-  <div id="stepNombre" class="card" style="margin-top:14px">
-    <h2>¿Cómo te llamas?</h2>
-    <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez.</p>
-    <input id="nombreInput" placeholder="Ej: Juan Perez" />
-    <button class="btn" onclick="empezar()">▶️ EMPEZAR JUEGO</button>
-    <p id="msgNombre" style="color:#D22737;font-weight:700;margin-top:10px;text-align:center"></p>
+  <!-- GANADORES - APARECE A LAS 12 AM DEL 14 -->
+  <div id="ganadoresSection" class="hidden" style="padding:20px">
+    <h2 style="text-align:center;color:#0F1E3D">🏆 GANADORES - DÍA 13 🏆</h2>
+    <p style="text-align:center;color:#666;font-size:14px">Los mejores detectives del equipo 🕵️</p>
+    <div id="listaGanadores" style="margin-top:15px"></div>
+    <button class="btn" onclick="location.reload()">Volver</button>
   </div>
 
-  <!-- PASO 2: JUEGO -->
-  <div id="stepJuego" class="hidden">
-    <div class="progress">
-      <span id="txtProgreso">Agente 1 de 6</span>
-      <span id="txtPuntos">⭐ 0 pts</span>
+  <!-- JUEGO -->
+  <div id="contenidoJuego" style="padding:0 20px 20px">
+    <!-- PASO 1 -->
+    <div id="stepNombre" class="card">
+      <h2 style="color:#0F1E3D">¿Cómo te llamas?</h2>
+      <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez. ⏰ De 10:00 AM a 11:59 PM</p>
+      <input id="nombreInput" placeholder="Ej: Juan Perez" />
+      <button class="btn" onclick="empezar()">▶️ EMPEZAR JUEGO 🎵</button>
+      <p id="msgNombre" style="color:#C1272D;font-weight:700;margin-top:10px;text-align:center"></p>
     </div>
-    <div class="bar"><i id="barFill" style="width:16%"></i></div>
 
-    <div class="card" style="margin-top:14px">
-      <div class="agent">
-        <div class="avatar" id="avatar">A</div>
-        <div>
-          <h2 id="nombreAgente">Alonso</h2>
-          <p>¿Cuál es la mentira? Elige una 👇</p>
+    <!-- PASO 2 -->
+    <div id="stepJuego" class="hidden">
+      <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D;margin-top:14px"><span id="txtProgreso">Agente 1 de 6</span><span id="txtPuntos">⭐ 0 pts</span></div>
+      <div class="progress"><div class="progress-bar" id="barFill" style="width:16%"></div></div>
+      <div class="card">
+        <div class="agent">
+          <div class="avatar" id="avatar">A</div>
+          <div><h2 id="nombreAgente">Alonso</h2><p>¿Cuál es la mentira? Elige una 👇</p></div>
         </div>
+        <div id="opciones"></div>
+        <div id="revealBox" class="reveal"></div>
+        <button id="btnSiguiente" class="btn green hidden" onclick="siguiente()">Siguiente agente ➡️</button>
       </div>
-      <div id="opciones"></div>
-      <div id="revealBox" class="reveal"></div>
-      <button id="btnSiguiente" class="btn green hidden" onclick="siguiente()">Siguiente agente ➡️</button>
     </div>
-  </div>
 
-  <!-- PASO 3: RESULTADO -->
-  <div id="stepFinal" class="card hidden center" style="margin-top:14px">
-    <h2>🎉 ¡Terminaste!</h2>
-    <div class="score-big" id="txtFinal">0 / 6</div>
-    <p id="txtMensaje">¡Buen intento!</p>
-    <div id="topBox" class="top">Cargando TOP 5...</div>
-    <button class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar mi puntaje</button>
-    <p id="msgGuardar" style="margin-top:10px;font-weight:700"></p>
+    <!-- PASO 3 -->
+    <div id="stepFinal" class="card hidden center">
+      <h2 style="color:#0F1E3D">🎉 ¡Terminaste!</h2>
+      <div class="score-big" id="txtFinal">0 / 6</div>
+      <p id="txtMensaje">¡Buen intento!</p>
+      <div id="topBox" class="top">Cargando TOP 5...</div>
+      <button class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar mi puntaje</button>
+      <p id="msgGuardar" style="margin-top:10px;font-weight:700"></p>
+    </div>
   </div>
 </div>
 
 <script>
 const SCRIPT_URL = "PON_AQUI_TU_SCRIPT_URL";
+const MODO_TEST = false; // Cambia a true solo para probar
 
 const AGENTES = [
-  { nombre:"Alonso Barandiaran", inicial:"A", color:"#D22737",
+  { nombre:"Alonso Barandiaran", inicial:"A", color:"#C1272D",
     frases:[
       {t:"Por 2 meses trabajé como guardabosque", mentira:false},
       {t:"Mi primera carrera fue programación", mentira:false},
       {t:"No me gusta trabajar fuera de mi horario", mentira:true}
     ]},
-  { nombre:"Carlos Caro", inicial:"C", color:"#1D2A57",
+  { nombre:"Carlos Caro", inicial:"C", color:"#0F1E3D",
     frases:[
       {t:"Mi primer piercing me lo hice yo mismo", mentira:false},
       {t:"Me gusta pescar", mentira:false},
       {t:"No sé nadar", mentira:true}
     ]},
-  { nombre:"Anggelo Arrestigue", inicial:"A", color:"#1C7D4B",
+  { nombre:"Anggelo Arrestigue", inicial:"A", color:"#1E7A4B",
     frases:[
       {t:"De pequeño me gustaba comer el néctar de una flor", mentira:false},
       {t:"Le rompí la ceja a mi hermano jugando de pequeños", mentira:false},
@@ -132,20 +164,78 @@ const AGENTES = [
 
 let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[];
 
+// ===== MUSICA + NIEVE + CONFETTI (IGUAL QUE DÍA 12) =====
+const songJuego = document.getElementById('songJuego');
+const songGanadores = document.getElementById('songGanadores');
+songJuego.volume=0.4; songGanadores.volume=0.4;
+let musicaActiva = true;
+const btnMusica = document.getElementById('btnMusica');
+function pararMusica(){ songJuego.pause(); songGanadores.pause(); }
+function sonarJuego(){ if(!musicaActiva) return; pararMusica(); songJuego.currentTime=0; songJuego.play().catch(()=>{}); }
+function sonarGanadores(){ if(!musicaActiva) return; pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+btnMusica.onclick = ()=>{
+  musicaActiva = !musicaActiva;
+  if(!musicaActiva){ pararMusica(); btnMusica.textContent="🔇"; }
+  else { btnMusica.textContent="🔊"; }
+};
+(function(){
+  const cont=document.getElementById('nieve'); const copos=['❄','❅','❆'];
+  for(let i=0;i<18;i++){ const s=document.createElement('div'); s.className='snowflake'; s.textContent=copos[Math.floor(Math.random()*copos.length)]; s.style.left=Math.random()*100+'vw'; s.style.fontSize=(10+Math.random()*12)+'px'; s.style.opacity=(0.4+Math.random()*0.5); s.style.animationDuration=(6+Math.random()*6)+'s'; s.style.animationDelay=(Math.random()*5)+'s'; cont.appendChild(s); }
+})();
+function lanzarConfetti(){
+  const colores=['#C1272D','#2EB872','#FFD700','#0F1E3D','#FF69B4']; const box=document.getElementById('confettiBox');
+  for(let i=0;i<80;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=colores[Math.floor(Math.random()*colores.length)]; c.style.animationDuration=(2+Math.random()*2)+'s'; c.style.borderRadius=Math.random()>0.5?'50%':'0'; box.appendChild(c); setTimeout(()=>c.remove(),4000); }
+}
+
+// ===== HORARIO DÍA 13 =====
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(MODO_TEST) return 'ABIERTO';
+  const h = horaPeru();
+  const abre = new Date(h.getFullYear(),11,13,10,0,0); // 13 Dic 10:00 AM
+  const cierra = new Date(h.getFullYear(),11,13,23,59,59); // 13 Dic 11:59 PM
+  if(h < abre) return 'NO_ABRE';
+  if(h >= abre && h <= cierra) return 'ABIERTO';
+  return 'CERRADO'; // 14 Dic 12:00 AM en adelante
+}
+function actualizarEstado(){
+  const estado = estadoConcurso();
+  const el = document.getElementById('countdown');
+  const bloqueo = document.getElementById('bloqueo');
+  const juego = document.getElementById('contenidoJuego');
+  const ganadores = document.getElementById('ganadoresSection');
+  if(estado==='ABIERTO'){
+    el.textContent='⏰ Abierto hasta hoy 11:59 PM - ¡Juega ya!';
+    bloqueo.classList.add('hidden'); juego.classList.remove('hidden'); ganadores.classList.add('hidden');
+  } else if(estado==='NO_ABRE'){
+    el.textContent='🔒 Abre el 13 de Diciembre a las 10:00 AM';
+    bloqueo.classList.remove('hidden'); juego.classList.add('hidden'); ganadores.classList.add('hidden');
+    document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre';
+    document.getElementById('textoBloqueo').textContent='El juego abre el 13 de Diciembre a las 10:00 AM. ¡Prepárate!';
+  } else {
+    el.textContent='⏰ CONCURSO CERRADO - 13 Dic 11:59 PM';
+    bloqueo.classList.add('hidden'); juego.classList.add('hidden'); ganadores.classList.remove('hidden');
+    sonarGanadores(); lanzarConfetti();
+    cargarGanadores();
+  }
+}
+actualizarEstado(); setInterval(actualizarEstado, 30000);
+
 function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
 
 function empezar(){
+  if(estadoConcurso()!=='ABIERTO'){ alert('El juego solo está abierto el 13 Dic de 10:00 AM a 11:59 PM'); return; }
   nombre = document.getElementById('nombreInput').value.trim();
   if(nombre.length<3){ document.getElementById('msgNombre').textContent="Escribe tu nombre completo"; return; }
   if(localStorage.getItem('lavaleta_dia13')){
     document.getElementById('msgNombre').textContent="❌ Ya jugaste. Solo 1 vez.";
     return;
   }
+  sonarJuego();
   document.getElementById('stepNombre').classList.add('hidden');
   document.getElementById('stepJuego').classList.remove('hidden');
   mostrarAgente();
 }
-
 function mostrarAgente(){
   yaVoto=false;
   const a = AGENTES[idx];
@@ -167,16 +257,13 @@ function mostrarAgente(){
     cont.appendChild(b);
   });
 }
-
 function votar(i, btn){
   if(yaVoto) return; yaVoto=true;
   const a = AGENTES[idx];
   const elegida = ordenActual[i];
   const botones = document.querySelectorAll('.opt');
   botones.forEach(b=>b.disabled=true);
-  ordenActual.forEach((f,j)=>{
-    if(f.mentira) botones[j].classList.add('correct');
-  });
+  ordenActual.forEach((f,j)=>{ if(f.mentira) botones[j].classList.add('correct'); });
   if(elegida.mentira){
     puntos++;
     document.getElementById('txtPuntos').textContent=`⭐ ${puntos} pts`;
@@ -189,7 +276,6 @@ function votar(i, btn){
   document.getElementById('revealBox').style.display="block";
   document.getElementById('btnSiguiente').classList.remove('hidden');
 }
-
 function siguiente(){
   idx++;
   if(idx < AGENTES.length){ mostrarAgente(); }
@@ -201,7 +287,6 @@ function siguiente(){
     cargarTop();
   }
 }
-
 async function guardar(){
   const btn=document.getElementById('btnGuardar');
   btn.disabled=true; btn.textContent="Guardando...";
@@ -212,10 +297,9 @@ async function guardar(){
   document.getElementById('msgGuardar').textContent="✅ Puntaje guardado. ¡Gracias por jugar!";
   cargarTop();
 }
-
 async function cargarTop(){
   try{
-    const r=await fetch(SCRIPT_URL+'?concurso=1&t='+Date.now());
+    const r=await fetch(SCRIPT_URL+'?concurso=dia13&t='+Date.now());
     const data=await r.json();
     const rows=data.data||data;
     if(!Array.isArray(rows)) return;
@@ -223,6 +307,18 @@ async function cargarTop(){
     if(top.length===0){ document.getElementById('topBox').innerHTML="Sé el primero en el TOP 5 🏆"; return; }
     document.getElementById('topBox').innerHTML="<b>🏆 TOP 5:</b><br>"+top.map((x,i)=>`${i+1}. ${x.nombre} - ${x.puntaje} pts`).join('<br>');
   }catch(e){ document.getElementById('topBox').innerHTML="TOP 5 se mostrará al guardar."; }
+}
+async function cargarGanadores(){
+  const box=document.getElementById('listaGanadores');
+  box.innerHTML='<p style="text-align:center">🎵 Cargando ganadores...</p>';
+  try{
+    const r=await fetch(SCRIPT_URL+'?concurso=dia13&t='+Date.now());
+    const data=await r.json();
+    const rows=data.data||data;
+    if(!Array.isArray(rows) || rows.length===0){ box.innerHTML='<p style="text-align:center;color:#666">Aún no hay puntajes registrados.</p>'; return; }
+    const top=rows.filter(x=>x.puntaje!=null).sort((a,b)=>b.puntaje-a.puntaje).slice(0,10);
+    box.innerHTML = top.map((x,i)=>`<div class="winner-card"><div style="font-size:24px">${i===0?'👑':i===1?'🥈':i===2?'🥉':'⭐'}</div><b>${i+1}. ${x.nombre}</b><br><span style="color:#1E7A4C;font-weight:800">${x.puntaje} pts</span></div>`).join('');
+  }catch(e){ box.innerHTML='<p style="text-align:center;color:#C1272D">Error cargando ganadores.</p>'; }
 }
 </script>
 </body>
