@@ -71,8 +71,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </style>
 </head>
 <body>
+<!-- ✅ SOLO 1 CANCIÓN: BENNY HILL AL EMPEZAR -->
 <audio id="songJuego" loop preload="auto"><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
-<audio id="songGanadores" loop preload="auto"><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica" aria-label="Música">🔊</button>
 <div id="nieve"></div>
 <div id="confettiBox"></div>
@@ -152,7 +152,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = false;
+const MODO_TEST = true;
 const TIEMPO_POR_PREGUNTA = 30;
 
 const TEAMS_LIST = [
@@ -262,19 +262,17 @@ document.getElementById('checkManualNombre').addEventListener('change', function
   }
 });
 
+// ✅ SOLO 1 CANCIÓN
 const songJuego = document.getElementById('songJuego');
-const songGanadores = document.getElementById('songGanadores');
 if(songJuego) songJuego.volume=0.4;
-if(songGanadores) songGanadores.volume=0.4;
 let musicaActiva = true;
 const btnMusica = document.getElementById('btnMusica');
-function pararMusica(){ if(songJuego) songJuego.pause(); if(songGanadores) songGanadores.pause(); }
-function sonarJuego(){ if(!musicaActiva || !songJuego) return; pararMusica(); songJuego.currentTime=0; songJuego.play().catch(()=>{}); }
-function sonarGanadores(){ if(!musicaActiva || !songGanadores) return; pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+function pararMusica(){ if(songJuego) songJuego.pause(); }
+function sonarJuego(){ if(!musicaActiva || !songJuego) return; songJuego.currentTime=0; songJuego.play().catch(()=>{}); }
 btnMusica.onclick = ()=>{
   musicaActiva = !musicaActiva;
   if(!musicaActiva){ pararMusica(); btnMusica.textContent="🔇"; }
-  else { btnMusica.textContent="🔊"; }
+  else { btnMusica.textContent="🔊"; sonarJuego(); }
 };
 (function(){
   const cont=document.getElementById('nieve'); const copos=['❄','❅','❆'];
@@ -312,7 +310,7 @@ function actualizarEstado(){
   } else {
     el.textContent='⏰ CONCURSO CERRADO - 13 Dic 11:59 PM';
     bloqueo.classList.add('hidden'); juego.classList.add('hidden'); ganadores.classList.remove('hidden');
-    sonarGanadores(); lanzarConfetti();
+    pararMusica(); lanzarConfetti();
     cargarGanadores();
   }
 }
