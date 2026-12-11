@@ -71,8 +71,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </style>
 </head>
 <body>
-<!-- 🎵 CANCIÓN GANADORES CAMBIADA A BENNY HILL -->
-<audio id="songJuego" loop><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
+<audio id="songJuego" loop preload="auto"><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
+<audio id="songGanadores" loop preload="auto"><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica" aria-label="Música">🔊</button>
 <div id="nieve"></div>
 <div id="confettiBox"></div>
@@ -120,13 +120,10 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div id="stepJuego" class="hidden">
       <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D;margin-top:14px"><span id="txtProgreso">1 de 6</span><span id="txtPuntos">⭐ 0 pts</span></div>
       <div class="progress"><div class="progress-bar" id="barFill" style="width:16%"></div></div>
-
-      <!-- ⏱️ TIMER 30 SEGUNDOS -->
       <div class="timer-wrap">
         <div>⏱️ Tienes <span class="timer-num" id="timerNum">30</span> segundos</div>
         <div class="timer-bar"><i id="timerBar" style="width:100%"></i></div>
       </div>
-
       <div class="card">
         <div class="persona">
           <div class="avatar" id="avatar">A</div>
@@ -136,7 +133,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
         <div id="revealBox" class="reveal"></div>
         <button id="btnSiguiente" class="btn green hidden" onclick="siguiente()">Siguiente ➡️</button>
       </div>
-
       <div class="ranking-vivo">
         <h3><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
         <div id="listaRankingVivoJuego">Cargando ranking...</div>
@@ -156,8 +152,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
-const TIEMPO_POR_PREGUNTA = 30; // ⏱️ 30 SEGUNDOS
+const MODO_TEST = false;
+const TIEMPO_POR_PREGUNTA = 30;
 
 const TEAMS_LIST = [
 "Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"
@@ -268,12 +264,13 @@ document.getElementById('checkManualNombre').addEventListener('change', function
 
 const songJuego = document.getElementById('songJuego');
 const songGanadores = document.getElementById('songGanadores');
-songJuego.volume=0.4; songGanadores.volume=0.4;
+if(songJuego) songJuego.volume=0.4;
+if(songGanadores) songGanadores.volume=0.4;
 let musicaActiva = true;
 const btnMusica = document.getElementById('btnMusica');
-function pararMusica(){ songJuego.pause(); songGanadores.pause(); }
-function sonarJuego(){ if(!musicaActiva) return; pararMusica(); songJuego.currentTime=0; songJuego.play().catch(()=>{}); }
-function sonarGanadores(){ if(!musicaActiva) return; pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+function pararMusica(){ if(songJuego) songJuego.pause(); if(songGanadores) songGanadores.pause(); }
+function sonarJuego(){ if(!musicaActiva || !songJuego) return; pararMusica(); songJuego.currentTime=0; songJuego.play().catch(()=>{}); }
+function sonarGanadores(){ if(!musicaActiva || !songGanadores) return; pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
 btnMusica.onclick = ()=>{
   musicaActiva = !musicaActiva;
   if(!musicaActiva){ pararMusica(); btnMusica.textContent="🔇"; }
@@ -322,8 +319,6 @@ function actualizarEstado(){
 actualizarEstado(); setInterval(actualizarEstado, 30000);
 
 function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
-
-// ===== TIMER 30 SEGUNDOS =====
 function detenerTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
 function iniciarTimer(){
   detenerTimer();
@@ -410,11 +405,11 @@ function mostrarPersona(){
     b.onclick=()=>votar(i,b);
     cont.appendChild(b);
   });
-  iniciarTimer(); // ⏱️ Empieza los 30s
+  iniciarTimer();
 }
 function votar(i, btn){
   if(yaVoto) return; yaVoto=true;
-  detenerTimer(); // ⏱️ Para el timer al responder
+  detenerTimer();
   const a = PERSONAS[idx];
   const elegida = ordenActual[i];
   const botones = document.querySelectorAll('.opt');
