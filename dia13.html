@@ -8,7 +8,7 @@
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
 .game{width:100%;max-width:620px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
-.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D;position:relative}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D}
 .header h1{margin:0;font-size:22px;line-height:1.2}
 .header h1 span{color:#2EB872}
 .header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
@@ -48,6 +48,16 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 #btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;line-height:1}
 #btnMusica:active{transform:scale(.92)}
 .lock-box{background:#F2F6FC;border-radius:14px;padding:20px;text-align:center;margin-top:14px}
+.search-wrap{position:relative}
+.suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:220px;overflow-y:auto;display:none}
+.suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0;color:#111;text-align:left}
+.suggest-item:hover{background:#FFF8E6}
+.suggest-empty{padding:12px;text-align:center;color:#888;font-size:13px}
+.search-hint{font-size:11px;color:#888;margin-top:4px}
+.manual-box{background:#FFF3CD;border:1px dashed #D4A017;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;text-align:center;color:#111}
+.manual-btn{background:#1E7A4C;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px;width:100%}
+.manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700;color:#0F1E3D}
+.manual-check input{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -67,13 +77,11 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
 
-  <!-- BLOQUEO ANTES DE LAS 10 AM -->
   <div id="bloqueo" class="lock-box hidden" style="margin:14px">
     <h2 id="tituloBloqueo">🔒 Aún no abre</h2>
     <p id="textoBloqueo" style="color:#666;margin-top:8px">El juego abre el 13 de Diciembre a las 10:00 AM.</p>
   </div>
 
-  <!-- GANADORES - APARECE A LAS 12 AM DEL 14 -->
   <div id="ganadoresSection" class="hidden" style="padding:20px">
     <h2 style="text-align:center;color:#0F1E3D">🏆 GANADORES - DÍA 13 🏆</h2>
     <p style="text-align:center;color:#666;font-size:14px">Los mejores detectives del equipo 🕵️</p>
@@ -81,18 +89,21 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <button class="btn" onclick="location.reload()">Volver</button>
   </div>
 
-  <!-- JUEGO -->
   <div id="contenidoJuego" style="padding:0 20px 20px">
-    <!-- PASO 1 -->
     <div id="stepNombre" class="card">
       <h2 style="color:#0F1E3D">¿Cómo te llamas?</h2>
       <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez. ⏰ De 10:00 AM a 11:59 PM</p>
-      <input id="nombreInput" placeholder="Ej: Juan Perez" />
+      <label style="font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D">👤 Tu nombre como aparece en Teams</label>
+      <div class="search-wrap">
+        <input id="nombreInput" placeholder="Ej: John Barandiaran" autocomplete="off">
+        <div class="suggest" id="suggest-nombre"></div>
+      </div>
+      <label class="manual-check"><input type="checkbox" id="checkManualNombre"> ✍️ Mi nombre no está en la lista, escribir manual</label>
+      <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
       <button class="btn" onclick="empezar()">▶️ EMPEZAR JUEGO 🎵</button>
       <p id="msgNombre" style="color:#C1272D;font-weight:700;margin-top:10px;text-align:center"></p>
     </div>
 
-    <!-- PASO 2 -->
     <div id="stepJuego" class="hidden">
       <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D;margin-top:14px"><span id="txtProgreso">Agente 1 de 6</span><span id="txtPuntos">⭐ 0 pts</span></div>
       <div class="progress"><div class="progress-bar" id="barFill" style="width:16%"></div></div>
@@ -107,7 +118,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       </div>
     </div>
 
-    <!-- PASO 3 -->
     <div id="stepFinal" class="card hidden center">
       <h2 style="color:#0F1E3D">🎉 ¡Terminaste!</h2>
       <div class="score-big" id="txtFinal">0 / 6</div>
@@ -120,8 +130,19 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </div>
 
 <script>
-const SCRIPT_URL = "PON_AQUI_TU_SCRIPT_URL";
-const MODO_TEST = true; // Cambia a true solo para probar
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+const MODO_TEST = true; // 👈 Cambia a false mañana antes de las 10 AM
+
+// TRUCO PARA RESETEAR TEST - Entra con ?reset=1
+if(location.search.includes('reset=1')){
+  localStorage.removeItem('lavaleta_dia13');
+  location.href = location.pathname;
+}
+
+// ===== LISTA OFICIAL DE TEAMS - 113 NOMBRES =====
+const TEAMS_LIST = [
+"Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"
+];
 
 const AGENTES = [
   { nombre:"Alonso Barandiaran", inicial:"A", color:"#C1272D",
@@ -164,7 +185,69 @@ const AGENTES = [
 
 let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[];
 
-// ===== MUSICA + NIEVE + CONFETTI (IGUAL QUE DÍA 12) =====
+// ===== BUSCADOR CON OPCIÓN MANUAL =====
+function normalizarNombre(str){
+  if(!str) return "";
+  return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+}
+function buscarEnLista(texto){
+  const q = normalizarNombre(texto);
+  if(!q || q.length < 2) return [];
+  return TEAMS_LIST.filter(n=>{
+    const norm = normalizarNombre(n);
+    return q.split(" ").every(pal=> norm.includes(pal));
+  }).slice(0,8);
+}
+function corregirATeams(nombreEscrito){
+  if(!nombreEscrito) return nombreEscrito;
+  const exacto = TEAMS_LIST.find(n=>normalizarNombre(n)===normalizarNombre(nombreEscrito));
+  if(exacto) return exacto;
+  return nombreEscrito.trim();
+}
+function crearBuscador(inputEl, suggestEl){
+  inputEl.addEventListener('input', ()=>{
+    const val = inputEl.value;
+    const resultados = buscarEnLista(val);
+    if(val.trim().length < 2){ suggestEl.style.display='none'; return; }
+    if(resultados.length>0){
+      suggestEl.innerHTML = resultados.map(n=>`<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${n}</div>`).join('') + `<div class="manual-box">¿No está en la lista?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
+    } else {
+      suggestEl.innerHTML = `<div class="suggest-empty">No está en la lista de Teams.</div><div class="manual-box">¿Es un nombre nuevo?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
+    }
+    suggestEl.style.display='block';
+    suggestEl.querySelectorAll('.suggest-item').forEach(item=>{
+      item.addEventListener('click', ()=>{
+        inputEl.value = item.dataset.nombre;
+        inputEl.dataset.manual = "";
+        suggestEl.style.display='none';
+      });
+    });
+    suggestEl.querySelectorAll('[data-manual]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        inputEl.value = btn.dataset.manual.trim();
+        inputEl.dataset.manual = "1";
+        suggestEl.style.display='none';
+      });
+    });
+  });
+  inputEl.addEventListener('focus', ()=>{ if(inputEl.value.trim().length >= 2) inputEl.dispatchEvent(new Event('input')); });
+  document.addEventListener('click', (e)=>{ if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none'; });
+}
+crearBuscador(document.getElementById('nombreInput'), document.getElementById('suggest-nombre'));
+document.getElementById('checkManualNombre').addEventListener('change', function(){
+  const input = document.getElementById('nombreInput');
+  if(this.checked){
+    document.getElementById('suggest-nombre').style.display='none';
+    input.dataset.manual = "1";
+    input.placeholder = "Escribe tu nombre completo manual ✍️";
+    input.focus();
+  } else {
+    input.dataset.manual = "";
+    input.placeholder = "Ej: John Barandiaran";
+  }
+});
+
+// ===== MUSICA + NIEVE + CONFETTI =====
 const songJuego = document.getElementById('songJuego');
 const songGanadores = document.getElementById('songGanadores');
 songJuego.volume=0.4; songGanadores.volume=0.4;
@@ -192,11 +275,11 @@ function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone
 function estadoConcurso(){
   if(MODO_TEST) return 'ABIERTO';
   const h = horaPeru();
-  const abre = new Date(h.getFullYear(),11,13,10,0,0); // 13 Dic 10:00 AM
-  const cierra = new Date(h.getFullYear(),11,13,23,59,59); // 13 Dic 11:59 PM
+  const abre = new Date(h.getFullYear(),11,13,10,0,0);
+  const cierra = new Date(h.getFullYear(),11,13,23,59,59);
   if(h < abre) return 'NO_ABRE';
   if(h >= abre && h <= cierra) return 'ABIERTO';
-  return 'CERRADO'; // 14 Dic 12:00 AM en adelante
+  return 'CERRADO';
 }
 function actualizarEstado(){
   const estado = estadoConcurso();
@@ -205,7 +288,7 @@ function actualizarEstado(){
   const juego = document.getElementById('contenidoJuego');
   const ganadores = document.getElementById('ganadoresSection');
   if(estado==='ABIERTO'){
-    el.textContent='⏰ Abierto hasta hoy 11:59 PM - ¡Juega ya!';
+    el.textContent = MODO_TEST ? '🧪 MODO TEST - Puedes jugar las veces que quieras' : '⏰ Abierto hasta hoy 11:59 PM - ¡Juega ya!';
     bloqueo.classList.add('hidden'); juego.classList.remove('hidden'); ganadores.classList.add('hidden');
   } else if(estado==='NO_ABRE'){
     el.textContent='🔒 Abre el 13 de Diciembre a las 10:00 AM';
@@ -225,15 +308,21 @@ function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
 
 function empezar(){
   if(estadoConcurso()!=='ABIERTO'){ alert('El juego solo está abierto el 13 Dic de 10:00 AM a 11:59 PM'); return; }
-  nombre = document.getElementById('nombreInput').value.trim();
-  if(nombre.length<3){ document.getElementById('msgNombre').textContent="Escribe tu nombre completo"; return; }
-  if(localStorage.getItem('lavaleta_dia13')){
+  let nombreEscrito = document.getElementById('nombreInput').value.trim();
+  if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msgNombre').textContent="⚠️ Escribe tu nombre completo (nombre y apellido)"; return; }
+  const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombreInput').dataset.manual==="1";
+  nombre = esManual ? nombreEscrito : corregirATeams(nombreEscrito);
+  document.getElementById('nombreInput').value = nombre;
+  // En MODO_TEST no bloquea, en real solo 1 vez
+  if(!MODO_TEST && localStorage.getItem('lavaleta_dia13')){
     document.getElementById('msgNombre').textContent="❌ Ya jugaste. Solo 1 vez.";
     return;
   }
   sonarJuego();
   document.getElementById('stepNombre').classList.add('hidden');
   document.getElementById('stepJuego').classList.remove('hidden');
+  idx=0; puntos=0;
+  document.getElementById('txtPuntos').textContent='⭐ 0 pts';
   mostrarAgente();
 }
 function mostrarAgente(){
@@ -290,7 +379,7 @@ function siguiente(){
 async function guardar(){
   const btn=document.getElementById('btnGuardar');
   btn.disabled=true; btn.textContent="Guardando...";
-  localStorage.setItem('lavaleta_dia13', JSON.stringify({nombre, puntos}));
+  if(!MODO_TEST) localStorage.setItem('lavaleta_dia13', JSON.stringify({nombre, puntos}));
   try{
     await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tipo:'DIA13', nombre, puntaje:puntos, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})})});
   }catch(e){}
