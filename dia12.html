@@ -41,13 +41,16 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .teams-hint{background:#FFF3CD;border:1px solid #FFD700;border-radius:10px;padding:10px;font-size:13px;color:#664d03;margin-top:8px;text-align:center}
 .winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
 .winner-card b{color:#C1272D;font-size:16px}
-.music-note{font-size:11px;color:#888;text-align:center;margin-top:4px}
 .search-wrap{position:relative}
 .suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:200px;overflow-y:auto;display:none}
 .suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0}
 .suggest-item:hover,.suggest-item.active{background:#FFF8E6}
 .suggest-empty{padding:12px;text-align:center;color:#888;font-size:13px}
 .search-hint{font-size:11px;color:#888;margin-top:4px}
+.manual-box{background:#FFF3CD;border:1px dashed #D4A017;border-radius:10px;padding:10px;margin-top:10px;font-size:13px;text-align:center}
+.manual-btn{background:#1E7A4C;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px;width:100%}
+.manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700;color:#0F1E3D}
+.manual-check input{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -78,15 +81,15 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
         <input id="nombre" placeholder="Ej: John Barandiaran" autocomplete="off">
         <div class="suggest" id="suggest-nombre"></div>
       </div>
+      <label class="manual-check"><input type="checkbox" id="checkManualNombre"> ✍️ Mi nombre no está en la lista, escribir manual</label>
       <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
       <div class="teams-hint">⚠️ <b>IMPORTANTE:</b> Coloca tu nombre <b>exactamente como aparece en Teams</b>. No puedes votarte a ti mismo.</div>
       <button class="btn btn-red" id="btnStart">🗳️ EMPEZAR A VOTAR 🎵</button>
-      <p class="music-note">🎵 Al hacer click sonará la música de votación</p>
       <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
       <div class="rules-box">
         <h3>📖 CÓMO VOTAR</h3>
         <p>🔍 <b>Busca:</b> Escribe el nombre y elige de la lista de Teams que te aparece.</p>
-        <p>✍️ <b>O escribe manual:</b> Si no aparece, puedes escribirlo tú.</p>
+        <p>✍️ <b>O escribe manual:</b> Si no aparece, escribe el nombre completo y dale a "Usar como nombre manual".</p>
         <p>🚫 <b>No puedes votarte a ti mismo</b> en ninguna categoría.</p>
         <p>🏆 <b>10 categorías:</b> Tienes que completar las 10 para enviar tu voto.</p>
         <p>🔒 <b>Solo 1 voto</b> por persona.</p>
@@ -96,7 +99,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     </div>
     <div id="ganadoresSection" style="display:none;margin-top:20px">
       <button class="btn btn-gold" id="btnVerGanadores">🏆 VER GANADORES 🎵</button>
-      <p class="music-note">🎵 Al hacer click sonará la música de ganadores</p>
       <div id="listaGanadores" style="display:none;margin-top:15px"></div>
     </div>
     <div id="ranking" style="margin-top:20px">
@@ -128,121 +130,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
-// ===== LISTA OFICIAL DE TEAMS - 113 NOMBRES - DE TU lista.xlsx =====
 const TEAMS_LIST = [
-"Andrea Aliaga",
-"Anggelo Arrestigue",
-"Flavia Maza",
-"Pool Guevara",
-"Lucero Pimentel",
-"Alexis Guevara",
-"Luis García",
-"Fernanda Peña",
-"Nicole Ramos",
-"Luis Bendezu",
-"Antony Torres",
-"Briggite Castillo",
-"Anahi Roa",
-"Brenda Urrea",
-"Carlos Gonzales",
-"Claudia Jurado",
-"Cristian Peña",
-"Harol Liñan",
-"Leylla Zelayaran",
-"Milagros Gonzales",
-"Paola Alva",
-"Pisciel Vargas",
-"Richard Galindo",
-"Robert Caycho",
-"Xiomara Ramirez",
-"Gustavo Maza",
-"Jesus Camacho",
-"Lesly Garcia",
-"Luanda Gonzales",
-"Claudia Carhuatanta",
-"Diego Renato Fiestas",
-"Gianfranco Levano",
-"Carlos Toro",
-"Manuel Sandoval",
-"Alessandro Canto",
-"Angela Garay",
-"Luis Otalora",
-"Estephano Ramos",
-"Cristina Coaguila",
-"Sleyther Valladares",
-"Melany Martinez",
-"Jorge Luis Merino",
-"Camila Flores",
-"Arianna Ramirez",
-"Gabriela Quispe",
-"Jeshua Sotomayor",
-"Coraima Chuquillanqui",
-"Diana Rojas",
-"Franco Landers",
-"Joel Villanueva",
-"Alvaro Puicán",
-"Allison Castillo",
-"Facundo Carrasco",
-"Davianno Vivar",
-"Vanessa López",
-"Alvin Timana",
-"Alejandro Lengua",
-"Dani Paolo Marcilla",
-"Maria del Pilar García",
-"Martin Robles",
-"Diego Guichard",
-"Alejandra Ccorisapra",
-"Alberth Zelayaran",
-"Giuseppe Ciurlizza",
-"Cindy Armas",
-"Gabriela Fiestas",
-"Itamar Lopez",
-"Estefania Roig",
-"Ervin Marinas",
-"Daniel Espejo",
-"Roberto Gavelan",
-"Gabriella Larsson",
-"Linda López",
-"Katherine Yepes",
-"Fabiola Flores",
-"Vanessa Hoyos",
-"Cecilia Urbina",
-"Nadia Laya",
-"Maria Zevallos",
-"Carlos Caro",
-"Mafer Bezada",
-"Gabriela Martinez",
-"Stefanie Sanchez",
-"Alonso Barandiaran",
-"John Barandiaran",
-"Sandra Marca",
-"Tania Caycho",
-"Enrique Checa",
-"Diego Almario",
-"Diego Pashanace",
-"Pamela Chauca",
-"Piero Berrocal",
-"Kassandra Ruiz",
-"Carla Enriquez",
-"Fiorella Vasquez",
-"Rosario Gomez",
-"Brayan Tello",
-"Josue Livia",
-"Jhon Santos",
-"Victor Cardenas",
-"Sayra Cabrera",
-"Patrick Ruiz",
-"Ivette Cornejo",
-"Jairo Bravo",
-"Ximena Villanueva",
-"Alexandra Castillo",
-"Melissa Huamaní",
-"Alessandro Flores",
-"Jean Pierre Mogollon",
-"Nayely Caballero",
-"Eduardo Gallegos",
-"Angel Vergara",
-"Roisa Villanueva"
+"Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"
 ];
 
 const CATEGORIAS = [
@@ -309,19 +198,24 @@ function buscarEnLista(texto){
     return q.split(" ").every(pal=> norm.includes(pal));
   }).slice(0,8);
 }
+
+// NUEVO: Buscador con opción manual
 function crearBuscador(inputEl, suggestEl, onSelect){
   inputEl.addEventListener('input', ()=>{
     const val = inputEl.value;
     const resultados = buscarEnLista(val);
-    if(val.trim().length < 2 || resultados.length===0){
-      if(val.trim().length >= 2 && resultados.length===0){
-        suggestEl.innerHTML = '<div class="suggest-empty">No está en la lista. Puedes escribirlo manual ✍️</div>';
-        suggestEl.style.display='block';
-      } else suggestEl.style.display='none';
+    if(val.trim().length < 2){
+      suggestEl.style.display='none';
       if(onSelect) onSelect(null);
       return;
     }
-    suggestEl.innerHTML = resultados.map(n=>`<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${n}</div>`).join('');
+    // Si hay resultados, mostrar lista + opción manual abajo
+    if(resultados.length>0){
+      suggestEl.innerHTML = resultados.map(n=>`<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${n}</div>`).join('') + `<div class="manual-box">¿No está en la lista?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
+    } else {
+      // Si NO hay resultados, solo opción manual
+      suggestEl.innerHTML = `<div class="suggest-empty">No está en la lista de Teams.</div><div class="manual-box">¿Es un nombre nuevo?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
+    }
     suggestEl.style.display='block';
     suggestEl.querySelectorAll('.suggest-item').forEach(item=>{
       item.addEventListener('click', ()=>{
@@ -329,6 +223,17 @@ function crearBuscador(inputEl, suggestEl, onSelect){
         suggestEl.style.display='none';
         inputEl.dispatchEvent(new Event('input'));
         if(onSelect) onSelect(item.dataset.nombre);
+      });
+    });
+    suggestEl.querySelectorAll('[data-manual]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const nombreManual = btn.dataset.manual.trim();
+        inputEl.value = nombreManual;
+        suggestEl.style.display='none';
+        // Marcar como manual para que no se corrija
+        inputEl.dataset.manual = "1";
+        inputEl.dispatchEvent(new Event('input'));
+        if(onSelect) onSelect(nombreManual);
       });
     });
   });
@@ -378,11 +283,24 @@ actualizarCountdown(); setInterval(actualizarCountdown,1000);
 let nombre="", votos={};
 crearBuscador(document.getElementById('nombre'), document.getElementById('suggest-nombre'));
 
+document.getElementById('checkManualNombre').addEventListener('change', function(){
+  const input = document.getElementById('nombre');
+  if(this.checked){
+    document.getElementById('suggest-nombre').style.display='none';
+    input.dataset.manual = "1";
+    input.placeholder = "Escribe tu nombre completo manual ✍️";
+    input.focus();
+  } else {
+    input.dataset.manual = "";
+    input.placeholder = "Ej: John Barandiaran";
+  }
+});
+
 function renderCats(){
   const cont=document.getElementById('cats'); cont.innerHTML='';
   CATEGORIAS.forEach((cat,i)=>{
     const div=document.createElement('div'); div.className='cat-card'+(votos[cat.id]?' filled':'');
-    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><div class="search-wrap"><input id="input-${i}" placeholder="🔍 Escribe para buscar en Teams..." value="${votos[cat.id]||''}" autocomplete="off"><div class="suggest" id="suggest-${i}"></div></div><div class="search-hint">Escribe y elige de la lista, o escribe manual.</div>`;
+    div.innerHTML=`<div class="emoji">${cat.emoji}</div><h3>${cat.titulo}</h3><p>${cat.desc}</p><div class="search-wrap"><input id="input-${i}" placeholder="🔍 Escribe para buscar en Teams..." value="${votos[cat.id]||''}" autocomplete="off"><div class="suggest" id="suggest-${i}"></div></div><div class="search-hint">Escribe y elige de la lista, o usa "Usar como nombre manual" si no aparece.</div>`;
     cont.appendChild(div);
     const inputEl = div.querySelector('input'); const suggestEl = div.querySelector('.suggest');
     crearBuscador(inputEl, suggestEl, (seleccionado)=>{ if(seleccionado){ votos[cat.id]=seleccionado; div.classList.add('filled'); actualizarProgreso(); } });
@@ -413,7 +331,8 @@ document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede votar el 12 de Diciembre'); return; }
   let nombreEscrito = document.getElementById('nombre').value.trim();
   if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
-  nombre = corregirATeams(nombreEscrito);
+  const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombre').dataset.manual==="1";
+  nombre = esManual ? nombreEscrito : corregirATeams(nombreEscrito);
   document.getElementById('nombre').value = nombre;
   if(!MODO_TEST){
     try{
@@ -437,6 +356,8 @@ document.getElementById('btnEnviar').onclick = ()=>{
   for(let cat of CATEGORIAS){
     let v = votos[cat.id] || "";
     if(!v.includes(' ')){ alert('⚠️ En "'+cat.titulo+'" escribe el nombre completo como aparece en Teams'); return; }
+    // Si es manual, no corregir a Teams, guardar tal cual
+    const inputCat = document.querySelector(`#cats input[value="${v}"]`);
     v = corregirATeams(v);
     if(esMismaPersona(v, nombre)){ alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'". Cambia tu voto.'); return; }
     votosCorregidos[cat.id]=v;
