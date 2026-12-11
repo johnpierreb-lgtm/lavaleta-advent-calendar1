@@ -21,6 +21,12 @@ body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;
 .confetti{position:fixed;top:-10px;width:10px;height:10px;z-index:999;pointer-events:none;animation:confettiFall linear forwards}
 .progress{background:#eee;height:12px;border-radius:10px;overflow:hidden;margin:12px 0}
 .progress-bar{height:100%;background:#C1272D;width:0%;transition:width .3s}
+.timer-wrap{background:#FFF3CD;border:2px solid #FFD700;border-radius:12px;padding:10px;text-align:center;margin-top:12px}
+.timer-num{font-size:28px;font-weight:900;color:#C1272D}
+.timer-num.peligro{color:#C1272D;animation:parpadeo .5s infinite}
+@keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.4}}
+.timer-bar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}
+.timer-bar i{display:block;height:100%;background:#C1272D;transition:width 1s linear}
 .card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.08);border-top:6px solid #FFD700;margin-top:14px}
 .persona{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .avatar{width:58px;height:58px;border-radius:50%;background:#0F1E3D;color:white;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0}
@@ -57,7 +63,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700;color:#0F1E3D}
 .manual-check input{width:auto;margin:0}
 .live-dot{display:inline-block;width:9px;height:9px;background:#2EB872;border-radius:50%;margin-right:6px;animation:parpadeo 1.2s infinite}
-@keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.3}}
 .ranking-vivo{background:#0F1E3D;color:#fff;border-radius:14px;padding:14px;margin-top:14px}
 .ranking-vivo h3{margin:0 0 10px 0;font-size:15px;text-align:center;color:#FFD700}
 .ranking-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.08);padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:14px}
@@ -66,8 +71,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </style>
 </head>
 <body>
+<!-- 🎵 CANCIÓN GANADORES CAMBIADA A BENNY HILL -->
 <audio id="songJuego" loop><source src="votacion.mp3" type="audio/mpeg"></audio>
-<audio id="songGanadores" loop><source src="ganadores-1.mp3" type="audio/mpeg"></audio>
+<audio id="songGanadores" loop><source src="benny-hill-show-jorge-rojas.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica" aria-label="Música">🔊</button>
 <div id="nieve"></div>
 <div id="confettiBox"></div>
@@ -96,7 +102,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   <div id="contenidoJuego" style="padding:0 20px 20px">
     <div id="stepNombre" class="card">
       <h2 style="color:#0F1E3D">¿Cómo te llamas?</h2>
-      <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez por nombre. ⏰ De 10:00 AM a 11:59 PM</p>
+      <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez por nombre. ⏰ De 10:00 AM a 11:59 PM • 30 segundos por pregunta</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D">👤 Tu nombre como aparece en Teams</label>
       <div class="search-wrap">
         <input id="nombreInput" placeholder="Ej: John Barandiaran" autocomplete="off">
@@ -106,8 +112,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
       <button class="btn" id="btnStart" onclick="empezar()">▶️ EMPEZAR JUEGO 🎵</button>
       <p id="msgNombre" style="color:#C1272D;font-weight:700;margin-top:10px;text-align:center"></p>
-
-      <!-- RANKING EN VIVO - ANTES DE JUGAR -->
       <div class="ranking-vivo" id="rankingVivoInicio">
         <h3><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
         <div id="listaRankingVivoInicio">Cargando ranking...</div>
@@ -117,6 +121,13 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <div id="stepJuego" class="hidden">
       <div style="display:flex;justify-content:space-between;font-weight:800;color:#0F1E3D;margin-top:14px"><span id="txtProgreso">1 de 6</span><span id="txtPuntos">⭐ 0 pts</span></div>
       <div class="progress"><div class="progress-bar" id="barFill" style="width:16%"></div></div>
+
+      <!-- ⏱️ TIMER 30 SEGUNDOS -->
+      <div class="timer-wrap">
+        <div>⏱️ Tienes <span class="timer-num" id="timerNum">30</span> segundos</div>
+        <div class="timer-bar"><i id="timerBar" style="width:100%"></i></div>
+      </div>
+
       <div class="card">
         <div class="persona">
           <div class="avatar" id="avatar">A</div>
@@ -127,7 +138,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
         <button id="btnSiguiente" class="btn green hidden" onclick="siguiente()">Siguiente ➡️</button>
       </div>
 
-      <!-- RANKING EN VIVO - MIENTRAS JUEGAS -->
       <div class="ranking-vivo">
         <h3><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
         <div id="listaRankingVivoJuego">Cargando ranking...</div>
@@ -148,6 +158,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 const MODO_TEST = true;
+const TIEMPO_POR_PREGUNTA = 30; // ⏱️ 30 SEGUNDOS
 
 const TEAMS_LIST = [
 "Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"
@@ -193,6 +204,7 @@ const PERSONAS = [
 ];
 
 let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[], yaGuardado=false;
+let timerInterval=null, tiempoRestante=TIEMPO_POR_PREGUNTA;
 
 function normalizarNombre(str){
   if(!str) return "";
@@ -312,6 +324,43 @@ actualizarEstado(); setInterval(actualizarEstado, 30000);
 
 function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
 
+// ===== TIMER 30 SEGUNDOS =====
+function detenerTimer(){ if(timerInterval){ clearInterval(timerInterval); timerInterval=null; } }
+function iniciarTimer(){
+  detenerTimer();
+  tiempoRestante = TIEMPO_POR_PREGUNTA;
+  const num = document.getElementById('timerNum');
+  const bar = document.getElementById('timerBar');
+  num.textContent = tiempoRestante;
+  num.classList.remove('peligro');
+  bar.style.width = '100%';
+  bar.style.background = '#1E7A4C';
+  timerInterval = setInterval(()=>{
+    tiempoRestante--;
+    num.textContent = tiempoRestante;
+    bar.style.width = (tiempoRestante / TIEMPO_POR_PREGUNTA * 100) + '%';
+    if(tiempoRestante <= 10){
+      num.classList.add('peligro');
+      bar.style.background = '#C1272D';
+    }
+    if(tiempoRestante <= 0){
+      detenerTimer();
+      tiempoAgotado();
+    }
+  }, 1000);
+}
+function tiempoAgotado(){
+  if(yaVoto) return; yaVoto = true;
+  const a = PERSONAS[idx];
+  const botones = document.querySelectorAll('.opt');
+  botones.forEach(b=>b.disabled=true);
+  ordenActual.forEach((f,j)=>{ if(f.mentira) botones[j].classList.add('correct'); });
+  const real = ordenActual.find(f=>f.mentira);
+  document.getElementById('revealBox').innerHTML = `<b>⏰ ¡Se acabó el tiempo!</b><br>La mentira de ${a.nombre} era: <b>"${real.t}"</b><br><small>No sumaste puntos en esta pregunta.</small>`;
+  document.getElementById('revealBox').style.display="block";
+  document.getElementById('btnSiguiente').classList.remove('hidden');
+}
+
 async function empezar(){
   if(estadoConcurso()!=='ABIERTO'){ alert('El juego solo está abierto el 13 Dic de 10:00 AM a 11:59 PM'); return; }
   let nombreEscrito = document.getElementById('nombreInput').value.trim();
@@ -362,9 +411,11 @@ function mostrarPersona(){
     b.onclick=()=>votar(i,b);
     cont.appendChild(b);
   });
+  iniciarTimer(); // ⏱️ Empieza los 30s
 }
 function votar(i, btn){
   if(yaVoto) return; yaVoto=true;
+  detenerTimer(); // ⏱️ Para el timer al responder
   const a = PERSONAS[idx];
   const elegida = ordenActual[i];
   const botones = document.querySelectorAll('.opt');
@@ -373,7 +424,7 @@ function votar(i, btn){
   if(elegida.mentira){
     puntos++;
     document.getElementById('txtPuntos').textContent=`⭐ ${puntos} pts`;
-    document.getElementById('revealBox').innerHTML=`<b>✅ ¡Correcto!</b><br>La mentira de ${a.nombre} era: <b>"${elegida.t}"</b>`;
+    document.getElementById('revealBox').innerHTML=`<b>✅ ¡Correcto!</b><br>La mentira de ${a.nombre} era: <b>"${elegida.t}"</b><br><small>Respondiste en ${TIEMPO_POR_PREGUNTA - tiempoRestante} segundos ⏱️</small>`;
   } else {
     btn.classList.add('wrong');
     const real = ordenActual.find(f=>f.mentira);
@@ -383,6 +434,7 @@ function votar(i, btn){
   document.getElementById('btnSiguiente').classList.remove('hidden');
 }
 function siguiente(){
+  detenerTimer();
   idx++;
   if(idx < PERSONAS.length){ mostrarPersona(); }
   else {
@@ -411,8 +463,6 @@ async function guardarAutomatico(){
     actualizarRankingVivo();
   }
 }
-
-// ===== RANKING EN VIVO =====
 async function actualizarRankingVivo(){
   const contInicio = document.getElementById('listaRankingVivoInicio');
   const contJuego = document.getElementById('listaRankingVivoJuego');
@@ -441,10 +491,8 @@ async function actualizarRankingVivo(){
     if(contJuego) contJuego.innerHTML = "No se pudo cargar el ranking.";
   }
 }
-// Actualiza solo cada 15 segundos
 actualizarRankingVivo();
 setInterval(actualizarRankingVivo, 15000);
-
 async function cargarTop(){
   try{
     const r=await fetch(SCRIPT_URL+'?concurso=dia13&t='+Date.now());
