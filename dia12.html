@@ -8,7 +8,7 @@
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
 .game{width:100%;max-width:480px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
-.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D;position:relative}
 .header h1{margin:0;font-size:20px}
 .header h1 span{color:#2EB872}
 .header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
@@ -51,11 +51,18 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .manual-btn{background:#1E7A4C;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px;width:100%}
 .manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700;color:#0F1E3D}
 .manual-check input{width:auto;margin:0}
+/* BOTON MUSICA - SUPERIOR IZQUIERDA, SOLO ICONO */
+#btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;line-height:1}
+#btnMusica:active{transform:scale(.92)}
+#btnMusica.apagado{opacity:.85}
 </style>
 </head>
 <body>
 <audio id="songVotar" loop><source src="votacion.mp3" type="audio/mpeg"></audio>
 <audio id="songGanadores" loop><source src="ganadores-1.mp3" type="audio/mpeg"></audio>
+
+<!-- BOTON MUSICA SOLO ICONO -->
+<button id="btnMusica" aria-label="Música">🔊</button>
 
 <div id="nieve"></div>
 <div id="confettiBox"></div>
@@ -127,7 +134,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </div>
 
 <script>
-const MODO_TEST = true;
+const MODO_TEST = false;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
 const TEAMS_LIST = [
@@ -198,8 +205,6 @@ function buscarEnLista(texto){
     return q.split(" ").every(pal=> norm.includes(pal));
   }).slice(0,8);
 }
-
-// NUEVO: Buscador con opción manual
 function crearBuscador(inputEl, suggestEl, onSelect){
   inputEl.addEventListener('input', ()=>{
     const val = inputEl.value;
@@ -209,11 +214,9 @@ function crearBuscador(inputEl, suggestEl, onSelect){
       if(onSelect) onSelect(null);
       return;
     }
-    // Si hay resultados, mostrar lista + opción manual abajo
     if(resultados.length>0){
       suggestEl.innerHTML = resultados.map(n=>`<div class="suggest-item" data-nombre="${n.replace(/"/g,'&quot;')}">👤 ${n}</div>`).join('') + `<div class="manual-box">¿No está en la lista?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
     } else {
-      // Si NO hay resultados, solo opción manual
       suggestEl.innerHTML = `<div class="suggest-empty">No está en la lista de Teams.</div><div class="manual-box">¿Es un nombre nuevo?<br><button type="button" class="manual-btn" data-manual="${val.replace(/"/g,'&quot;')}">✅ Usar "${val}" como nombre manual</button></div>`;
     }
     suggestEl.style.display='block';
@@ -230,7 +233,6 @@ function crearBuscador(inputEl, suggestEl, onSelect){
         const nombreManual = btn.dataset.manual.trim();
         inputEl.value = nombreManual;
         suggestEl.style.display='none';
-        // Marcar como manual para que no se corrija
         inputEl.dataset.manual = "1";
         inputEl.dispatchEvent(new Event('input'));
         if(onSelect) onSelect(nombreManual);
@@ -244,9 +246,24 @@ function crearBuscador(inputEl, suggestEl, onSelect){
 const songVotar = document.getElementById('songVotar');
 const songGanadores = document.getElementById('songGanadores');
 songVotar.volume=0.4; songGanadores.volume=0.4;
+
+// --- CONTROL DE MUSICA ---
+let musicaActiva = true;
+const btnMusica = document.getElementById('btnMusica');
 function pararMusica(){ songVotar.pause(); songGanadores.pause(); }
-function sonarVotar(){ pararMusica(); songVotar.currentTime=0; songVotar.play().catch(()=>{}); }
-function sonarGanadores(){ pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+function sonarVotar(){ if(!musicaActiva) return; pararMusica(); songVotar.currentTime=0; songVotar.play().catch(()=>{}); }
+function sonarGanadores(){ if(!musicaActiva) return; pararMusica(); songGanadores.currentTime=0; songGanadores.play().catch(()=>{}); }
+btnMusica.onclick = ()=>{
+  musicaActiva = !musicaActiva;
+  if(!musicaActiva){
+    pararMusica();
+    btnMusica.textContent = "🔇";
+    btnMusica.classList.add("apagado");
+  } else {
+    btnMusica.textContent = "🔊";
+    btnMusica.classList.remove("apagado");
+  }
+};
 
 async function enviarASheet(payload){
   try{
@@ -356,8 +373,6 @@ document.getElementById('btnEnviar').onclick = ()=>{
   for(let cat of CATEGORIAS){
     let v = votos[cat.id] || "";
     if(!v.includes(' ')){ alert('⚠️ En "'+cat.titulo+'" escribe el nombre completo como aparece en Teams'); return; }
-    // Si es manual, no corregir a Teams, guardar tal cual
-    const inputCat = document.querySelector(`#cats input[value="${v}"]`);
     v = corregirATeams(v);
     if(esMismaPersona(v, nombre)){ alert('🚫 No puedes votarte a ti mismo en "'+cat.titulo+'". Cambia tu voto.'); return; }
     votosCorregidos[cat.id]=v;
