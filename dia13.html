@@ -36,7 +36,6 @@ body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;
 .reveal b{color:#0F1E3D}
 .btn{width:100%;background:#C1272D;color:white;border:0;padding:15px;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer;margin-top:14px}
 .btn.green{background:#1E7A4C}
-.btn.gold{background:#FFD700;color:#000}
 .btn:disabled{opacity:.6}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-top:10px}
 .center{text-align:center}
@@ -46,7 +45,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 .winner-card{background:#FFF8E6;border:2px solid #FFD700;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center}
 .winner-card b{color:#C1272D;font-size:16px}
 #btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;line-height:1}
-#btnMusica:active{transform:scale(.92)}
 .lock-box{background:#F2F6FC;border-radius:14px;padding:20px;text-align:center;margin-top:14px}
 .search-wrap{position:relative}
 .suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:220px;overflow-y:auto;display:none}
@@ -64,7 +62,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 <audio id="songJuego" loop><source src="votacion.mp3" type="audio/mpeg"></audio>
 <audio id="songGanadores" loop><source src="ganadores-1.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica" aria-label="Música">🔊</button>
-
 <div id="nieve"></div>
 <div id="confettiBox"></div>
 
@@ -92,7 +89,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   <div id="contenidoJuego" style="padding:0 20px 20px">
     <div id="stepNombre" class="card">
       <h2 style="color:#0F1E3D">¿Cómo te llamas?</h2>
-      <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez. ⏰ De 10:00 AM a 11:59 PM</p>
+      <p style="font-size:13px;color:#777;margin-top:4px">Solo puedes jugar 1 sola vez por nombre. ⏰ De 10:00 AM a 11:59 PM</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D">👤 Tu nombre como aparece en Teams</label>
       <div class="search-wrap">
         <input id="nombreInput" placeholder="Ej: John Barandiaran" autocomplete="off">
@@ -100,7 +97,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       </div>
       <label class="manual-check"><input type="checkbox" id="checkManualNombre"> ✍️ Mi nombre no está en la lista, escribir manual</label>
       <div class="search-hint">🔍 Escribe y elige de la lista, o escribe manual si no aparece.</div>
-      <button class="btn" onclick="empezar()">▶️ EMPEZAR JUEGO 🎵</button>
+      <button class="btn" id="btnStart" onclick="empezar()">▶️ EMPEZAR JUEGO 🎵</button>
       <p id="msgNombre" style="color:#C1272D;font-weight:700;margin-top:10px;text-align:center"></p>
     </div>
 
@@ -122,9 +119,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
       <h2 style="color:#0F1E3D">🎉 ¡Terminaste!</h2>
       <div class="score-big" id="txtFinal">0 / 6</div>
       <p id="txtMensaje">¡Buen intento!</p>
+      <p id="msgGuardar" style="margin-top:10px;font-weight:700;color:#1E7A4C">⏳ Guardando tu puntaje automáticamente...</p>
       <div id="topBox" class="top">Cargando TOP 5...</div>
-      <button class="btn" id="btnGuardar" onclick="guardar()">💾 Guardar mi puntaje</button>
-      <p id="msgGuardar" style="margin-top:10px;font-weight:700"></p>
+      <button class="btn" onclick="location.reload()">Volver</button>
     </div>
   </div>
 </div>
@@ -133,13 +130,6 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 const MODO_TEST = true; // 👈 Cambia a false mañana antes de las 10 AM
 
-// TRUCO PARA RESETEAR TEST - Entra con ?reset=1
-if(location.search.includes('reset=1')){
-  localStorage.removeItem('lavaleta_dia13');
-  location.href = location.pathname;
-}
-
-// ===== LISTA OFICIAL DE TEAMS - 113 NOMBRES =====
 const TEAMS_LIST = [
 "Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"
 ];
@@ -183,9 +173,9 @@ const AGENTES = [
     ]}
 ];
 
-let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[];
+let nombre="", idx=0, puntos=0, yaVoto=false, ordenActual=[], yaGuardado=false;
 
-// ===== BUSCADOR CON OPCIÓN MANUAL =====
+// ===== BUSCADOR =====
 function normalizarNombre(str){
   if(!str) return "";
   return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
@@ -270,7 +260,7 @@ function lanzarConfetti(){
   for(let i=0;i<80;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=colores[Math.floor(Math.random()*colores.length)]; c.style.animationDuration=(2+Math.random()*2)+'s'; c.style.borderRadius=Math.random()>0.5?'50%':'0'; box.appendChild(c); setTimeout(()=>c.remove(),4000); }
 }
 
-// ===== HORARIO DÍA 13 =====
+// ===== HORARIO =====
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){
   if(MODO_TEST) return 'ABIERTO';
@@ -288,7 +278,7 @@ function actualizarEstado(){
   const juego = document.getElementById('contenidoJuego');
   const ganadores = document.getElementById('ganadoresSection');
   if(estado==='ABIERTO'){
-    el.textContent = MODO_TEST ? '🧪 MODO TEST - Puedes jugar las veces que quieras' : '⏰ Abierto hasta hoy 11:59 PM - ¡Juega ya!';
+    el.textContent = MODO_TEST ? '🧪 MODO TEST - Bloqueo por nombre desactivado para probar' : '⏰ Abierto hasta hoy 11:59 PM - ¡Juega ya!';
     bloqueo.classList.add('hidden'); juego.classList.remove('hidden'); ganadores.classList.add('hidden');
   } else if(estado==='NO_ABRE'){
     el.textContent='🔒 Abre el 13 de Diciembre a las 10:00 AM';
@@ -306,25 +296,41 @@ actualizarEstado(); setInterval(actualizarEstado, 30000);
 
 function mezclar(arr){ return [...arr].sort(()=>Math.random()-0.5); }
 
-function empezar(){
+// ===== EMPEZAR - BLOQUEA POR NOMBRE EN EL SHEET, NO POR CELULAR =====
+async function empezar(){
   if(estadoConcurso()!=='ABIERTO'){ alert('El juego solo está abierto el 13 Dic de 10:00 AM a 11:59 PM'); return; }
   let nombreEscrito = document.getElementById('nombreInput').value.trim();
   if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msgNombre').textContent="⚠️ Escribe tu nombre completo (nombre y apellido)"; return; }
   const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombreInput').dataset.manual==="1";
   nombre = esManual ? nombreEscrito : corregirATeams(nombreEscrito);
   document.getElementById('nombreInput').value = nombre;
-  // En MODO_TEST no bloquea, en real solo 1 vez
-  if(!MODO_TEST && localStorage.getItem('lavaleta_dia13')){
-    document.getElementById('msgNombre').textContent="❌ Ya jugaste. Solo 1 vez.";
-    return;
+
+  const btn = document.getElementById('btnStart');
+  btn.disabled = true; btn.textContent = "⏳ Verificando...";
+  document.getElementById('msgNombre').textContent = "";
+
+  // ✅ VERIFICAR EN EL SHEET SI ESE NOMBRE YA JUGÓ - NO EN EL CELULAR
+  if(!MODO_TEST){
+    try{
+      const r = await fetch(SCRIPT_URL + '?concurso=dia13&check=' + encodeURIComponent(nombre) + '&t=' + Date.now());
+      const d = await r.json();
+      if(d.existe){
+        document.getElementById('msgNombre').textContent = "❌ " + nombre + " ya jugó. Solo 1 vez por nombre.";
+        btn.disabled = false; btn.textContent = "▶️ EMPEZAR JUEGO 🎵";
+        return;
+      }
+    }catch(e){ /* si falla el check, dejar jugar igual */ }
   }
+
+  btn.disabled = false; btn.textContent = "▶️ EMPEZAR JUEGO 🎵";
   sonarJuego();
   document.getElementById('stepNombre').classList.add('hidden');
   document.getElementById('stepJuego').classList.remove('hidden');
-  idx=0; puntos=0;
+  idx=0; puntos=0; yaGuardado=false;
   document.getElementById('txtPuntos').textContent='⭐ 0 pts';
   mostrarAgente();
 }
+
 function mostrarAgente(){
   yaVoto=false;
   const a = AGENTES[idx];
@@ -373,19 +379,31 @@ function siguiente(){
     document.getElementById('stepFinal').classList.remove('hidden');
     document.getElementById('txtFinal').textContent=`${puntos} / ${AGENTES.length}`;
     document.getElementById('txtMensaje').textContent = puntos===6 ? "🏆 ¡PERFECTO! ¡Eres el/la mejor detective!" : puntos>=4 ? "🎄 ¡Muy bien! Casi los descubres a todos." : "😅 ¡Los agentes te engañaron! Inténtalo el próximo año.";
+    lanzarConfetti();
+    // ✅ GUARDADO AUTOMÁTICO AL TERMINAR - SIN BOTÓN
+    guardarAutomatico();
     cargarTop();
   }
 }
-async function guardar(){
-  const btn=document.getElementById('btnGuardar');
-  btn.disabled=true; btn.textContent="Guardando...";
-  if(!MODO_TEST) localStorage.setItem('lavaleta_dia13', JSON.stringify({nombre, puntos}));
+
+// ✅ GUARDADO AUTOMÁTICO
+async function guardarAutomatico(){
+  if(yaGuardado) return; yaGuardado = true;
+  document.getElementById('msgGuardar').textContent = "⏳ Guardando tu puntaje automáticamente...";
   try{
     await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({tipo:'DIA13', nombre, puntaje:puntos, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})})});
   }catch(e){}
-  document.getElementById('msgGuardar').textContent="✅ Puntaje guardado. ¡Gracias por jugar!";
-  cargarTop();
+  // Si es MODO_TEST, borrar el guardado para que puedas probar de nuevo con el mismo nombre
+  if(MODO_TEST){
+    setTimeout(async ()=>{
+      try{ await fetch(SCRIPT_URL + '?concurso=dia13&action=delete&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now()); }catch(e){}
+      document.getElementById('msgGuardar').textContent = "🧪 MODO TEST: Puntaje guardado y borrado para que puedas probar de nuevo";
+    }, 1000);
+  } else {
+    document.getElementById('msgGuardar').textContent = "✅ Puntaje guardado automáticamente. ¡Gracias por jugar! Este nombre ya no podrá volver a jugar.";
+  }
 }
+
 async function cargarTop(){
   try{
     const r=await fetch(SCRIPT_URL+'?concurso=dia13&t='+Date.now());
