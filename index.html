@@ -7,9 +7,8 @@
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
 body { background: #c91f32; overflow-x: hidden; }
-#musicBtn { position: fixed; top: 15px; right: 15px; z-index: 10000; background: #FFD700; color: #000; border: none; border-radius: 25px; padding: 10px 18px; cursor: pointer; font-weight: bold; }
-#nextBtn { position: fixed; top: 15px; right: 155px; z-index: 10000; background: #fff; color: #000; border: none; border-radius: 25px; padding: 10px 14px; cursor: pointer; font-weight: bold; }
-#songName { position: fixed; top: 58px; right: 15px; z-index: 10000; background: rgba(0,0,0,.7); color: #FFD700; font-size: 11px; padding: 5px 10px; border-radius: 15px; max-width: 220px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 👈 IZQUIERDA SOLO ICONO, SIN TEXTO */
+#musicBtn { position: fixed; top: 15px; left: 15px; z-index: 10000; background: #fff; color: #000; border: none; border-radius: 50%; width: 46px; height: 46px; cursor: pointer; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .calendar-container { position: relative; width: 100%; max-width: 900px; margin: 0 auto; line-height: 0; }
 .cover { display: block; width: 100%; height: auto; }
 .doors { position: absolute; left: 8.2%; top: 67.9%; width: 83.8%; height: 21%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; z-index: 10; }
@@ -54,7 +53,7 @@ body { background: #c91f32; overflow-x: hidden; }
 .wall-card .info { padding: 10px; }
 .wall-card b { font-size: 14px; }
 .wall-card span { display: block; font-size: 12px; color: #666; }
-@media (max-width: 600px) { .doors { column-gap: 4px; row-gap: 4px; } .door-front { border-radius: 5px; font-size: 11px; } .door-back { border-radius: 5px; } .wall-grid { grid-template-columns: 1fr; } #nextBtn{right:135px} }
+@media (max-width: 600px) { .doors { column-gap: 4px; row-gap: 4px; } .door-front { border-radius: 5px; font-size: 11px; } .door-back { border-radius: 5px; } .wall-grid { grid-template-columns: 1fr; } }
 #teamWorkMosaic{display:grid;grid-template-columns:repeat(23,1fr);gap:3px;max-width:900px;margin:15px auto}
 .mosaic-cell{aspect-ratio:1/1;background:#f3e2e2;border-radius:4px;overflow:hidden}
 .mosaic-cell img{width:100%;height:100%;object-fit:cover;display:block}
@@ -65,9 +64,7 @@ body { background: #c91f32; overflow-x: hidden; }
 <body>
 <div class="test-badge" id="testBadge" style="display:none">🧪 MODO TEST</div>
 <audio id="bgMusic"><source id="musicSource" src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
-<button id="musicBtn">🎵 Música</button>
-<button id="nextBtn">⏭️</button>
-<div id="songName">🎵 Mariah Carey - All I Want For Christmas</div>
+<button id="musicBtn">🔇</button>
 <div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
 <div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><a id="modalLink" href="#"><img id="modalImage"></a><button id="openChallengeBtn" class="open-challenge-btn">✨ Comparte tu experiencia</button></div></div>
 <div class="challenge-modal" id="challengeModal">
@@ -99,13 +96,12 @@ body { background: #c91f32; overflow-x: hidden; }
 <script>
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
-// 👉 DÍA 16 AÑADIDO
 const gameLinks = { 9: 'dia9.html', 12: 'dia12.html', 13: 'dia13.html', 15: 'dia15.html', 16: 'dia16.html' };
 const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Bingo Navideño',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - La Valeta Awards',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Prove Your Memory!',16:'Día 16 - The Year in Review',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 if(MODO_TEST) document.getElementById('testBadge').style.display = 'block';
 
-// 🎵 PLAYLIST - 5 CANCIONES - Sube los archivos con ESTOS nombres exactos
+// 🎵 PLAYLIST ALEATORIA - 5 CANCIONES
 const PLAYLIST = [
   { title: 'Mariah Carey - All I Want For Christmas', file: 'Mariah Carey - All I Want.mp3' },
   { title: 'Wham! - Last Christmas', file: 'Last Christmas - Wham.mp3' },
@@ -113,30 +109,47 @@ const PLAYLIST = [
   { title: 'Jose Feliciano - Feliz Navidad', file: 'Feliz Navidad - Jose Feliciano.mp3' },
   { title: 'Brenda Lee - Rockin Around the Christmas Tree', file: 'Rockin Around the Christmas Tree - Brenda Lee.mp3' }
 ];
-let currentSong = 0;
+// Empieza con una canción al azar
+let currentSong = Math.floor(Math.random() * PLAYLIST.length);
 const music = document.getElementById('bgMusic');
 const musicSource = document.getElementById('musicSource');
 const musicBtn = document.getElementById('musicBtn');
-const nextBtn = document.getElementById('nextBtn');
-const songNameEl = document.getElementById('songName');
 let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
-function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔇 Música' : '🎵 Música'; }
-function updateSongName(){ songNameEl.textContent = '🎵 ' + PLAYLIST[currentSong].title; }
+function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔊' : '🔇'; }
+function pickRandomSong(){
+  let next;
+  do { next = Math.floor(Math.random() * PLAYLIST.length); } while (next === currentSong && PLAYLIST.length > 1);
+  return next;
+}
 function loadSong(index, autoplay){
   currentSong = index;
   musicSource.src = PLAYLIST[currentSong].file;
   music.load();
-  updateSongName();
   if(autoplay){ music.play().then(()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); }).catch(()=>{}); }
 }
-async function startMusic(){ if(musicStarted) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){} }
-musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){} } });
-nextBtn.addEventListener('click', (e)=>{ e.stopPropagation(); loadSong((currentSong+1)%PLAYLIST.length, true); });
-music.addEventListener('ended', ()=>{ loadSong((currentSong+1)%PLAYLIST.length, true); });
+async function startMusic(){
+  if(musicStarted) return;
+  // La primera vez también es aleatoria
+  loadSong(pickRandomSong(), false);
+  try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){}
+}
+musicBtn.addEventListener('click', async (e)=>{
+  e.stopPropagation();
+  if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); }
+  else {
+    if(!musicStarted){ loadSong(currentSong, false); }
+    try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){}
+  }
+});
+// Cuando termina una, salta a otra ALEATORIA, no a la siguiente
+music.addEventListener('ended', ()=>{ loadSong(pickRandomSong(), true); });
 music.addEventListener('play', ()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); });
 music.addEventListener('pause', ()=>{ musicPlaying=false; updateMusicButton(); });
-music.addEventListener('error', ()=>{ console.log('No se encontró:', PLAYLIST[currentSong].file, '- revisa que el archivo esté subido con ese nombre'); });
-updateSongName();
+music.addEventListener('error', ()=>{ console.log('No se encontró:', PLAYLIST[currentSong].file); loadSong(pickRandomSong(), musicPlaying); });
+updateMusicButton();
+// Carga la primera canción aleatoria sin sonar todavía
+musicSource.src = PLAYLIST[currentSong].file;
+music.load();
 
 const bell = new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'); bell.volume=0.6;
 function playFireworksSound(){ const s=new Audio("Fuegos - artificiales.mp3"); s.volume=0.8; s.play().catch(()=>{}); }
