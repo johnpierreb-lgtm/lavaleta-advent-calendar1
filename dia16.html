@@ -21,6 +21,7 @@ body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;
 .btn-green{background:#1E7A4C;color:#fff}
 .btn-gold{background:#FFD700;color:#000}
 .btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
+.btn-dark{background:#111;color:#fff}
 input,textarea,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;font-size:15px;margin-top:6px}
 textarea{min-height:80px}
 label{font-weight:800;font-size:14px;display:block;margin-top:14px}
@@ -31,7 +32,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700}
 .manual-check input{width:auto;margin:0}
 .teams-hint{background:#FFF3CD;border:1px solid #FFD700;border-radius:10px;padding:10px;font-size:13px;color:#664d03;margin-top:8px;text-align:center}
-/* ARBOL */
 .tree-wrap{background:linear-gradient(#FFF8E6,#FFE9A8);border-radius:16px;padding:18px 12px 8px;text-align:center;position:relative;overflow:hidden}
 .tree{font-size:110px;line-height:1;position:relative;display:inline-block}
 .tree-star{font-size:38px;display:block;margin-bottom:-8px}
@@ -44,7 +44,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .file-label b{color:#1E7A4C}
 .preview{width:100%;height:180px;object-fit:cover;border-radius:12px;margin-top:10px;display:none}
 .counter{ text-align:center;font-size:13px;color:#666;margin-top:8px;font-weight:700}
-/* MODAL ZOOM */
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;justify-content:center;align-items:center;padding:18px}
 .modal.open{display:flex}
 .modal-card{background:#fff;width:100%;max-width:480px;border-radius:20px;overflow:hidden;animation:zoom .35s ease}
@@ -54,6 +53,7 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .modal-info h3{margin:0;color:#7A1230}
 .modal-info p{color:#555;font-size:14px;line-height:1.5;margin:8px 0 0}
 .modal-close{position:absolute;top:12px;right:20px;font-size:42px;color:#fff;cursor:pointer}
+.admin-box{background:#111;color:#fff;border-radius:12px;padding:12px;margin-top:14px;text-align:center;font-size:13px}
 #btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 </style>
 </head>
@@ -80,6 +80,12 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
       <div class="counter" id="counter">🎁 0 regalos en el árbol - ¡Sé quien estrene el árbol!</div>
       <div class="gifts" id="gifts"></div>
       <p style="font-size:11px;color:#888;margin:4px 0 0">👆 Haz click en un regalo para ver la foto en grande</p>
+    </div>
+
+    <div class="admin-box">
+      🔐 <b>SOLO PARA ADMIN - Guardar fotos</b><br>
+      <span style="opacity:.8">Las fotos ya se guardan solas en tu Drive + Sheet. Aquí las descargas:</span>
+      <button class="btn btn-gold" id="btnDescargarTodas" type="button">⬇️ Descargar TODAS las fotos + lista en Excel</button>
     </div>
 
     <label>👤 Tu nombre como aparece en Teams</label>
@@ -112,14 +118,14 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
       <h3 id="modalNombre"></h3>
       <p id="modalMomento"></p>
       <p style="font-size:11px;color:#999" id="modalFecha"></p>
+      <button class="btn btn-dark" id="btnDescargarUna" type="button">⬇️ Descargar esta foto</button>
     </div>
   </div>
 </div>
 
 <script>
-// PARA PROBAR: true abre siempre. PARA PUBLICAR: false, solo abre el 16 Dic
-const MODO_TEST = false;
-// Usa el mismo SCRIPT del calendario / wall que ya guarda fotos
+// 👉 MODO TEST: true = abre cualquier día para probar. false = solo abre el 16 Dic
+const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
@@ -142,7 +148,7 @@ crearBuscador(document.getElementById('nombre'), document.getElementById('sugges
 const song=document.getElementById('song'); song.volume=0.3; let musicaActiva=true;
 document.getElementById('btnMusica').onclick=()=>{ musicaActiva=!musicaActiva; if(!musicaActiva){ song.pause(); document.getElementById('btnMusica').textContent="🔇"; } else { document.getElementById('btnMusica').textContent="🔊"; song.play().catch(()=>{}); } };
 
-// FECHA DIA 16
+// FECHA DIA 16 - Solo las frases de TEST aparecen si MODO_TEST = true
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){ if(MODO_TEST) return 'ABIERTO'; const h=horaPeru(); if(h.getDate()===16 && h.getMonth()===11) return 'ABIERTO'; if(h < new Date(h.getFullYear(),11,16)) return 'NO_ABRE'; return 'CERRADO'; }
 function actualizarCountdown(){
@@ -157,12 +163,15 @@ actualizarCountdown(); setInterval(()=>{ if(estadoConcurso()==='ABIERTO') actual
 // FOTOS - REGALOS
 const GIFT_COLORS=['#C1272D','#1E7A4C','#202F6F','#E22B3F','#9B194B','#FF8C00','#00B8C4','#7A1230'];
 let fotosArbol = JSON.parse(localStorage.getItem('dia16_fotos')||'[]');
+let fotoActualZoom = null;
 
 function getId(url){ if(!url) return ''; let m1=url.match(/\/d\/([^\/\?]+)/); if(m1) return m1[1]; let m2=url.match(/[?&]id=([^&]+)/); if(m2) return m2[1]; return ''; }
 function toThumb(url){ const id=getId(url); return id ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w800' : url; }
+function toDirect(url){ const id=getId(url); return id ? 'https://drive.google.com/uc?export=view&id='+id : url; }
 
 function renderArbol(){
   const box=document.getElementById('gifts');
+  if(!box) return;
   document.getElementById('counter').textContent = `🎁 ${fotosArbol.length} regalo${fotosArbol.length!==1?'s':''} en el árbol` + (fotosArbol.length===0 ? ' - ¡Sé quien estrene el árbol!' : ' - Haz click en un regalo para verlo');
   if(fotosArbol.length===0){ box.innerHTML='<p style="color:#999;font-size:13px;text-align:center;width:100%">Aún no hay regalos. ¡Sube la primera foto! 🎁</p>'; return; }
   box.innerHTML='';
@@ -177,6 +186,7 @@ function renderArbol(){
 }
 
 function abrirZoom(f){
+  fotoActualZoom = f;
   document.getElementById('modalImg').src = f.foto;
   document.getElementById('modalNombre').textContent = '🎁 ' + f.nombre;
   document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨';
@@ -186,12 +196,31 @@ function abrirZoom(f){
 document.getElementById('modalClose').onclick=()=> document.getElementById('modal').classList.remove('open');
 document.getElementById('modal').onclick=(e)=>{ if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); };
 
+document.getElementById('btnDescargarUna').onclick=()=>{
+  if(!fotoActualZoom) return;
+  const url = toDirect(fotoActualZoom.foto);
+  const a=document.createElement('a'); a.href=url; a.target='_blank'; a.download = (fotoActualZoom.nombre.replace(/ /g,'_') + '_Dia16.jpg');
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+document.getElementById('btnDescargarTodas').onclick=()=>{
+  if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; }
+  let csv = 'Nombre,Momento,Fecha,Link Foto\n';
+  fotosArbol.forEach(f=>{
+    const clean = (t)=> '"' + (t||'').replace(/"/g,'""') + '"';
+    csv += [clean(f.nombre), clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n';
+  });
+  const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url);
+  alert('✅ Te bajé el Excel con todos los links. Las fotos originales también están en tu Drive.');
+};
+
 async function cargarFotos(){
   try{
     const r=await fetch(SCRIPT_URL + "?t=" + Date.now());
     let rows=await r.json(); if(rows && rows.data) rows=rows.data;
     if(!Array.isArray(rows)) return;
-    // Filtra solo Día 16
     const dia16 = rows.filter(x=>{
       const act=(x.actividad||x.Actividad||'').toString();
       return act.includes('16') || act.includes('Year in Review') || act.includes('Día 16');
@@ -210,7 +239,6 @@ async function cargarFotos(){
 }
 cargarFotos(); renderArbol();
 
-// PREVIEW FOTO
 let fotoBase64='', fotoNombre='';
 document.getElementById('foto').addEventListener('change', function(){
   const file=this.files[0]; if(!file) return;
@@ -236,17 +264,10 @@ document.getElementById('btnSubir').onclick=async ()=>{
   document.getElementById('btnSubir').textContent='⏳ Subiendo tu regalo...';
   document.getElementById('btnSubir').disabled=true;
 
-  const nuevaFoto = {
-    nombre: nombre,
-    momento: momento,
-    foto: document.getElementById('preview').src,
-    fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})
-  };
-  // 1. Guardar en el Sheet / Drive (igual que el Wall)
+  const nuevaFoto = { nombre: nombre, momento: momento, foto: document.getElementById('preview').src, fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'}) };
   try{
     await fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({actividad:'Día 16 - The Year in Review', tipo:'Foto Año', experiencia: momento, nombre: nombre, fotoBase64: fotoBase64, fotoNombre: fotoNombre})});
   }catch(e){}
-  // 2. Mostrar al instante como regalo
   fotosArbol.unshift(nuevaFoto);
   localStorage.setItem('dia16_fotos', JSON.stringify(fotosArbol));
   renderArbol();
@@ -255,7 +276,6 @@ document.getElementById('btnSubir').onclick=async ()=>{
   document.getElementById('btnSubir').textContent='🎁 COLGAR MI REGALO EN EL ÁRBOL';
   document.getElementById('btnSubir').disabled=false;
   document.getElementById('momento').value='';
-  // Sonido de campana
   try{ new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg').play().catch(()=>{}); }catch(e){}
 };
 
