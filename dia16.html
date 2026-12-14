@@ -25,18 +25,17 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .search-wrap{position:relative}
 .suggest{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.15);z-index:10;max-height:200px;overflow-y:auto;display:none}
 .suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0}
-.suggest-item:hover{background:#FFF8E6}
 .manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700}
 .manual-check input{width:auto;margin:0}
 .teams-hint{background:#FFF3CD;border:1px solid #FFD700;border-radius:10px;padding:10px;font-size:13px;color:#664d03;margin-top:8px;text-align:center}
 .tree-wrap{background:#0F1E3D;border-radius:16px;padding:10px;text-align:center;position:relative;overflow:hidden}
-.tree-big{position:relative;width:100%;max-width:420px;aspect-ratio:700/880;margin:0 auto;background:url('arbol.jpg') center top / cover no-repeat;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tree-big{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#1a2a4d}
+.tree-big img.tree-img{width:100%;display:block}
 .gifts{position:absolute;inset:0;z-index:10}
-.gift{position:absolute;width:12.5%;aspect-ratio:1/1;background:#fff;border:2px solid #fff;border-radius:4px;cursor:pointer;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.5);transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center}
-.gift:hover{transform:translate(-50%,-50%) scale(1.2);z-index:20}
+.gift{position:absolute;width:15%;aspect-ratio:1/1;background:#fff;border:3px solid #fff;border-radius:6px;cursor:pointer;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.6);transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center}
+.gift:hover{transform:translate(-50%,-50%) scale(1.25);z-index:20}
 .gift img{width:100%;height:100%;object-fit:cover}
-.gift .gift-emoji{font-size:20px}
-.gift span{position:absolute;bottom:0;left:0;right:0;font-size:7px;font-weight:800;background:rgba(0,0,0,.7);color:#fff;padding:1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift span{position:absolute;bottom:0;left:0;right:0;font-size:8px;font-weight:800;background:rgba(0,0,0,.75);color:#fff;padding:2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .counter{text-align:center;font-size:13px;color:#fff;margin-top:8px;font-weight:700}
 .file-label{display:block;text-align:center;border:1px dashed #ccc;border-radius:12px;padding:16px;color:#333;font-size:14px;cursor:pointer;background:#fff;margin-top:6px}
 .file-label b{color:#1E7A4C}
@@ -57,7 +56,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 <body>
 <audio id="song" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica">🔊</button>
-
 <div class="game">
   <div class="header">
     <div style="font-size:30px">🎄✨</div>
@@ -66,47 +64,42 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
     <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
-
   <div class="screen active" id="s1">
     <h3 style="text-align:center;margin:0">A collection of funny, impressive or memorable moments from the team's year.</h3>
     <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Sube tu foto con tu equipo, tu compañero o tu momento favorito del año.<br>Cada foto se convierte en un cuadrito en el árbol 🎄</p>
-
     <div class="tree-wrap">
-      <div class="tree-big" id="treeBig">
+      <div class="tree-big">
+        <!-- 👉 TU IMAGEN ES arbol.png -->
+        <img id="treeImg" class="tree-img" src="arbol.png" alt="Arbol">
+        <div id="errorArbol" style="display:none;background:#C1272D;color:#fff;padding:12px;font-size:13px;font-weight:700">⚠️ No encontré arbol.png<br><span style="font-weight:400">Tu imagen debe llamarse EXACTO arbol.png y estar junto a dia16.html</span></div>
         <div class="gifts" id="gifts"></div>
       </div>
       <div class="counter" id="counter">🎁 0 fotos en el árbol</div>
       <p style="font-size:11px;color:#ccc;margin:4px 0 0">👆 Haz click en un cuadrito para ver la foto en grande</p>
     </div>
-
     <div class="admin-box">
       🔐 <b>SOLO PARA ADMIN - Guardar fotos</b><br>
       <span style="opacity:.8">Las fotos ya se guardan solas en tu Drive + Sheet.</span>
       <button class="btn btn-gold" id="btnDescargarTodas" type="button">⬇️ Descargar TODAS las fotos + lista en Excel</button>
     </div>
-
     <label>👤 Tu nombre como aparece en Teams</label>
     <div class="search-wrap">
       <input id="nombre" placeholder="Ej: John Barandiaran" autocomplete="off">
       <div class="suggest" id="suggest-nombre"></div>
     </div>
     <label class="manual-check"><input type="checkbox" id="checkManualNombre"> ✍️ Mi nombre no está en la lista, escribir manual</label>
-
     <label>📸 Tu foto con tu equipo / compañero en el trabajo</label>
     <label class="file-label" for="foto">Haz click para elegir tu foto <b id="fileName"></b></label>
     <input type="file" id="foto" accept="image/*" style="display:none">
     <img id="preview" class="preview">
-
     <label>💭 ¿Qué momento es? (funny, impressive o memorable)</label>
     <textarea id="momento" placeholder="Ej: Cuando ganamos el premio... / Mi equipo en la fiesta..."></textarea>
-
     <div class="teams-hint">⚠️ Solo 1 foto por persona. Tu foto se verá como un cuadrito para todo el equipo.</div>
     <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
     <button class="btn btn-red" id="btnSubir">🎁 COLGAR MI FOTO EN EL ÁRBOL</button>
     <button class="btn btn-gold" id="btnVerArbol">🎄 VER ÁRBOL COMPLETO</button>
   </div>
 </div>
-
 <div class="modal" id="modal">
   <span class="modal-close" id="modalClose">&times;</span>
   <div class="modal-card">
@@ -119,26 +112,11 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
     </div>
   </div>
 </div>
-
 <script>
-// 👉 MODO TEST: true = abre cualquier día para probar. false = solo abre el 16 Dic
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
-
-// POSICIONES EXACTAS DE LOS CUADRITOS BLANCOS EN TU FOTO - en % (left, top)
-const POSICIONES = [
-  {x:50,y:11},
-  {x:38,y:23},{x:62,y:24},
-  {x:28,y:33},{x:49,y:34},{x:72,y:34},
-  {x:40,y:43},{x:61,y:44},
-  {x:26,y:53},{x:47,y:54},{x:70,y:54},
-  {x:35,y:64},{x:57,y:65},
-  {x:24,y:75},{x:46,y:75},{x:68,y:75},{x:86,y:75},
-  {x:13,y:87},{x:32,y:87},{x:52,y:87},{x:73,y:87},{x:91,y:87},
-  {x:10,y:95},{x:29,y:95},{x:50,y:95},{x:71,y:95},{x:91,y:95}
-];
-
+const POSICIONES = [{x:50,y:10},{x:38,y:21},{x:62,y:22},{x:28,y:31},{x:49,y:32},{x:72,y:32},{x:40,y:41},{x:61,y:42},{x:26,y:51},{x:47,y:52},{x:70,y:52},{x:35,y:62},{x:57,y:63},{x:24,y:73},{x:46,y:73},{x:68,y:73},{x:86,y:73},{x:13,y:85},{x:32,y:85},{x:52,y:85},{x:73,y:85},{x:91,y:85},{x:10,y:93},{x:29,y:93},{x:50,y:93},{x:71,y:93},{x:91,y:93}];
 function normalizarNombre(str){ if(!str) return ""; return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim(); }
 function buscarEnLista(texto){ const q=normalizarNombre(texto); if(!q||q.length<2) return []; return TEAMS_LIST.filter(n=>{ const norm=normalizarNombre(n); return q.split(" ").every(p=>norm.includes(p)); }).slice(0,8); }
 function crearBuscador(inputEl,suggestEl){
@@ -152,12 +130,10 @@ function crearBuscador(inputEl,suggestEl){
   document.addEventListener('click',e=>{ if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none'; });
 }
 crearBuscador(document.getElementById('nombre'), document.getElementById('suggest-nombre'));
-
-// MUSICA
 const song=document.getElementById('song'); song.volume=0.3; let musicaActiva=true;
 document.getElementById('btnMusica').onclick=()=>{ musicaActiva=!musicaActiva; if(!musicaActiva){ song.pause(); document.getElementById('btnMusica').textContent="🔇"; } else { document.getElementById('btnMusica').textContent="🔊"; song.play().catch(()=>{}); } };
-
-// FECHA DIA 16
+document.getElementById('treeImg').onerror=()=>{ document.getElementById('errorArbol').style.display='block'; };
+document.getElementById('treeImg').onload=()=>{ document.getElementById('errorArbol').style.display='none'; };
 function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
 function estadoConcurso(){ if(MODO_TEST) return 'ABIERTO'; const h=horaPeru(); if(h.getDate()===16 && h.getMonth()===11) return 'ABIERTO'; if(h < new Date(h.getFullYear(),11,16)) return 'NO_ABRE'; return 'CERRADO'; }
 function actualizarCountdown(){
@@ -168,135 +144,51 @@ function actualizarCountdown(){
   else { el.textContent='⏰ CONCURSO CERRADO - 16 Dic 11:59 PM'; }
 }
 actualizarCountdown();
-
 let fotosArbol = JSON.parse(localStorage.getItem('dia16_fotos')||'[]');
 let fotoActualZoom = null;
 function getId(url){ if(!url) return ''; let m1=url.match(/\/d\/([^\/\?]+)/); if(m1) return m1[1]; let m2=url.match(/[?&]id=([^&]+)/); if(m2) return m2[1]; return ''; }
 function toThumb(url){ const id=getId(url); return id ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w400' : url; }
 function toDirect(url){ const id=getId(url); return id ? 'https://drive.google.com/uc?export=view&id='+id : url; }
-
 function renderArbol(){
-  const box=document.getElementById('gifts');
-  if(!box) return;
+  const box=document.getElementById('gifts'); if(!box) return;
   document.getElementById('counter').textContent = `🎁 ${fotosArbol.length} / ${POSICIONES.length} fotos en el árbol` + (fotosArbol.length===0 ? ' - ¡Sé quien estrene el árbol!' : ' - Haz click en un cuadrito para verlo');
   box.innerHTML='';
   fotosArbol.forEach((f,i)=>{
     const pos = POSICIONES[i] || {x: 20 + (i%4)*20, y: 90};
-    const div=document.createElement('div');
-    div.className='gift';
-    div.style.left=pos.x+'%'; div.style.top=pos.y+'%';
-    if(f.foto && f.foto.startsWith('http')){ div.innerHTML=`<img src="${f.foto}"><span>${f.nombre.split(' ')[0]}</span>`; }
-    else if(f.foto && f.foto.startsWith('data:')){ div.innerHTML=`<img src="${f.foto}"><span>${f.nombre.split(' ')[0]}</span>`; }
-    else { div.innerHTML=`<div class="gift-emoji">🎁</div><span>${f.nombre.split(' ')[0]}</span>`; }
-    div.onclick=()=> abrirZoom(f);
-    box.appendChild(div);
+    const div=document.createElement('div'); div.className='gift'; div.style.left=pos.x+'%'; div.style.top=pos.y+'%';
+    if(f.foto && (f.foto.startsWith('http') || f.foto.startsWith('data:'))){ div.innerHTML=`<img src="${f.foto}"><span>${f.nombre.split(' ')[0]}</span>`; }
+    else { div.innerHTML=`<div>🎁</div><span>${f.nombre.split(' ')[0]}</span>`; }
+    div.onclick=()=> abrirZoom(f); box.appendChild(div);
   });
   localStorage.setItem('dia16_fotos', JSON.stringify(fotosArbol));
 }
-
-function abrirZoom(f){
-  fotoActualZoom = f;
-  document.getElementById('modalImg').src = f.foto;
-  document.getElementById('modalNombre').textContent = '🎁 ' + f.nombre;
-  document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨';
-  document.getElementById('modalFecha').textContent = f.fecha || '';
-  document.getElementById('modal').classList.add('open');
-}
+function abrirZoom(f){ fotoActualZoom = f; document.getElementById('modalImg').src = f.foto; document.getElementById('modalNombre').textContent = '🎁 ' + f.nombre; document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨'; document.getElementById('modalFecha').textContent = f.fecha || ''; document.getElementById('modal').classList.add('open'); }
 document.getElementById('modalClose').onclick=()=> document.getElementById('modal').classList.remove('open');
 document.getElementById('modal').onclick=(e)=>{ if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); };
-
-document.getElementById('btnDescargarUna').onclick=()=>{
-  if(!fotoActualZoom) return;
-  const a=document.createElement('a'); a.href=toDirect(fotoActualZoom.foto); a.target='_blank'; a.download = (fotoActualZoom.nombre.replace(/ /g,'_') + '_Dia16.jpg');
-  document.body.appendChild(a); a.click(); a.remove();
-};
-
-document.getElementById('btnDescargarTodas').onclick=()=>{
-  if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; }
-  let csv = 'Nombre,Momento,Fecha,Link Foto\n';
-  fotosArbol.forEach(f=>{ const clean=(t)=> '"'+(t||'').replace(/"/g,'""')+'"'; csv += [clean(f.nombre), clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n'; });
-  const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url);
-};
-
-async function cargarFotos(){
-  try{
-    const r=await fetch(SCRIPT_URL + "?t=" + Date.now());
-    let rows=await r.json(); if(rows && rows.data) rows=rows.data;
-    if(!Array.isArray(rows)) return;
-    const dia16 = rows.filter(x=>{ const act=(x.actividad||x.Actividad||'').toString(); return act.includes('16') || act.includes('Year in Review') || act.includes('Día 16'); });
-    if(dia16.length>0){
-      fotosArbol = dia16.map(x=>({ nombre: x.nombre || x.Nombre || 'Compañero/a', momento: x.experiencia || x.Experiencia || '', foto: toThumb(x.foto || x.Foto || x['Link Foto'] || ''), fecha: x.fecha || x.Fecha || '' })).filter(f=>f.foto);
-    }
-  }catch(e){}
-  renderArbol();
-}
+document.getElementById('btnDescargarUna').onclick=()=>{ if(!fotoActualZoom) return; const a=document.createElement('a'); a.href=toDirect(fotoActualZoom.foto); a.target='_blank'; a.download = (fotoActualZoom.nombre.replace(/ /g,'_') + '_Dia16.jpg'); document.body.appendChild(a); a.click(); a.remove(); };
+document.getElementById('btnDescargarTodas').onclick=()=>{ if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; } let csv = 'Nombre,Momento,Fecha,Link Foto\n'; fotosArbol.forEach(f=>{ const clean=(t)=> '"'+(t||'').replace(/"/g,'""')+'"'; csv += [clean(f.nombre), clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n'; }); const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url); };
+async function cargarFotos(){ try{ const r=await fetch(SCRIPT_URL + "?t=" + Date.now()); let rows=await r.json(); if(rows && rows.data) rows=rows.data; if(!Array.isArray(rows)) return; const dia16 = rows.filter(x=>{ const act=(x.actividad||x.Actividad||'').toString(); return act.includes('16') || act.includes('Year in Review') || act.includes('Día 16'); }); if(dia16.length>0){ fotosArbol = dia16.map(x=>({ nombre: x.nombre || x.Nombre || 'Compañero/a', momento: x.experiencia || x.Experiencia || '', foto: toThumb(x.foto || x.Foto || x['Link Foto'] || ''), fecha: x.fecha || x.Fecha || '' })).filter(f=>f.foto); } }catch(e){} renderArbol(); }
 cargarFotos(); renderArbol();
-
-// PREVIEW + COMPRIMIR FOTO - para que no se trabe subiendo
 let fotoBase64='', fotoNombre='';
 document.getElementById('foto').addEventListener('change', function(){
   const file=this.files[0]; if(!file) return;
-  document.getElementById('fileName').textContent=' ✅ '+file.name;
-  fotoNombre=file.name;
+  document.getElementById('fileName').textContent=' ✅ '+file.name; fotoNombre=file.name;
   const reader=new FileReader();
-  reader.onload=(e)=>{
-    const img = new Image();
-    img.onload = ()=>{
-      const canvas = document.createElement('canvas');
-      let w = img.width, h = img.height;
-      const MAX = 1000;
-      if(w > MAX || h > MAX){
-        const ratio = Math.min(MAX/w, MAX/h);
-        w = Math.round(w*ratio); h = Math.round(h*ratio);
-      }
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img,0,0,w,h);
-      const comprimida = canvas.toDataURL('image/jpeg', 0.75);
-      document.getElementById('preview').src = comprimida;
-      document.getElementById('preview').style.display='block';
-      fotoBase64 = comprimida.split(',')[1];
-    };
-    img.src = e.target.result;
-  };
+  reader.onload=(e)=>{ const img = new Image(); img.onload = ()=>{ const canvas = document.createElement('canvas'); let w = img.width, h = img.height; const MAX = 1000; if(w > MAX || h > MAX){ const ratio = Math.min(MAX/w, MAX/h); w = Math.round(w*ratio); h = Math.round(h*ratio); } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img,0,0,w,h); const comprimida = canvas.toDataURL('image/jpeg', 0.75); document.getElementById('preview').src = comprimida; document.getElementById('preview').style.display='block'; fotoBase64 = comprimida.split(',')[1]; }; img.src = e.target.result; };
   reader.readAsDataURL(file);
 });
-
-// SUBIR - SIN ESPERAR A GOOGLE, PARA QUE NO SE QUEDE PEGADO
 document.getElementById('btnSubir').onclick=()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede subir el 16 de Diciembre'); return; }
-  const nombre=document.getElementById('nombre').value.trim();
-  const momento=document.getElementById('momento').value.trim();
+  const nombre=document.getElementById('nombre').value.trim(); const momento=document.getElementById('momento').value.trim();
   if(nombre.length<3 || !nombre.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como en Teams'; return; }
   if(!fotoBase64){ document.getElementById('msg1').textContent='⚠️ Elige tu foto primero 📸'; return; }
   if(!momento){ document.getElementById('msg1').textContent='⚠️ Cuéntanos qué momento es 💭'; return; }
   if(fotosArbol.length >= POSICIONES.length){ alert('El árbol ya está lleno 🎄'); return; }
-
-  const btn = document.getElementById('btnSubir');
-  btn.textContent='⏳ Subiendo tu regalo...';
-  btn.disabled=true;
-
+  const btn = document.getElementById('btnSubir'); btn.textContent='⏳ Subiendo tu regalo...'; btn.disabled=true;
   const nuevaFoto = { nombre, momento, foto: document.getElementById('preview').src, fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'}) };
-
-  // Enviar en segundo plano, SIN await
-  try{
-    fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({actividad:'Día 16 - The Year in Review', tipo:'Foto Año', experiencia: momento, nombre, fotoBase64, fotoNombre})}).catch(()=>{});
-  }catch(e){}
-
-  // Mostrar al instante, sin esperar a Google
-  setTimeout(()=>{
-    fotosArbol.unshift(nuevaFoto);
-    renderArbol();
-    document.getElementById('msg1').style.color='#1E7A4C';
-    document.getElementById('msg1').textContent='✅ ¡Tu foto ya está en el árbol! 🎄 Haz click en tu cuadrito para verla.';
-    btn.textContent='🎁 COLGAR MI FOTO EN EL ÁRBOL';
-    btn.disabled=false;
-    document.getElementById('momento').value='';
-    try{ new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg').play().catch(()=>{}); }catch(e){}
-    document.querySelector('.tree-wrap').scrollIntoView({behavior:'smooth'});
-  }, 500);
+  try{ fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({actividad:'Día 16 - The Year in Review', tipo:'Foto Año', experiencia: momento, nombre, fotoBase64, fotoNombre})}).catch(()=>{}); }catch(e){}
+  setTimeout(()=>{ fotosArbol.unshift(nuevaFoto); renderArbol(); document.getElementById('msg1').style.color='#1E7A4C'; document.getElementById('msg1').textContent='✅ ¡Tu foto ya está en el árbol! 🎄 Haz click en tu cuadrito para verla.'; btn.textContent='🎁 COLGAR MI FOTO EN EL ÁRBOL'; btn.disabled=false; document.getElementById('momento').value=''; try{ new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg').play().catch(()=>{}); }catch(e){} document.querySelector('.tree-wrap').scrollIntoView({behavior:'smooth'}); }, 500);
 };
-
 document.getElementById('btnVerArbol').onclick=()=>{ document.querySelector('.tree-wrap').scrollIntoView({behavior:'smooth'}); cargarFotos(); };
 </script>
 </body>
