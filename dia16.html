@@ -10,8 +10,6 @@ body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;
 .game{width:100%;max-width:520px;background:#FFFBEB;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .header{background:#7A1230;color:#fff;padding:20px;text-align:center}
 .header h1{margin:0;font-size:22px;line-height:1.2}
-.countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
-.test-badge{background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;display:inline-block;margin-top:6px}
 .screen{padding:20px;display:none}
 .screen.active{display:block}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
@@ -56,9 +54,7 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
   <div class="header">
     <div style="font-size:30px">🎄✨</div>
     <h1>The Year in Review</h1>
-    <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
-  <div class="countdown" id="countdown">Cargando...</div>
   <div class="screen active" id="s1">
     <h3 style="text-align:center;margin:0">A collection of funny, impressive or memorable moments from the team's year.</h3>
 
@@ -109,7 +105,7 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
   </div>
 </div>
 <script>
-const MODO_TEST = true;
+// SIN FECHA, SIN MODO TEST - SIEMPRE ABIERTO
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
 const POSICIONES = [
@@ -141,16 +137,6 @@ const song=document.getElementById('song'); song.volume=0.3; let musicaActiva=tr
 document.getElementById('btnMusica').onclick=()=>{ musicaActiva=!musicaActiva; if(!musicaActiva){ song.pause(); document.getElementById('btnMusica').textContent="🔇"; } else { document.getElementById('btnMusica').textContent="🔊"; song.play().catch(()=>{}); } };
 document.getElementById('treeImg').onerror=()=>{ document.getElementById('errorArbol').style.display='block'; };
 document.getElementById('treeImg').onload=()=>{ document.getElementById('errorArbol').style.display='none'; };
-function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
-function estadoConcurso(){ if(MODO_TEST) return 'ABIERTO'; const h=horaPeru(); if(h.getDate()===16 && h.getMonth()===11) return 'ABIERTO'; if(h < new Date(h.getFullYear(),11,16)) return 'NO_ABRE'; return 'CERRADO'; }
-function actualizarCountdown(){
-  const estado=estadoConcurso(); const el=document.getElementById('countdown');
-  document.getElementById('testBadge').style.display = MODO_TEST ? 'inline-block' : 'none';
-  if(estado==='ABIERTO'){ el.textContent = MODO_TEST ? '🧪 MODO TEST - Concurso abierto' : '⏰ Cierra hoy 16 Dic a las 11:59 PM'; }
-  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 16 de Diciembre'; document.getElementById('s1').innerHTML='<div style="text-align:center;padding:30px"><h2>🔒 Aún no abre</h2><p style="color:#666">El concurso abre solo el 16 de Diciembre.</p></div>'; }
-  else { el.textContent='⏰ CONCURSO CERRADO - 16 Dic 11:59 PM'; }
-}
-actualizarCountdown();
 let fotosArbol = JSON.parse(localStorage.getItem('dia16_fotos')||'[]');
 let fotoActualZoom = null;
 function getId(url){ if(!url) return ''; let m1=url.match(/\/d\/([^\/\?]+)/); if(m1) return m1[1]; let m2=url.match(/[?&]id=([^&]+)/); if(m2) return m2[1]; return ''; }
@@ -183,7 +169,6 @@ document.getElementById('foto').addEventListener('change', function(){
   reader.readAsDataURL(file);
 });
 document.getElementById('btnSubir').onclick=()=>{
-  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede subir el 16 de Diciembre'); return; }
   const nombre=document.getElementById('nombre').value.trim(); const momento=document.getElementById('momento').value.trim();
   if(nombre.length<3 || !nombre.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como en Teams'; return; }
   if(!fotoBase64){ document.getElementById('msg1').textContent='⚠️ Elige tu foto primero 📸'; return; }
