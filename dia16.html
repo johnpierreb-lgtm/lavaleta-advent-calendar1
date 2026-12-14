@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Día 16 - The Year in Review</title>
+<title>The Year in Review</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px}
 .game{width:100%;max-width:520px;background:#FFFBEB;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
 .header{background:#7A1230;color:#fff;padding:20px;text-align:center}
 .header h1{margin:0;font-size:22px;line-height:1.2}
-.header h1 span{color:#FFD700}
 .countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
 .test-badge{background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;display:inline-block;margin-top:6px}
 .screen{padding:20px;display:none}
@@ -27,16 +26,13 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .suggest-item{padding:12px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid #f0f0f0}
 .manual-check{display:flex;gap:8px;align-items:center;background:#F2F6FC;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;font-weight:700}
 .manual-check input{width:auto;margin:0}
-.teams-hint{background:#FFF3CD;border:1px solid #FFD700;border-radius:10px;padding:10px;font-size:13px;color:#664d03;margin-top:8px;text-align:center}
 .tree-wrap{background:#0F1E3D;border-radius:16px;padding:10px;text-align:center;position:relative;overflow:hidden}
 .tree-big{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#1a2a4d}
 .tree-big img.tree-img{width:100%;display:block}
 .gifts{position:absolute;inset:0;z-index:10;overflow:hidden}
-/* REGALO CHIQUITO */
-.gift{position:absolute;width:34px;height:34px;background:transparent;border:none;cursor:pointer;transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center;font-size:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7));line-height:1}
+/* REGALO MAS CHICO, SOLO REGALO, SIN NOMBRE */
+.gift{position:absolute;width:24px;height:24px;background:transparent;border:none;cursor:pointer;transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center;font-size:18px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));line-height:1}
 .gift:hover{transform:translate(-50%,-50%) scale(1.4);z-index:20}
-.gift span{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);font-size:7px;font-weight:800;background:rgba(0,0,0,.8);color:#fff;padding:1px 4px;border-radius:6px;white-space:nowrap}
-.counter{text-align:center;font-size:13px;color:#fff;margin-top:8px;font-weight:700}
 .file-label{display:block;text-align:center;border:1px dashed #ccc;border-radius:12px;padding:16px;color:#333;font-size:14px;cursor:pointer;background:#fff;margin-top:6px}
 .file-label b{color:#1E7A4C}
 .preview{width:100%;height:180px;object-fit:cover;border-radius:12px;margin-top:10px;display:none}
@@ -59,41 +55,42 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 <div class="game">
   <div class="header">
     <div style="font-size:30px">🎄✨</div>
-    <h1>16 &nbsp; The Year in Review <span>Prep ahead</span></h1>
-    <p style="font-size:13px;opacity:.9;margin-top:8px">Collect moments and photos from the year in advance.</p>
+    <h1>The Year in Review</h1>
     <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
   <div class="screen active" id="s1">
     <h3 style="text-align:center;margin:0">A collection of funny, impressive or memorable moments from the team's year.</h3>
-    <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Sube tu foto con tu equipo, tu compañero o tu momento favorito del año.<br>Cada foto se convierte en un 🎁 regalo en el árbol 🎄</p>
+
     <div class="tree-wrap">
       <div class="tree-big">
         <img id="treeImg" class="tree-img" src="arbol.png" alt="Arbol">
         <div id="errorArbol" style="display:none;background:#C1272D;color:#fff;padding:12px;font-size:13px;font-weight:700">⚠️ No encontré arbol.png<br><span style="font-weight:400">Tu imagen debe llamarse EXACTO arbol.png y estar junto a dia16.html</span></div>
         <div class="gifts" id="gifts"></div>
       </div>
-      <div class="counter" id="counter">🎁 0 regalos en el árbol</div>
-      <p style="font-size:11px;color:#ccc;margin:4px 0 0">👆 Haz click en un 🎁 para ver la foto en grande</p>
     </div>
+
     <div class="admin-box">
       🔐 <b>SOLO PARA ADMIN - Guardar fotos</b><br>
       <span style="opacity:.8">Las fotos ya se guardan solas en tu Drive + Sheet.</span>
       <button class="btn btn-gold" id="btnDescargarTodas" type="button">⬇️ Descargar TODAS las fotos + lista en Excel</button>
     </div>
+
     <label>👤 Tu nombre como aparece en Teams</label>
     <div class="search-wrap">
       <input id="nombre" placeholder="Ej: John Barandiaran" autocomplete="off">
       <div class="suggest" id="suggest-nombre"></div>
     </div>
     <label class="manual-check"><input type="checkbox" id="checkManualNombre"> ✍️ Mi nombre no está en la lista, escribir manual</label>
+
     <label>📸 Tu foto con tu equipo / compañero en el trabajo</label>
     <label class="file-label" for="foto">Haz click para elegir tu foto <b id="fileName"></b></label>
     <input type="file" id="foto" accept="image/*" style="display:none">
     <img id="preview" class="preview">
-    <label>💭 ¿Qué momento es? (funny, impressive o memorable)</label>
+
+    <label>💭 Describe el momento</label>
     <textarea id="momento" placeholder="Ej: Cuando ganamos el premio... / Mi equipo en la fiesta..."></textarea>
-    <div class="teams-hint">⚠️ Solo 1 foto por persona. Tu foto se verá como un regalo para todo el equipo.</div>
+
     <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
     <button class="btn btn-red" id="btnSubir">🎁 COLGAR MI REGALO EN EL ÁRBOL</button>
     <button class="btn btn-gold" id="btnVerArbol">🎄 VER ÁRBOL COMPLETO</button>
@@ -115,7 +112,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
-// REGALOS CHIQUITOS DENTRO DEL ARBOL
 const POSICIONES = [
   {x:50,y:14},
   {x:44,y:23},{x:56,y:23},
@@ -162,13 +158,11 @@ function toThumb(url){ const id=getId(url); return id ? 'https://drive.google.co
 function toDirect(url){ const id=getId(url); return id ? 'https://drive.google.com/uc?export=view&id='+id : url; }
 function renderArbol(){
   const box=document.getElementById('gifts'); if(!box) return;
-  document.getElementById('counter').textContent = `🎁 ${fotosArbol.length} / ${POSICIONES.length} regalos en el árbol` + (fotosArbol.length===0 ? ' - ¡Sé quien estrene el árbol!' : ' - Haz click en un 🎁 para ver la foto');
   box.innerHTML='';
   fotosArbol.forEach((f,i)=>{
     const pos = POSICIONES[i] || {x: 30 + (i%4)*15, y: 88};
     const div=document.createElement('div'); div.className='gift'; div.style.left=pos.x+'%'; div.style.top=pos.y+'%';
-    // SOLO REGALO, NO SE MUESTRA LA FOTO EN EL ARBOL - solo al hacer click
-    div.innerHTML=`🎁<span>${f.nombre.split(' ')[0]}</span>`;
+    div.innerHTML=`🎁`;
     div.onclick=()=> abrirZoom(f); box.appendChild(div);
   });
   localStorage.setItem('dia16_fotos', JSON.stringify(fotosArbol));
@@ -193,7 +187,7 @@ document.getElementById('btnSubir').onclick=()=>{
   const nombre=document.getElementById('nombre').value.trim(); const momento=document.getElementById('momento').value.trim();
   if(nombre.length<3 || !nombre.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como en Teams'; return; }
   if(!fotoBase64){ document.getElementById('msg1').textContent='⚠️ Elige tu foto primero 📸'; return; }
-  if(!momento){ document.getElementById('msg1').textContent='⚠️ Cuéntanos qué momento es 💭'; return; }
+  if(!momento){ document.getElementById('msg1').textContent='⚠️ Describe el momento 💭'; return; }
   if(fotosArbol.length >= POSICIONES.length){ alert('El árbol ya está lleno 🎄'); return; }
   const btn = document.getElementById('btnSubir'); btn.textContent='⏳ Subiendo tu regalo...'; btn.disabled=true;
   const nuevaFoto = { nombre, momento, foto: document.getElementById('preview').src, fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'}) };
