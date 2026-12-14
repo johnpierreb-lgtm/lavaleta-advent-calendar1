@@ -50,7 +50,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   <div class="header">
     <div style="font-size:32px">🧠🎄</div>
     <h1>🎄 DÍA 15 - <span>MEMORIZA Y GANA</span> 🎄</h1>
-    <p>✨ Tienes 15 segundos para memorizar 24 imágenes ✨</p>
+    <p>✨ Tienes 15 segundos para memorizar 20 imágenes ✨</p>
     <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
@@ -62,7 +62,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     </div>
     <div id="formInicio">
       <h3 style="text-align:center">👀 ¿Qué tan buena es tu memoria?</h3>
-      <p style="text-align:center;color:#666;font-size:14px">Te voy a mostrar <b>24 objetos navideños por 15 segundos</b>.<br>Después se ocultan y escribes todos los que recuerdes.</p>
+      <p style="text-align:center;color:#666;font-size:14px">Te voy a mostrar <b>20 objetos navideños por 15 segundos</b>.<br>Después se ocultan y escribes todos los que recuerdes.</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre en Teams</label>
       <input id="nombre" placeholder="Ej: John Barandiaran">
       <button class="btn btn-red" id="btnStart">🧠 EMPEZAR 🎵</button>
@@ -118,11 +118,7 @@ const OBJETOS = [
   {emoji:"🛷", nombre:"trineo", sinonimos:["trineo","trineo de santa"]},
   {emoji:"🍭", nombre:"baston de caramelo", sinonimos:["baston","bastón","baston de caramelo","caramelo","candy"]},
   {emoji:"🎀", nombre:"lazo", sinonimos:["lazo","moño","cinta"]},
-  {emoji:"🕰️", nombre:"reloj", sinonimos:["reloj","reloj de navidad"]},
   {emoji:"🔥", nombre:"chimenea", sinonimos:["chimenea","fuego","hogar"]},
-  {emoji:"🌟", nombre:"brillo", sinonimos:["brillo","destello","luces","luz"]},
-  {emoji:"🍷", nombre:"vino", sinonimos:["vino","copa","vino caliente"]},
-  {emoji:"🥂", nombre:"brindis", sinonimos:["brindis","copas","champan","champagne"]},
   {emoji:"🦃", nombre:"pavo", sinonimos:["pavo","pavo navideño","cena"]},
   {emoji:"🎶", nombre:"musica", sinonimos:["musica","música","villancico","cancion","canción"]}
 ];
@@ -185,7 +181,6 @@ async function cargarRanking(boxId){
     const r = await fetch(SCRIPT_URL + '?concurso=dia15&t=' + Date.now());
     let data = await r.json(); if(data.data) data=data.data;
     if(!Array.isArray(data) || data.length===0){ box.innerHTML='<h3>🏆 RANKING EN VIVO</h3><p style="text-align:center;color:#666">Aún nadie ha jugado. ¡Sé la primera!</p>'; return; }
-    // Agrupar por nombre y quedarse con el mejor puntaje
     let porPersona = {};
     data.forEach(row=>{
       const nombre = (row.nombre||row.Nombre||row.name||'').trim();
@@ -247,8 +242,8 @@ document.getElementById('btnComprobar').onclick = ()=>{
   const total = aciertos.length;
   let titulo = "";
   if(total === TOTAL) titulo = `🏆 ¡MEMORIA PERFECTA! ¡${TOTAL}/${TOTAL}!`;
-  else if(total >= 18) titulo = "🔥 ¡MUY BIEN! ¡CASI PERFECTO!";
-  else if(total >= 10) titulo = "👍 ¡NADA MAL!";
+  else if(total >= 15) titulo = "🔥 ¡MUY BIEN! ¡CASI PERFECTO!";
+  else if(total >= 8) titulo = "👍 ¡NADA MAL!";
   else titulo = "😂 ¡TE DISTRAJISTE, NO?";
 
   document.getElementById('tituloResultado').textContent = titulo;
@@ -257,7 +252,6 @@ document.getElementById('btnComprobar').onclick = ()=>{
     `<b class="acierto">✅ Acertaste (${total}):</b><br>` + (aciertos.length ? aciertos.map(o=>o.emoji+" "+o.nombre).join(', ') : 'Ninguno 😅') +
     `<br><br><b class="falta">❌ Te faltaron (${faltantes.length}):</b><br>` + (faltantes.length ? faltantes.map(o=>o.emoji+" "+o.nombre).join(', ') : '¡Ninguno! ¡Eres crack!');
 
-  // Guardar en Excel
   enviarASheet({tipoConcurso:'DIA15_PUNTAJE', nombre:nombreJugador, puntaje:total, guess: aciertos.map(o=>o.nombre).join(', '), fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
 
   mostrarPantalla('s4');
