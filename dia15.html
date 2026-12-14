@@ -24,6 +24,8 @@ img{pointer-events:none}
 .countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
 .test-badge{background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;display:inline-block;margin-top:6px}
 .timer{font-size:42px;font-weight:900;text-align:center;color:#C1272D;margin:10px 0}
+.timer-resp{font-size:32px;font-weight:900;text-align:center;color:#1E7A4C;margin:8px 0}
+.timer-resp.urgente{color:#C1272D}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .item{background:#FFF8E6;border:2px solid #E8DCC0;border-radius:12px;padding:10px 3px;text-align:center}
 .item .emoji{font-size:28px;display:block}
@@ -62,7 +64,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
   <div class="header">
     <div style="font-size:32px">🧠🎄</div>
     <h1>🎄 DÍA 15 - <span>MEMORIZA Y GANA</span> 🎄</h1>
-    <p>✨ Tienes 1 minuto para memorizar 20 imágenes ✨</p>
+    <p>✨ 30 seg para memorizar + 1 minuto para responder ✨</p>
     <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
   <div class="countdown" id="countdown">Cargando...</div>
@@ -74,7 +76,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     </div>
     <div id="formInicio">
       <h3 style="text-align:center">👀 ¿Qué tan buena es tu memoria?</h3>
-      <p style="text-align:center;color:#666;font-size:14px">Te voy a mostrar <b>20 objetos navideños por 1 minuto</b>.<br>Después se ocultan y escribes todos los que recuerdes.</p>
+      <p style="text-align:center;color:#666;font-size:14px">Te voy a mostrar <b>20 objetos navideños por 30 segundos</b>.<br>Después se ocultan y tienes <b>1 minuto para escribir</b> todos los que recuerdes.</p>
       <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre como aparece en Teams</label>
       <div class="search-wrap">
         <input id="nombre" placeholder="Ej: John Barandiaran" autocomplete="off">
@@ -93,14 +95,16 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 
   <div class="screen" id="s2">
     <h3 style="text-align:center;margin:0">¡MEMORIZA TODO! 👀</h3>
-    <div class="timer" id="timer">60</div>
+    <div class="timer" id="timer">30</div>
     <p style="text-align:center;color:#888;font-size:13px;margin:0">Se va a ocultar en...</p>
     <div class="grid" id="gridMemoria"></div>
   </div>
 
   <div class="screen" id="s3">
     <h3 style="text-align:center">✍️ ¿Qué recuerdas?</h3>
-    <p style="text-align:center;color:#666;font-size:14px">Escribe los objetos que recuerdas, uno por línea o separados por coma.<br>Ej: árbol, regalo, campana...</p>
+    <div class="timer-resp" id="timerResp">60</div>
+    <p style="text-align:center;color:#888;font-size:13px;margin:0">Tienes 1 minuto para escribir</p>
+    <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Escribe los objetos que recuerdas, uno por línea o separados por coma.<br>Ej: árbol, regalo, campana...</p>
     <textarea id="respuesta" placeholder="Escribe aquí lo que recuerdes..."></textarea>
     <button class="btn btn-green" id="btnComprobar">✅ VER MI PUNTAJE</button>
   </div>
@@ -116,7 +120,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </div>
 
 <script>
-// 👉 PARA PROBAR: pon true y abre siempre. PARA PUBLICAR: déjalo en false, solo abre el 15 Dic
+// SIN FECHA: abre cualquier día para probar.
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
@@ -250,22 +254,16 @@ btnMusica.onclick = ()=>{
   else { btnMusica.textContent="🔊"; btnMusica.classList.remove("apagado"); sonarBenny(); }
 };
 
-function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
-function estadoConcurso(){
-  if(MODO_TEST) return 'ABIERTO';
-  const h=horaPeru();
-  if(h.getDate()===15 && h.getMonth()===11) return 'ABIERTO';
-  if(h < new Date(h.getFullYear(),11,15)) return 'NO_ABRE';
-  return 'CERRADO';
-}
+// SIN RESTRICCIÓN DE FECHA - siempre abierto para probar
+function estadoConcurso(){ return 'ABIERTO'; }
 function actualizarCountdown(){
-  const estado=estadoConcurso(); const el=document.getElementById('countdown');
-  if(MODO_TEST) document.getElementById('testBadge').style.display='inline-block';
-  if(estado==='ABIERTO'){ el.textContent=MODO_TEST?'🧪 MODO TEST - Concurso abierto siempre':'⏰ Cierra hoy 15 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
-  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 15 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='El concurso abre solo el 15 de Diciembre.'; }
-  else { el.textContent='⏰ CONCURSO CERRADO - 15 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!'; document.getElementById('textoBloqueo').textContent='Ya puedes ver el ranking abajo:'; cargarRanking('rankingBox'); document.getElementById('rankingBox').style.display='block'; }
+  const el=document.getElementById('countdown');
+  document.getElementById('testBadge').style.display='inline-block';
+  el.textContent='🧪 MODO TEST - Concurso abierto';
+  document.getElementById('formInicio').style.display='block';
+  document.getElementById('bloqueoHora').style.display='none';
 }
-actualizarCountdown(); setInterval(actualizarCountdown,1000);
+actualizarCountdown();
 
 async function enviarASheet(payload){
   if(!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) return;
@@ -308,38 +306,33 @@ document.getElementById('btnVerRanking').onclick = ()=> cargarRanking('rankingBo
 document.getElementById('btnRankingFinal').onclick = ()=> cargarRanking('rankingFinalBox');
 
 let nombreJugador = "";
+let intervaloResp = null;
+let yaComprobado = false;
 
-document.getElementById('btnStart').onclick = async ()=>{
-  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 15 de Diciembre'); return; }
-  let nombreEscrito = document.getElementById('nombre').value.trim();
-  if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
-  const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombre').dataset.manual==="1";
-  nombreJugador = esManual ? nombreEscrito : corregirATeams(nombreEscrito);
-  document.getElementById('nombre').value = nombreJugador;
-  document.getElementById('msg1').textContent='';
-  if(!MODO_TEST){
-    try{
-      const r = await fetch(SCRIPT_URL + '?concurso=dia15&check='+encodeURIComponent(nombreJugador)+'&t='+Date.now());
-      const d = await r.json();
-      if(d.existe){ document.getElementById('msg1').textContent='❌ Este nombre ya jugó. Solo puedes jugar 1 vez.'; return; }
-    }catch(e){}
-  }
-  sonarBenny();
-  OBJETOS.sort(()=>Math.random()-0.5);
-  document.getElementById('gridMemoria').innerHTML = OBJETOS.map(o=>`<div class="item"><span class="emoji">${o.emoji}</span><span>${o.nombre}</span></div>`).join('');
-  mostrarPantalla('s2');
-  let seg = 60;
-  document.getElementById('timer').textContent = seg;
-  const intervalo = setInterval(()=>{
-    seg--;
-    document.getElementById('timer').textContent = seg;
-    if(seg <= 0){ clearInterval(intervalo); mostrarPantalla('s3'); }
+function iniciarTimerRespuesta(){
+  yaComprobado = false;
+  if(intervaloResp) clearInterval(intervaloResp);
+  let segResp = 60;
+  const el = document.getElementById('timerResp');
+  el.textContent = segResp;
+  el.classList.remove('urgente');
+  intervaloResp = setInterval(()=>{
+    segResp--;
+    el.textContent = segResp;
+    if(segResp <= 10) el.classList.add('urgente');
+    if(segResp <= 0){
+      clearInterval(intervaloResp);
+      comprobarRespuesta(true);
+    }
   },1000);
-};
+}
 
-document.getElementById('btnComprobar').onclick = ()=>{
+function comprobarRespuesta(esAutomatico){
+  if(yaComprobado) return;
   const texto = document.getElementById('respuesta').value;
-  if(!texto.trim()){ alert('Escribe al menos 1 objeto 😂'); return; }
+  if(!texto.trim() && !esAutomatico){ alert('Escribe al menos 1 objeto 😂'); return; }
+  yaComprobado = true;
+  if(intervaloResp) clearInterval(intervaloResp);
   const respuestas = texto.split(/[\n,]+/).map(r=>normalizar(r)).filter(Boolean);
   let aciertos = [];
   let faltantes = [];
@@ -365,7 +358,36 @@ document.getElementById('btnComprobar').onclick = ()=>{
 
   mostrarPantalla('s4');
   cargarRanking('rankingFinalBox');
+}
+
+document.getElementById('btnStart').onclick = async ()=>{
+  let nombreEscrito = document.getElementById('nombre').value.trim();
+  if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
+  const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombre').dataset.manual==="1";
+  nombreJugador = esManual ? nombreEscrito : corregirATeams(nombreEscrito);
+  document.getElementById('nombre').value = nombreJugador;
+  document.getElementById('msg1').textContent='';
+  if(!MODO_TEST){
+    try{
+      const r = await fetch(SCRIPT_URL + '?concurso=dia15&check='+encodeURIComponent(nombreJugador)+'&t='+Date.now());
+      const d = await r.json();
+      if(d.existe){ document.getElementById('msg1').textContent='❌ Este nombre ya jugó. Solo puedes jugar 1 vez.'; return; }
+    }catch(e){}
+  }
+  sonarBenny();
+  OBJETOS.sort(()=>Math.random()-0.5);
+  document.getElementById('gridMemoria').innerHTML = OBJETOS.map(o=>`<div class="item"><span class="emoji">${o.emoji}</span><span>${o.nombre}</span></div>`).join('');
+  mostrarPantalla('s2');
+  let seg = 30;
+  document.getElementById('timer').textContent = seg;
+  const intervalo = setInterval(()=>{
+    seg--;
+    document.getElementById('timer').textContent = seg;
+    if(seg <= 0){ clearInterval(intervalo); mostrarPantalla('s3'); iniciarTimerRespuesta(); }
+  },1000);
 };
+
+document.getElementById('btnComprobar').onclick = ()=> comprobarRespuesta(false);
 
 // --- ANTI-TRAMPA (no bloquea 100% la captura del sistema, pero la dificulta) ---
 document.addEventListener('contextmenu', e => e.preventDefault());
@@ -384,7 +406,7 @@ document.addEventListener('keyup', e => {
   }
 });
 
-// Si cambian de pestaña / minimizan durante los 60 seg, se borra la memoria
+// Si cambian de pestaña / minimizan durante los 30 seg, se borra la memoria
 document.addEventListener('visibilitychange', ()=>{
   const pantallaMemoria = document.getElementById('s2');
   if(document.hidden && pantallaMemoria.classList.contains('active')){
