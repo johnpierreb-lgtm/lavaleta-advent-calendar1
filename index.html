@@ -93,10 +93,10 @@ body { background: #c91f32; overflow-x: hidden; }
 <div class="wall-section"><div class="wall-box"><h2>✨ La Valeta Christmas Wall ✨</h2><p style="text-align:center;color:#666;font-size:13px"></p><div id="teamWorkMosaic"></div><div id="wallGrid" class="wall-grid" style="display:none"></div></div></div>
 <canvas id="fireworks"></canvas>
 <script>
-const MODO_TEST = false;
+const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
-const gameLinks = { 9: 'dia9.html', 12: 'dia12.html', 13: 'dia13.html' };
-const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Bingo Navideño',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - La Valeta Awards',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Reto del día',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
+const gameLinks = { 9: 'dia9.html', 12: 'dia12.html', 13: 'dia13.html', 15: 'dia15.html' };
+const activities = {1:'Día 1 - The Christmas Kick-Off',2:'Día 2 - Good Karma',3:'Día 3 - Reto del día',4:'Día 4 - Reto del día',5:'Día 5 - Reto del día',6:'Día 6 - Reto del día',7:'Día 7 - Reto del día',8:'Día 8 - Reto del día',9:'Día 9 - Bingo Navideño',10:'Día 10 - Reto del día',11:'Día 11 - Reto del día',12:'Día 12 - La Valeta Awards',13:'Día 13 - Reto del día',14:'Día 14 - Reto del día',15:'Día 15 - Prove Your Memory!',16:'Día 16 - Reto del día',17:'Día 17 - Reto del día',18:'Día 18 - Reto del día',19:'Día 19 - Reto del día',20:'Día 20 - Reto del día',21:'Día 21 - Reto del día',22:'Día 22 - Reto del día',23:'Día 23 - Reto del día',24:'Día 24 - Reto del día'};
 let currentDayOpened = 1; let currentImgOpened = '';
 if(MODO_TEST) document.getElementById('testBadge').style.display = 'block';
 const music = document.getElementById('bgMusic'); const musicBtn = document.getElementById('musicBtn');
@@ -119,7 +119,7 @@ function openModal(img, day){
   currentDayOpened=day; currentImgOpened=img;
   document.getElementById('modalImage').src=img;
   const link = document.getElementById('modalLink');
-  // Click en la IMAGEN: Día 12 -> va a votar, Día 9 -> va a Bingo, Día 13 -> va a su juego, resto -> Comparte tu experiencia
+  // Click en la IMAGEN: Día 12 -> va a votar, Día 9 -> va a Bingo, Día 13 -> va a su juego, Día 15 -> va a Prove Your Memory, resto -> Comparte tu experiencia
   if(gameLinks[day]){
     link.href = gameLinks[day];
   } else {
