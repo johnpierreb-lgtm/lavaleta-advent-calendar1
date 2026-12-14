@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Día 15 - Memoriza y Gana</title>
+<title>Día 15 - Prove Your Memory!</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;position:relative;-webkit-user-select:none;user-select:none}
@@ -63,7 +63,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 <div class="game">
   <div class="header">
     <div style="font-size:32px">🧠🎄</div>
-    <h1>🎄 DÍA 15 - <span>MEMORIZA Y GANA</span> 🎄</h1>
+    <h1>🔥 DAY 15 - <span>PROVE YOUR MEMORY!</span> 🏆</h1>
     <p>✨ 30 seg para memorizar + 1 minuto para responder ✨</p>
     <div id="testBadge" class="test-badge" style="display:none">🧪 MODO TEST ACTIVO</div>
   </div>
@@ -120,8 +120,8 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
 </div>
 
 <script>
-// SIN FECHA: abre cualquier día para probar.
-const MODO_TEST = false;
+// VERSIÓN FINAL DÍA 15 - MODO_TEST en false = solo abre el 15 Dic y sin frases de test
+const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 
 const TEAMS_LIST = [
@@ -254,16 +254,40 @@ btnMusica.onclick = ()=>{
   else { btnMusica.textContent="🔊"; btnMusica.classList.remove("apagado"); sonarBenny(); }
 };
 
-// SIN RESTRICCIÓN DE FECHA - siempre abierto para probar
-function estadoConcurso(){ return 'ABIERTO'; }
-function actualizarCountdown(){
-  const el=document.getElementById('countdown');
-  document.getElementById('testBadge').style.display='inline-block';
-  el.textContent='🧪 MODO TEST - Concurso abierto';
-  document.getElementById('formInicio').style.display='block';
-  document.getElementById('bloqueoHora').style.display='none';
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(MODO_TEST) return 'ABIERTO';
+  const h=horaPeru();
+  if(h.getDate()===15 && h.getMonth()===11) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,15)) return 'NO_ABRE';
+  return 'CERRADO';
 }
-actualizarCountdown();
+function actualizarCountdown(){
+  const estado=estadoConcurso(); const el=document.getElementById('countdown');
+  document.getElementById('testBadge').style.display = MODO_TEST ? 'inline-block' : 'none';
+  if(estado==='ABIERTO'){
+    el.textContent = MODO_TEST ? '🧪 MODO TEST - Concurso abierto' : '⏰ Cierra hoy 15 Dic a las 11:59 PM';
+    document.getElementById('formInicio').style.display='block';
+    document.getElementById('bloqueoHora').style.display='none';
+  }
+  else if(estado==='NO_ABRE'){
+    el.textContent='🔒 Abre el 15 de Diciembre';
+    document.getElementById('formInicio').style.display='none';
+    document.getElementById('bloqueoHora').style.display='block';
+    document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre';
+    document.getElementById('textoBloqueo').textContent='El concurso abre solo el 15 de Diciembre.';
+  }
+  else {
+    el.textContent='⏰ CONCURSO CERRADO - 15 Dic 11:59 PM';
+    document.getElementById('formInicio').style.display='none';
+    document.getElementById('bloqueoHora').style.display='block';
+    document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
+    document.getElementById('textoBloqueo').textContent='Ya puedes ver el ranking abajo:';
+    cargarRanking('rankingBox');
+    document.getElementById('rankingBox').style.display='block';
+  }
+}
+actualizarCountdown(); setInterval(actualizarCountdown,1000);
 
 async function enviarASheet(payload){
   if(!SCRIPT_URL || SCRIPT_URL.includes("PEGA_AQUI")) return;
@@ -361,6 +385,7 @@ function comprobarRespuesta(esAutomatico){
 }
 
 document.getElementById('btnStart').onclick = async ()=>{
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 15 de Diciembre'); return; }
   let nombreEscrito = document.getElementById('nombre').value.trim();
   if(nombreEscrito.length<3 || !nombreEscrito.includes(' ')){ document.getElementById('msg1').textContent='⚠️ Escribe tu nombre completo como aparece en Teams (nombre y apellido)'; return; }
   const esManual = document.getElementById('checkManualNombre').checked || document.getElementById('nombre').dataset.manual==="1";
