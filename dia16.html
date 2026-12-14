@@ -8,7 +8,6 @@
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
 .game{width:100%;max-width:520px;background:#FFFBEB;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
-/* COLORES IGUAL QUE LAS OTRAS PAGINAS */
 .header{background:linear-gradient(135deg,#7A1230,#C1272D);color:#fff;padding:20px;text-align:center;position:relative}
 .header h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:.5px}
 .header h1 span{color:#FFD700}
@@ -47,7 +46,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
 .modal-close{position:absolute;top:12px;right:20px;font-size:42px;color:#fff;cursor:pointer}
 .admin-box{display:none;background:#111;color:#fff;border-radius:12px;padding:12px;margin-top:14px;text-align:center;font-size:13px}
 .admin-box.show{display:block}
-/* ❄️ COPOS DE NIEVE */
 .snow{position:fixed;top:-20px;z-index:1;pointer-events:none;animation:fall linear infinite;color:#fff;opacity:.9;text-shadow:0 0 8px rgba(255,255,255,.8)}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 #btnMusica{position:fixed;top:12px;left:12px;z-index:1000;width:46px;height:46px;border-radius:50%;border:none;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
@@ -55,11 +53,9 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
 </style>
 </head>
 <body>
-<!-- COPOS -->
 <div id="snowContainer"></div>
 <audio id="song" loop><source src="Mariah Carey - All I Want.mp3" type="audio/mpeg"></audio>
 <button id="btnMusica">🔇</button>
-
 <div class="game">
   <div class="header">
     <div style="font-size:30px">🎄✨</div>
@@ -111,12 +107,16 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
   </div>
 </div>
 <script>
+// 👉 LIMPIAR: si entras con ?limpiar=1 borra todo lo local y recarga limpio
+if(window.location.search.includes('limpiar=1')){
+  localStorage.removeItem('dia16_fotos');
+  // Quita el ?limpiar=1 de la URL y recarga sin fantasmas
+  window.location.href = window.location.pathname;
+}
 if(window.location.search.includes('admin=1')){ document.getElementById('adminBox').classList.add('show'); }
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
 const POSICIONES = [{x:50,y:14},{x:44,y:23},{x:56,y:23},{x:39,y:31},{x:50,y:31},{x:61,y:31},{x:36,y:39},{x:48,y:39},{x:60,y:39},{x:33,y:48},{x:45,y:48},{x:57,y:48},{x:67,y:48},{x:30,y:57},{x:42,y:57},{x:54,y:57},{x:66,y:57},{x:28,y:66},{x:40,y:66},{x:52,y:66},{x:64,y:66},{x:74,y:66},{x:26,y:75},{x:38,y:75},{x:50,y:75},{x:62,y:75},{x:72,y:75},{x:24,y:84},{x:36,y:84},{x:48,y:84},{x:60,y:84},{x:70,y:84},{x:32,y:92},{x:46,y:92},{x:58,y:92},{x:70,y:92}];
-
-// ❄️ CREAR COPOS DE NIEVE - igual que las otras páginas
 (function crearNieve(){
   const container=document.getElementById('snowContainer');
   const copos=['❄','❅','❆','•'];
@@ -132,13 +132,11 @@ const POSICIONES = [{x:50,y:14},{x:44,y:23},{x:56,y:23},{x:39,y:31},{x:50,y:31},
     container.appendChild(s);
   }
 })();
-
-// 🎵 MUSICA - SUENA CUANDO COLOCAS TU NOMBRE
 const song=document.getElementById('song'); song.volume=0.35;
-let musicaSonando=false, musicaIntento=false;
+let musicaSonando=false;
 function sonarMusica(){
   if(musicaSonando) return;
-  musicaSonando=true; musicaIntento=true;
+  musicaSonando=true;
   document.getElementById('btnMusica').textContent='🔊';
   document.getElementById('musicaHint').textContent='🎵 ¡Sonando! All I Want For Christmas 🎄';
   song.play().catch(()=>{ musicaSonando=false; });
@@ -147,7 +145,6 @@ function normalizarNombre(str){ if(!str) return ""; return str.toString().toLowe
 function buscarEnLista(texto){ const q=normalizarNombre(texto); if(!q||q.length<2) return []; return TEAMS_LIST.filter(n=>{ const norm=normalizarNombre(n); return q.split(" ").every(p=>norm.includes(p)); }).slice(0,8); }
 function crearBuscador(inputEl,suggestEl){
   inputEl.addEventListener('input',()=>{
-    // 🎵 Cuando escribe su nombre, suena la canción
     if(inputEl.value.trim().length>=3){ sonarMusica(); }
     const val=inputEl.value; const res=buscarEnLista(val);
     if(val.trim().length<2){ suggestEl.style.display='none'; return; }
@@ -155,15 +152,11 @@ function crearBuscador(inputEl,suggestEl){
     suggestEl.style.display='block';
     suggestEl.querySelectorAll('.suggest-item').forEach(it=>{ it.addEventListener('click',()=>{ inputEl.value=it.dataset.nombre; suggestEl.style.display='none'; sonarMusica(); }); });
   });
-  // También suena cuando hace click / selecciona el campo y ya tiene nombre
   inputEl.addEventListener('change',()=>{ if(inputEl.value.trim().length>=3) sonarMusica(); });
   document.addEventListener('click',e=>{ if(!inputEl.parentElement.contains(e.target)) suggestEl.style.display='none'; });
 }
 crearBuscador(document.getElementById('nombre'), document.getElementById('suggest-nombre'));
-document.getElementById('btnMusica').onclick=()=>{
-  if(musicaSonando){ song.pause(); musicaSonando=false; document.getElementById('btnMusica').textContent='🔇'; }
-  else { sonarMusica(); }
-};
+document.getElementById('btnMusica').onclick=()=>{ if(musicaSonando){ song.pause(); musicaSonando=false; document.getElementById('btnMusica').textContent='🔇'; } else { sonarMusica(); } };
 document.getElementById('treeImg').onerror=()=>{ document.getElementById('errorArbol').style.display='block'; };
 document.getElementById('treeImg').onload=()=>{ document.getElementById('errorArbol').style.display='none'; };
 let fotosArbol = JSON.parse(localStorage.getItem('dia16_fotos')||'[]');
@@ -187,7 +180,8 @@ document.getElementById('modalClose').onclick=()=> document.getElementById('moda
 document.getElementById('modal').onclick=(e)=>{ if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); };
 document.getElementById('btnDescargarUna').onclick=()=>{ if(!fotoActualZoom) return; const a=document.createElement('a'); a.href=toDirect(fotoActualZoom.foto); a.target='_blank'; a.download = (fotoActualZoom.nombre.replace(/ /g,'_') + '_Dia16.jpg'); document.body.appendChild(a); a.click(); a.remove(); };
 document.getElementById('btnDescargarTodas').onclick=()=>{ if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; } let csv = 'Nombre,Momento,Fecha,Link Foto\n'; fotosArbol.forEach(f=>{ const clean=(t)=> '"'+(t||'').replace(/"/g,'""')+'"'; csv += [clean(f.nombre), clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n'; }); const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url); };
-async function cargarFotos(){ try{ const r=await fetch(SCRIPT_URL + "?t=" + Date.now()); let rows=await r.json(); if(rows && rows.data) rows=rows.data; if(!Array.isArray(rows)) return; const dia16 = rows.filter(x=>{ const act=(x.actividad||x.Actividad||'').toString(); return act.includes('16') || act.includes('Year in Review') || act.includes('Día 16'); }); if(dia16.length>0){ fotosArbol = dia16.map(x=>({ nombre: x.nombre || x.Nombre || 'Compañero/a', momento: x.experiencia || x.Experiencia || '', foto: toThumb(x.foto || x.Foto || x['Link Foto'] || ''), fecha: x.fecha || x.Fecha || '' })).filter(f=>f.foto); } }catch(e){} renderArbol(); }
+// 👉 EL SHEET MANDA: si está vacío, borra lo local también
+async function cargarFotos(){ try{ const r=await fetch(SCRIPT_URL + "?t=" + Date.now()); let rows=await r.json(); if(rows && rows.data) rows=rows.data; if(!Array.isArray(rows)) return; const dia16 = rows.filter(x=>{ const act=(x.actividad||x.Actividad||'').toString(); return (act.includes('16') || act.includes('Year') || act.includes('Día')) && (x.foto || x.Foto || x['Link Foto']); }); fotosArbol = dia16.map(x=>({ nombre: x.nombre || x.Nombre || 'Compañero/a', momento: x.experiencia || x.Experiencia || '', foto: toThumb(x.foto || x.Foto || x['Link Foto'] || ''), fecha: x.fecha || x.Fecha || '' })).filter(f=>f.foto); localStorage.setItem('dia16_fotos', JSON.stringify(fotosArbol)); }catch(e){ console.log('No se pudo cargar del Sheet, usando local', e); } renderArbol(); }
 cargarFotos(); renderArbol();
 let fotoBase64='', fotoNombre='';
 document.getElementById('foto').addEventListener('change', function(){
