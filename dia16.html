@@ -31,11 +31,11 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 .tree-wrap{background:#0F1E3D;border-radius:16px;padding:10px;text-align:center;position:relative;overflow:hidden}
 .tree-big{position:relative;width:100%;max-width:420px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:#1a2a4d}
 .tree-big img.tree-img{width:100%;display:block}
-.gifts{position:absolute;inset:0;z-index:10}
-.gift{position:absolute;width:15%;aspect-ratio:1/1;background:#fff;border:3px solid #fff;border-radius:6px;cursor:pointer;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.6);transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center}
-.gift:hover{transform:translate(-50%,-50%) scale(1.25);z-index:20}
+.gifts{position:absolute;inset:0;z-index:10;overflow:hidden}
+.gift{position:absolute;width:9.5%;aspect-ratio:1/1;background:#fff;border:2px solid #fff;border-radius:3px;cursor:pointer;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.6);transform:translate(-50%,-50%);transition:transform .2s;display:flex;align-items:center;justify-content:center}
+.gift:hover{transform:translate(-50%,-50%) scale(1.35);z-index:20}
 .gift img{width:100%;height:100%;object-fit:cover}
-.gift span{position:absolute;bottom:0;left:0;right:0;font-size:8px;font-weight:800;background:rgba(0,0,0,.75);color:#fff;padding:2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gift span{position:absolute;bottom:0;left:0;right:0;font-size:6px;font-weight:800;background:rgba(0,0,0,.75);color:#fff;padding:1px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .counter{text-align:center;font-size:13px;color:#fff;margin-top:8px;font-weight:700}
 .file-label{display:block;text-align:center;border:1px dashed #ccc;border-radius:12px;padding:16px;color:#333;font-size:14px;cursor:pointer;background:#fff;margin-top:6px}
 .file-label b{color:#1E7A4C}
@@ -69,7 +69,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
     <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Sube tu foto con tu equipo, tu compañero o tu momento favorito del año.<br>Cada foto se convierte en un cuadrito en el árbol 🎄</p>
     <div class="tree-wrap">
       <div class="tree-big">
-        <!-- 👉 TU IMAGEN ES arbol.png -->
         <img id="treeImg" class="tree-img" src="arbol.png" alt="Arbol">
         <div id="errorArbol" style="display:none;background:#C1272D;color:#fff;padding:12px;font-size:13px;font-weight:700">⚠️ No encontré arbol.png<br><span style="font-weight:400">Tu imagen debe llamarse EXACTO arbol.png y estar junto a dia16.html</span></div>
         <div class="gifts" id="gifts"></div>
@@ -116,7 +115,19 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px}
 const MODO_TEST = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
-const POSICIONES = [{x:50,y:10},{x:38,y:21},{x:62,y:22},{x:28,y:31},{x:49,y:32},{x:72,y:32},{x:40,y:41},{x:61,y:42},{x:26,y:51},{x:47,y:52},{x:70,y:52},{x:35,y:62},{x:57,y:63},{x:24,y:73},{x:46,y:73},{x:68,y:73},{x:86,y:73},{x:13,y:85},{x:32,y:85},{x:52,y:85},{x:73,y:85},{x:91,y:85},{x:10,y:93},{x:29,y:93},{x:50,y:93},{x:71,y:93},{x:91,y:93}];
+// POSICIONES PEQUEÑAS Y DENTRO DEL ARBOL - ya calibradas a tu foto
+const POSICIONES = [
+  {x:50,y:13},
+  {x:43,y:22},{x:57,y:22},
+  {x:38,y:30},{x:50,y:30},{x:62,y:30},
+  {x:35,y:38},{x:48,y:38},{x:61,y:38},
+  {x:32,y:47},{x:44,y:47},{x:56,y:47},{x:68,y:47},
+  {x:29,y:56},{x:41,y:56},{x:53,y:56},{x:65,y:56},
+  {x:27,y:65},{x:39,y:65},{x:51,y:65},{x:63,y:65},{x:75,y:65},
+  {x:25,y:74},{x:37,y:74},{x:49,y:74},{x:61,y:74},{x:73,y:74},
+  {x:23,y:83},{x:35,y:83},{x:47,y:83},{x:59,y:83},{x:71,y:83},
+  {x:30,y:91},{x:44,y:91},{x:58,y:91},{x:72,y:91}
+];
 function normalizarNombre(str){ if(!str) return ""; return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim(); }
 function buscarEnLista(texto){ const q=normalizarNombre(texto); if(!q||q.length<2) return []; return TEAMS_LIST.filter(n=>{ const norm=normalizarNombre(n); return q.split(" ").every(p=>norm.includes(p)); }).slice(0,8); }
 function crearBuscador(inputEl,suggestEl){
@@ -154,7 +165,7 @@ function renderArbol(){
   document.getElementById('counter').textContent = `🎁 ${fotosArbol.length} / ${POSICIONES.length} fotos en el árbol` + (fotosArbol.length===0 ? ' - ¡Sé quien estrene el árbol!' : ' - Haz click en un cuadrito para verlo');
   box.innerHTML='';
   fotosArbol.forEach((f,i)=>{
-    const pos = POSICIONES[i] || {x: 20 + (i%4)*20, y: 90};
+    const pos = POSICIONES[i] || {x: 30 + (i%4)*15, y: 88};
     const div=document.createElement('div'); div.className='gift'; div.style.left=pos.x+'%'; div.style.top=pos.y+'%';
     if(f.foto && (f.foto.startsWith('http') || f.foto.startsWith('data:'))){ div.innerHTML=`<img src="${f.foto}"><span>${f.nombre.split(' ')[0]}</span>`; }
     else { div.innerHTML=`<div>🎁</div><span>${f.nombre.split(' ')[0]}</span>`; }
