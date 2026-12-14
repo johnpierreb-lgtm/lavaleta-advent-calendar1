@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Día 15 - Memoriza y Gana</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px}
+.game{width:100%;max-width:480px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D}
+.header h1{margin:0;font-size:20px}
+.header h1 span{color:#2EB872}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9}
+.screen{padding:20px;display:none}
+.screen.active{display:block}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
+.btn-red{background:#C1272D;color:#fff}
+.btn-green{background:#1E7A4C;color:#fff}
+.btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
+.timer{font-size:40px;font-weight:900;text-align:center;color:#C1272D;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.item{background:#FFF8E6;border:2px solid #E8DCC0;border-radius:14px;padding:14px 5px;text-align:center}
+.item .emoji{font-size:32px;display:block}
+.item span{font-size:12px;font-weight:700}
+textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:15px;min-height:110px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px;margin-top:6px}
+.result-box{background:#F2F6FC;border-radius:14px;padding:15px;margin-top:15px;font-size:14px;line-height:1.7}
+.acierto{color:#1E7A4C;font-weight:800}
+.falta{color:#C1272D;font-weight:700}
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="header">
+    <div style="font-size:32px">🧠🎄</div>
+    <h1>🎄 DÍA 15 - <span>MEMORIZA Y GANA</span> 🎄</h1>
+    <p>✨ Tienes 10 segundos para memorizar todo ✨</p>
+  </div>
+
+  <!-- PANTALLA 1: INICIO -->
+  <div class="screen active" id="s1">
+    <h3 style="text-align:center">👀 ¿Qué tan buena es tu memoria?</h3>
+    <p style="text-align:center;color:#666;font-size:14px">Te voy a mostrar <b>15 objetos navideños por 10 segundos</b>.<br>Después se van a ocultar y tienes que escribir todos los que recuerdes.</p>
+    <label style="font-weight:800;font-size:14px;display:block;margin-top:14px">👤 Tu nombre en Teams</label>
+    <input id="nombre" placeholder="Ej: John Barandiaran">
+    <button class="btn btn-red" id="btnStart">🧠 EMPEZAR - TENGO 10 SEGUNDOS</button>
+    <p style="text-align:center;color:#888;font-size:12px;margin-top:10px">⚠️ No hagas trampa con captura de pantalla 😂</p>
+  </div>
+
+  <!-- PANTALLA 2: MEMORIZAR -->
+  <div class="screen" id="s2">
+    <h3 style="text-align:center;margin:0">¡MEMORIZA TODO! 👀</h3>
+    <div class="timer" id="timer">10</div>
+    <p style="text-align:center;color:#888;font-size:13px;margin:0">Se va a ocultar en...</p>
+    <div class="grid" id="gridMemoria"></div>
+  </div>
+
+  <!-- PANTALLA 3: ESCRIBIR -->
+  <div class="screen" id="s3">
+    <h3 style="text-align:center">✍️ ¿Qué recuerdas?</h3>
+    <p style="text-align:center;color:#666;font-size:14px">Escribe los objetos que recuerdas, uno por línea o separados por coma.<br>Ej: árbol, regalo, campana...</p>
+    <textarea id="respuesta" placeholder="Escribe aquí lo que recuerdas..."></textarea>
+    <button class="btn btn-green" id="btnComprobar">✅ VER MI PUNTAJE</button>
+  </div>
+
+  <!-- PANTALLA 4: RESULTADO -->
+  <div class="screen" id="s4">
+    <h2 style="text-align:center" id="tituloResultado"></h2>
+    <h3 style="text-align:center" id="puntaje"></h3>
+    <div class="result-box" id="detalle"></div>
+    <button class="btn btn-white" onclick="location.reload()">🔁 JUGAR DE NUEVO</button>
+  </div>
+
+</div>
+
+<script>
+const OBJETOS = [
+  {emoji:"🎄", nombre:"arbol", sinonimos:["arbol","árbol","pino","arbolito","arbol de navidad"]},
+  {emoji:"🎅", nombre:"santa", sinonimos:["santa","papá noel","papa noel","santa claus","san nicolas"]},
+  {emoji:"🤶", nombre:"mama noel", sinonimos:["mama noel","mamá noel","señora claus","mrs claus"]},
+  {emoji:"🦌", nombre:"reno", sinonimos:["reno","renos","rodolfo"]},
+  {emoji:"🎁", nombre:"regalo", sinonimos:["regalo","regalos","caja","obsequio"]},
+  {emoji:"🔔", nombre:"campana", sinonimos:["campana","campanas","campanita"]},
+  {emoji:"⭐", nombre:"estrella", sinonimos:["estrella","estrella de belen"]},
+  {emoji:"🕯️", nombre:"vela", sinonimos:["vela","velas","cirio"]},
+  {emoji:"🍪", nombre:"galleta", sinonimos:["galleta","galletas","galletita"]},
+  {emoji:"🥛", nombre:"leche", sinonimos:["leche","vaso de leche"]},
+  {emoji:"🧦", nombre:"media", sinonimos:["media","medias","calcetin","calcetín","bota"]},
+  {emoji:"⛄", nombre:"muñeco de nieve", sinonimos:["muñeco de nieve","muñeco","snowman","hombre de nieve"]},
+  {emoji:"❄️", nombre:"copo de nieve", sinonimos:["copo","copo de nieve","nieve","copos"]},
+  {emoji:"🍫", nombre:"chocolate", sinonimos:["chocolate","chocolatada","cacao"]},
+  {emoji:"🛷", nombre:"trineo", sinonimos:["trineo","trineo de santa"]}
+];
+
+function normalizar(t){
+  return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+
+function mostrarPantalla(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('btnStart').onclick = ()=>{
+  const nombre = document.getElementById('nombre').value.trim();
+  if(nombre.length < 3){ alert('Escribe tu nombre primero'); return; }
+  // Mezclar orden para que no sea siempre igual
+  OBJETOS.sort(()=>Math.random()-0.5);
+  document.getElementById('gridMemoria').innerHTML = OBJETOS.map(o=>`<div class="item"><span class="emoji">${o.emoji}</span><span>${o.nombre}</span></div>`).join('');
+  mostrarPantalla('s2');
+  let seg = 10;
+  document.getElementById('timer').textContent = seg;
+  const intervalo = setInterval(()=>{
+    seg--;
+    document.getElementById('timer').textContent = seg;
+    if(seg <= 0){
+      clearInterval(intervalo);
+      mostrarPantalla('s3');
+    }
+  },1000);
+};
+
+document.getElementById('btnComprobar').onclick = ()=>{
+  const texto = document.getElementById('respuesta').value;
+  if(!texto.trim()){ alert('Escribe al menos 1 objeto 😂'); return; }
+  const respuestas = texto.split(/[\n,]+/).map(r=>normalizar(r)).filter(Boolean);
+  let aciertos = [];
+  let faltantes = [];
+
+  OBJETOS.forEach(obj=>{
+    const acerto = respuestas.some(r => obj.sinonimos.some(s => normalizar(s) === r || r.includes(normalizar(s)) || r.includes(normalizar(obj.nombre)) ));
+    // Corrección simple: si escribió algo parecido
+    if(acerto) aciertos.push(obj);
+    else faltantes.push(obj);
+  });
+
+  const total = aciertos.length;
+  let titulo = "";
+  if(total === 15) titulo = "🏆 ¡MEMORIA PERFECTA! ¡15/15!";
+  else if(total >= 10) titulo = "🔥 ¡MUY BIEN! ¡CASI PERFECTO!";
+  else if(total >= 6) titulo = "👍 ¡NADA MAL!";
+  else titulo = "😂 ¡TE DISTRAJISTE, NO?";
+
+  document.getElementById('tituloResultado').textContent = titulo;
+  document.getElementById('puntaje').textContent = `Tu puntaje: ${total} / 15`;
+  document.getElementById('detalle').innerHTML =
+    `<b class="acierto">✅ Acertaste (${total}):</b><br>` + (aciertos.length ? aciertos.map(o=>o.emoji+" "+o.nombre).join(', ') : 'Ninguno 😅') +
+    `<br><br><b class="falta">❌ Te faltaron (${faltantes.length}):</b><br>` + (faltantes.length ? faltantes.map(o=>o.emoji+" "+o.nombre).join(', ') : '¡Ninguno! ¡Eres crack!');
+
+  mostrarPantalla('s4');
+};
+</script>
+</body>
+</html>
