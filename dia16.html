@@ -208,7 +208,7 @@ document.getElementById('btnSubir').onclick=()=>{
   if(fotosArbol.length >= POSICIONES.length){ alert('El árbol ya está lleno 🎄'); return; }
   const btn = document.getElementById('btnSubir'); btn.textContent='⏳ Subiendo tu regalo...'; btn.disabled=true;
   const nuevaFoto = { nombre, momento, foto: document.getElementById('preview').src, fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'}) };
-  try{ fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({actividad:'Día 16 - The Year in Review', tipo:'Foto Año', experiencia: momento, nombre, fotoBase64, fotoNombre})}).catch(()=>{}); }catch(e){}
+  try{ fetch(SCRIPT_URL,{method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({destino:'Dia 16', actividad:'Día 16 - The Year in Review', tipo:'Foto Año', experiencia: momento, nombre, fotoBase64, fotoNombre})}).catch(()=>{}); }catch(e){}
   setTimeout(()=>{
     fotosArbol.unshift(nuevaFoto);
     renderArbol();
