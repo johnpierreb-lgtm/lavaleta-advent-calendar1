@@ -3,130 +3,251 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Santa's Little Party 🎅</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Archivo+Black&display=swap" rel="stylesheet">
+<title>Expediente Navideño: ¿Quién soy?</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Archivo+Black&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: 'Segoe UI', sans-serif;
-    background: linear-gradient(180deg, #020617 0%, #0a1a3f 40%, #16295e 70%, #1e3a6e 100%);
-    color: white;
+    font-family: 'Nunito', sans-serif;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+    background-image: url("fondo.jpg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: #F2E8CE;
     overflow-x: hidden;
-    position: relative;
   }
-  .estrella { position: fixed; background: white; border-radius: 50%; animation: brillar 2.5s ease-in-out infinite; pointer-events: none; z-index: 1; }
-  @keyframes brillar { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 12px 2px rgba(255,255,255,0.9); } }
-  .fugaz { position: fixed; width: 130px; height: 2px; background: linear-gradient(90deg, #fff, transparent); border-radius: 999px; opacity: 0; transform: rotate(-35deg); pointer-events: none; z-index: 1; animation: fugaz linear infinite; }
-  @keyframes fugaz { 0% { opacity: 0; transform: translate(0,0) rotate(-35deg); } 5% { opacity: 1; } 15% { opacity: 0; transform: translate(-380px, 240px) rotate(-35deg); } 100% { opacity: 0; transform: translate(-380px, 240px) rotate(-35deg); } }
-  .copo { position: fixed; top: -10px; color: white; opacity: 0.8; animation: caer linear infinite; pointer-events: none; z-index: 1; }
-  @keyframes caer { to { transform: translateY(110vh) rotate(360deg); } }
- 
-  .card {
+  .nieve { position: fixed; top: -12px; background: white; border-radius: 50%; opacity: 0.95; z-index: 3; pointer-events: none; animation: caer linear infinite; }
+  @keyframes caer { to { transform: translateY(110vh); } }
+  .franja {
     background: #F5EAD9;
-    border-radius: 30px;
-    padding: 42px 30px 36px;
-    max-width: 640px;
-    width: 100%;
+    width: min(700px, 92vw);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 42px 34px 40px;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    position: relative;
-    z-index: 2;
+    position: relative; z-index: 2;
   }
- 
-  /* TÍTULO ESTILO IMAGEN: inclinado, a la derecha y por debajo, sin tapar */
-  h1 {
-    display: inline-block;
-    text-align: left;
-    margin-bottom: 28px;
-    line-height: 1;
-  }
-  h1 .script {
-    font-family: 'Caveat', cursive;
-    font-size: 5.5rem;
-    font-weight: 700;
-    color: #2E3440;
-    display: block;
-    letter-spacing: -1px;
-    line-height: 0.95;
-  }
-  h1 .party-wrap {
-    display: block;
-    text-align: right;
-    margin-top: 10px;
-    padding-right: 8px;
-  }
-  h1 .party-badge {
-    font-family: 'Archivo Black', sans-serif;
-    font-size: 2.1rem;
-    color: #fff;
+  h1 { display: inline-block; text-align: left; margin-bottom: 12px; line-height: 1; }
+  h1 .script { font-family: 'Caveat', cursive; font-size: 4.4rem; font-weight: 700; color: #2E3440; display: block; line-height: 0.95; }
+  h1 .badge-wrap { display: block; text-align: right; margin-top: 10px; padding-right: 8px; }
+  h1 .badge { font-family: 'Archivo Black', sans-serif; font-size: 1.7rem; color: #fff; background: #D43D2A; padding: 9px 20px 8px; border-radius: 10px; display: inline-block; transform: rotate(-3deg); letter-spacing: 1px; }
+  p { font-size: 1.08rem; line-height: 1.75; color: #2E3440; margin-bottom: 14px; font-weight: 500; text-align: left; }
+  p strong { color: #B91C1C; }
+  .ruleta-box { background: #2E3440; border-radius: 22px; padding: 22px 18px; margin: 26px 0 8px; color: white; border: 3px dashed #FFD700; }
+  .numero-grande { font-family: 'Archivo Black', sans-serif; font-size: 5.8rem; color: #FFD700; min-height: 92px; display: flex; align-items: center; justify-content: center; }
+  .numero-grande.girando { animation: temblar 0.08s infinite; }
+  @keyframes temblar { 0% { transform: scale(1) rotate(-1deg); } 100% { transform: scale(1.05) rotate(1deg); } }
+  .btn-regalo {
     background: #D43D2A;
-    padding: 10px 24px 9px;
-    border-radius: 10px;
-    display: inline-block;
-    transform: rotate(-3deg);
-    letter-spacing: 2px;
-    box-shadow: 0 4px 0 rgba(0,0,0,0.12);
-  }
- 
-  p { font-size: 1.07rem; line-height: 1.7; color: #2E3440; margin-bottom: 16px; font-weight: 500; }
-  .btn-spotify {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: #1DB954;
-    color: #000;
-    font-weight: 800;
-    font-size: 1.15rem;
-    text-decoration: none;
-    padding: 16px 30px;
+    color: white;
+    border: none;
+    font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.25rem;
+    padding: 16px 32px;
     border-radius: 50px;
-    margin: 10px 0 18px;
-    transition: transform 0.2s, box-shadow 0.2s;
-    box-shadow: 0 8px 20px rgba(29,185,84,0.45);
+    cursor: pointer; margin: 16px 0 6px;
+    box-shadow: 0 8px 0 #7F1D1D;
+    transition: transform 0.1s, box-shadow 0.1s;
   }
-  .btn-spotify:hover { transform: scale(1.05); box-shadow: 0 12px 28px rgba(29,185,84,0.65); }
-  .pasos { display: flex; gap: 12px; margin-top: 6px; text-align: left; }
-  .paso { flex: 1; background: #fff; color: #1a3a2a; border-radius: 16px; padding: 14px; border: 1px solid #e8dcc3; }
-  .paso b { display: block; font-size: 1.4rem; }
+  .btn-regalo:active { transform: translateY(4px); box-shadow: 0 4px 0 #7F1D1D; }
+  .btn-regalo:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(0.4); transform: none; box-shadow: 0 4px 0 #7F1D1D; }
+  .aviso-pista { font-size: 0.92rem; font-weight: 800; color: #B91C1C; min-height: 20px; margin-top: 4px; }
+  #pista { display: none; text-align: left; background: white; border: 2px dashed #D43D2A; border-radius: 20px; padding: 20px; margin-top: 18px; animation: aparecer 0.4s ease; }
+  #pista.mostrar { display: block; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  #pista-num { font-family: 'Archivo Black', sans-serif; color: #D43D2A; font-size: 0.9rem; letter-spacing: 1px; }
+  #pista-titulo { font-family: 'Archivo Black', sans-serif; color: #2E3440; font-size: 1.5rem; margin: 4px 0 8px; }
+  #pista-texto { color: #2E3440; font-size: 1.08rem; line-height: 1.6; margin: 0; }
+  .divider { border: none; border-top: 3px dashed #d9c9a8; margin: 30px 0 24px; }
+  .seccion-titulo { font-family: 'Archivo Black', sans-serif; color: #2E3440; font-size: 1.65rem; margin-bottom: 6px; }
+  .seccion-sub { color: #6b5a3e; font-weight: 700; font-size: 0.95rem; margin-bottom: 16px; }
+  .label { display: block; text-align: left; font-weight: 900; color: #2E3440; margin: 14px 0 6px; }
+  .input-row { display: flex; gap: 10px; } .input-row input { flex: 1; }
+  input[type="text"] { width: 100%; padding: 14px 16px; border: 2px solid #e8dcc3; border-radius: 14px; font-size: 1rem; font-family: 'Nunito', sans-serif; outline: none; background: white; }
+  input[type="text"]:focus { border-color: #D43D2A; }
+  .btn-mini { background: #2E3440; color: white; border: none; padding: 0 18px; border-radius: 14px; font-weight: 900; cursor: pointer; font-size: 1.2rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: #2E3440; color: white; padding: 7px 12px; border-radius: 50px; font-size: 0.9rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .chip button { background: #D43D2A; color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; }
+  .intentos { display: flex; gap: 12px; justify-content: center; margin: 16px 0 4px; }
+  .estrellita { width: 34px; height: 34px; background: #FFD700; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); display: inline-block; filter: drop-shadow(0 0 6px rgba(255,215,0,0.7)); }
+  .estrellita.perdida { background: #D1D5DB; filter: grayscale(1); transform: scale(0.85); }
+  .btn { background: #D43D2A; color: white; border: none; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 1.15rem; padding: 16px 32px; border-radius: 50px; cursor: pointer; margin: 14px 0 8px; box-shadow: 0 8px 0 #7f1d1d; }
+  .btn-verde { background: #1F9D55; color: #fff; box-shadow: 0 8px 0 #0f6b31; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  #mensaje { min-height: 28px; font-weight: 900; margin-top: 10px; font-size: 1.05rem; }
+  #mensaje.error { color: #B91C1C; } #mensaje.exito { color: #15803D; font-size: 1.2rem; }
+  #exito-box { display: none; background: #DCFCE7; border: 2px solid #22C55E; border-radius: 20px; padding: 24px 20px; margin-top: 16px; }
+  #exito-box.mostrar { display: block; animation: aparecer 0.5s; }
+  #exito-box h3 { font-family: 'Archivo Black', sans-serif; color: #15803D; font-size: 1.7rem; }
+  #exito-box p { text-align: center; }
+  #exitoEquipo { font-family: 'Archivo Black', sans-serif; color: #2E3440; font-size: 1.35rem; margin-top: 12px !important; }
+  .confetti { position: fixed; top: -20px; width: 12px; height: 18px; z-index: 999; pointer-events: none; animation: caerConfetti linear forwards; }
+  @keyframes caerConfetti { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }
   @media (max-width: 520px) {
-    h1 .script { font-size: 4rem; }
-    h1 .party-badge { font-size: 1.6rem; padding: 9px 18px 8px; }
-    .pasos { flex-direction: column; }
-    .card { padding: 28px 18px 26px; }
+    .franja { padding: 28px 18px 30px; }
+    h1 .script { font-size: 3.3rem; } h1 .badge { font-size: 1.3rem; }
+    .numero-grande { font-size: 4.5rem; }
   }
 </style>
 </head>
 <body>
 <script>
-  for(let i=0;i<90;i++){ let e=document.createElement('div'); e.className='estrella'; let s=Math.random()*3+1; e.style.width=s+'px'; e.style.height=s+'px'; e.style.left=Math.random()*100+'vw'; e.style.top=Math.random()*100+'vh'; e.style.animationDelay=(Math.random()*2)+'s'; e.style.animationDuration=(Math.random()*2+1.5)+'s'; document.body.appendChild(e); }
-  for(let i=0;i<8;i++){ let f=document.createElement('div'); f.className='fugaz'; f.style.left=(Math.random()*80+20)+'vw'; f.style.top=(Math.random()*40)+'vh'; f.style.animationDuration=(Math.random()*4+3)+'s'; f.style.animationDelay=(Math.random()*6)+'s'; document.body.appendChild(f); }
-  for(let i=0;i<25;i++){ let n=document.createElement('div'); n.className='copo'; n.innerText='❄️'; n.style.left=Math.random()*100+'vw'; n.style.fontSize=(Math.random()*12+10)+'px'; n.style.animationDuration=(Math.random()*5+5)+'s'; n.style.animationDelay=(Math.random()*5)+'s'; document.body.appendChild(n); }
+  for(let i=0;i<50;i++){ let n=document.createElement('div'); n.className='nieve'; let s=Math.random()*5+2; n.style.width=s+'px'; n.style.height=s+'px'; n.style.left=Math.random()*100+'vw'; n.style.animationDuration=(Math.random()*5+5)+'s'; n.style.animationDelay=(Math.random()*5)+'s'; document.body.appendChild(n); }
 </script>
-<div class="card">
+<div class="franja">
 <h1>
-<span class="script">🎅 Santa's Little</span>
-<span class="party-wrap"><span class="party-badge">PARTY 🎄</span></span>
+<span class="script">Expediente navideño:</span>
+<span class="badge-wrap"><span class="badge">¿QUIÉN SOY?</span></span>
 </h1>
- 
-  <p>¡La Navidad se disfruta mucho más cuando la música la compartimos entre todos!</p>
-<p>Queremos crear una playlist navideña colaborativa donde cada integrante del equipo pueda aportar su canción favorita y sumar un poquito de su espíritu navideño a esta celebración.</p>
-<p>Solo tienes que ingresar al enlace de Spotify, agregar esa canción que no puede faltar en tu Navidad y dejar que los demás también la descubran.</p>
-<p>Desde clásicos navideños hasta canciones que ponen a todos de buen humor, ¡cada aporte cuenta! Así que prepara tu elección, comparte tu ritmo y hagamos juntos la banda sonora de nuestra Navidad. ❤️🎶</p>
- 
-  <a class="btn-spotify" href="https://open.spotify.com/playlist/6LaBtQZ8HakEfcYI8USyZt?si=156e117d14114380&pt=8a752276a9d16ac720d164198b85ed02%22 target="_blank">
-    🎵 Agregar mi canción en Spotify
-</a>
- 
-  <div class="pasos">
-<div class="paso"><b>1️⃣</b> Haz clic en el botón verde</div>
-<div class="paso"><b>2️⃣</b> Busca tu canción favorita</div>
-<div class="paso"><b>3️⃣</b> ¡Listo! Ya eres parte de la fiesta 🎉</div>
+  <p>El equipo de Santa encontró un expediente misterioso relacionado con una historia que se ha convertido en un clásico de la Navidad.</p>
+<p>Sin embargo, el documento fue dividido y cada integrante recibió un fragmento de información.</p>
+<p>Cada pista contiene un detalle importante. Algunos parecen no tener relación entre sí, pero todos forman parte de una misma historia. Para resolver el misterio, deberán compartir sus pistas, analizar la información y conectar los acontecimientos.</p>
+<p><strong>¡Recuerden!</strong> Nadie tiene la respuesta completa por sí solo. El misterio solo podrá resolverse trabajando en equipo.</p>
+  <div class="ruleta-box">
+<div id="numero" class="numero-grande">?</div>
+<div style="font-size:0.95rem; opacity:0.85;">Solo tienes UNA oportunidad para obtener tu pista</div>
+</div>
+  <button id="btn" class="btn-regalo" onclick="girar()">Abrir mi única pista</button>
+<div id="avisoPista" class="aviso-pista">Cada concursante solo puede participar 1 vez</div>
+  <div id="pista">
+<div id="pista-num">PISTA 1</div>
+<div id="pista-titulo">El acontecimiento</div>
+<p id="pista-texto"></p>
+</div>
+  <hr class="divider">
+  <div class="seccion-titulo">Nuestro equipo detective</div>
+<div class="seccion-sub">Agreguen a todos los integrantes que están adivinando juntos</div>
+  <label class="label">Nombre del integrante:</label>
+<div class="input-row">
+<input type="text" id="inputNombre" placeholder="Ej: María, Carlos, Lucía..." onkeydown="if(event.key==='Enter') agregarIntegrante()">
+<button class="btn-mini" onclick="agregarIntegrante()">+</button>
+</div>
+<div id="chips" class="chips"></div>
+  <label class="label">¿Cuál es la película / historia?</label>
+<input type="text" id="inputRespuesta" placeholder="Escribe tu respuesta aquí..." onkeydown="if(event.key==='Enter') verificarRespuesta()">
+  <div class="intentos">
+<span class="estrellita" id="e1"></span>
+<span class="estrellita" id="e2"></span>
+<span class="estrellita" id="e3"></span>
+</div>
+<div style="font-size:0.9rem; color:#6b5a3e; font-weight:700;">Te quedan <span id="intentosTexto">3</span> intentos</div>
+  <button class="btn btn-verde" id="btnResponder" onclick="verificarRespuesta()">Esta es nuestra respuesta</button>
+<div id="mensaje"></div>
+  <div id="exito-box">
+<h3>¡CASO RESUELTO!</h3>
+<p>¡Correcto! La respuesta es <strong>Mi Pobre Angelito</strong></p>
+<p id="exitoEquipo"></p>
+<p>¡Excelente trabajo en equipo, detectives!</p>
 </div>
 </div>
+<script>
+  // ✅ DÍA 18 - SCRIPT DE CONCURSOS (mismo de Día 13 / Día 15)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+
+  const pistas = [
+    { num: 1, titulo: "El acontecimiento", texto: "Una celebración familiar, un viaje y un pequeño descuido son suficientes para dar inicio a una aventura inolvidable." },
+    { num: 2, titulo: "El número", texto: "El número 8 tiene una importancia especial en esta historia, aunque no representa una fecha ni una cantidad de regalos." },
+    { num: 3, titulo: "Los visitantes", texto: "Dos personajes creen haber encontrado una oportunidad perfecta, pero no imaginan que alguien les complicará muchísimo sus planes." },
+    { num: 4, titulo: "La creatividad", texto: "Una plancha, algunos juguetes, objetos cotidianos y mucha imaginación pueden convertirse en herramientas para resolver un problema." },
+    { num: 5, titulo: "El personaje inesperado", texto: "Alguien que parece intimidante para los demás termina demostrando que las primeras impresiones no siempre son correctas." },
+    { num: 6, titulo: "La banda sonora", texto: "La música de John Williams acompaña esta historia y ayuda a convertir una situación caótica en una aventura llena de espíritu navideño." },
+    { num: 7, titulo: "El engaño", texto: "Una escena ficticia dentro de la propia historia se convierte en una herramienta para asustar a quienes intentan acercarse demasiado." },
+    { num: 8, titulo: "El recuerdo", texto: "Se estrenó en 1990 y, aunque han pasado décadas, sigue siendo una de las películas que muchas familias eligen para disfrutar durante diciembre." }
+  ];
+  let girando = false, yaGiro = false;
+  function girar() {
+    if (girando || yaGiro) return;
+    girando = true; yaGiro = true;
+    const numeroEl = document.getElementById('numero');
+    const btn = document.getElementById('btn');
+    const pistaEl = document.getElementById('pista');
+    btn.disabled = true; btn.textContent = 'Abriendo tu pista...';
+    pistaEl.classList.remove('mostrar'); numeroEl.classList.add('girando');
+    let contador = 0;
+    let intervalo = setInterval(() => {
+      numeroEl.textContent = Math.floor(Math.random() * 8) + 1; contador++;
+      if (contador > 22) {
+        clearInterval(intervalo);
+        const final = Math.floor(Math.random() * 8) + 1;
+        numeroEl.textContent = final; numeroEl.classList.remove('girando');
+        const pista = pistas[final - 1];
+        document.getElementById('pista-num').textContent = 'PISTA ' + pista.num + '  -  TU ÚNICA PISTA';
+        document.getElementById('pista-titulo').textContent = pista.titulo;
+        document.getElementById('pista-texto').textContent = pista.texto;
+        pistaEl.classList.add('mostrar');
+        btn.textContent = 'Ya obtuviste tu pista';
+        btn.disabled = true;
+        document.getElementById('avisoPista').textContent = 'Ya usaste tu única oportunidad. Comparte tu pista con tu equipo.';
+        girando = false;
+        pistaEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 90);
+  }
+  let integrantes = [];
+  function agregarIntegrante() {
+    const input = document.getElementById('inputNombre');
+    const nombre = input.value.trim(); if(!nombre) return;
+    integrantes.push(nombre); input.value=''; input.focus(); renderChips();
+  }
+  function renderChips() {
+    document.getElementById('chips').innerHTML = integrantes.map((n,i)=>`<span class="chip">${n} <button onclick="quitarIntegrante(${i})">x</button></span>`).join('');
+  }
+  function quitarIntegrante(i){ integrantes.splice(i,1); renderChips(); }
+  let intentosRestantes = 3, resuelto = false;
+  function normalizar(txt){ return txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').trim().replace(/\s+/g,' '); }
+
+  // ✅ GUARDAR EN SHEET - DÍA 18
+  function enviarASheetDia18(payload){
+    try{
+      const url = SCRIPT_URL + '?tipoConcurso=DIA18&concurso=dia18&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+      fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
+    }catch(e){}
+  }
+
+  function verificarRespuesta() {
+    if(resuelto) return;
+    const input = document.getElementById('inputRespuesta');
+    const respuesta = normalizar(input.value);
+    const msg = document.getElementById('mensaje');
+    if(!respuesta){ msg.textContent='Escriban su respuesta primero.'; msg.className='error'; return; }
+    const correctas = ['mi pobre angelito','mi pobre angelito 1','home alone','home alone 1','solo en casa'];
+    if(correctas.includes(respuesta)){
+      resuelto = true; msg.textContent='CORRECTO'; msg.className='exito';
+      document.getElementById('exito-box').classList.add('mostrar');
+      document.getElementById('btnResponder').disabled = true; document.getElementById('btnResponder').textContent='Resuelto';
+      let nombreEquipo = '';
+      if(integrantes.length===1){ document.getElementById('exitoEquipo').textContent='¡'+integrantes[0]+' lo logró!'; nombreEquipo = integrantes[0]; }
+      else if(integrantes.length>1){ document.getElementById('exitoEquipo').textContent='¡Equipo '+integrantes.join(', ')+' lo logró!'; nombreEquipo = integrantes.join(', '); }
+      else { document.getElementById('exitoEquipo').textContent='¡Equipo detective lo logró!'; nombreEquipo = 'Equipo detective'; }
+      // ✅ GUARDA: puntaje = intentos que les quedaron (3 = perfecto, 1 = al último intento)
+      enviarASheetDia18({ nombre: nombreEquipo, puntaje: intentosRestantes, guess: 'Mi Pobre Angelito', fecha: new Date().toLocaleString('es-PE',{timeZone:'America/Lima'}) });
+      lanzarConfetti(); return;
+    }
+    intentosRestantes--;
+    document.getElementById('intentosTexto').textContent = intentosRestantes;
+    document.getElementById('e'+(intentosRestantes+1)).classList.add('perdida');
+    if(intentosRestantes<=0){
+      msg.textContent='Se acabaron las estrellitas. Vuelvan a revisar sus pistas juntos y pidan una nueva oportunidad al equipo de Santa.';
+      msg.className='error';
+      document.getElementById('btnResponder').disabled=true; document.getElementById('btnResponder').textContent='Sin intentos';
+    } else {
+      msg.textContent='Casi. Esa no es... Les quedan '+intentosRestantes+' estrellita(s). Piensen en sus pistas.';
+      msg.className='error'; input.value=''; input.focus();
+    }
+  }
+  function lanzarConfetti(){
+    const colores=['#D43D2A','#FFD700','#1F9D55','#3B82F6','#F472B6','#F97316','#A855F7','#FFFFFF'];
+    for(let i=0;i<180;i++){
+      const c=document.createElement('div'); c.className='confetti';
+      c.style.left=Math.random()*100+'vw'; c.style.background=colores[Math.floor(Math.random()*colores.length)];
+      c.style.width=(Math.random()*8+6)+'px'; c.style.height=(Math.random()*10+8)+'px';
+      c.style.animationDuration=(Math.random()*2+2)+'s'; c.style.animationDelay=(Math.random()*0.8)+'s';
+      c.style.borderRadius=Math.random()>0.5?'50%':'3px';
+      document.body.appendChild(c); setTimeout(()=>c.remove(),4500);
+    }
+  }
+</script>
 </body>
 </html>
