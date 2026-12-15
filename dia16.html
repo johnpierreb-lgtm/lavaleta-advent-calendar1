@@ -58,12 +58,11 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
 <button id="btnMusica">🔇</button>
 <div class="game">
   <div class="header">
-    <div style="font-size:30px">🎄✨</div>
-    <h1>The Year in <span>Review</span></h1>
-    <p>🎅✨ ¡Coloca tu foto y cuelga tu regalo en el árbol! ✨🎅</p>
+    <h1>🎄✨ The Year in <span>Review</span> ✨🎁</h1>
+    <p>📸 ¡Sube tu foto y coloca tu regalito en nuestro árbol navideño! 🎅🎁</p>
   </div>
   <div class="screen active" id="s1">
-    <h3 style="text-align:center;margin:0;color:#7A1230">A collection of funny, impressive or memorable moments from the team's year.</h3>
+    <h3 style="text-align:center;margin:0;color:#7A1230">¡Un año, mil historias y muchísimos momentos para recordar! ❤️</h3>
     <div class="tree-wrap">
       <div class="tree-big">
         <img id="treeImg" class="tree-img" src="arbol.png" alt="Arbol">
@@ -91,7 +90,6 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
     <textarea id="momento" placeholder="Ej: Cuando ganamos el premio... / Mi equipo en la fiesta..."></textarea>
     <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
     <button class="btn btn-red" id="btnSubir">🎁 COLGAR MI REGALO EN EL ÁRBOL</button>
-    <button class="btn btn-gold" id="btnVerArbol">🎄 VER ÁRBOL COMPLETO</button>
   </div>
 </div>
 <div class="modal" id="modal">
@@ -134,7 +132,6 @@ function sonarMusica(){
   if(musicaSonando) return;
   musicaSonando=true;
   document.getElementById('btnMusica').textContent='🔊';
-  document.getElementById('musicaHint').textContent='🎵 ¡Sonando! All I Want For Christmas 🎄';
   song.play().catch(()=>{ musicaSonando=false; });
 }
 function normalizarNombre(str){ if(!str) return ""; return str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim(); }
@@ -221,7 +218,6 @@ document.getElementById('btnSubir').onclick=()=>{
     document.querySelector('.tree-wrap').scrollIntoView({behavior:'smooth'});
   }, 500);
 };
-document.getElementById('btnVerArbol').onclick=()=>{ document.querySelector('.tree-wrap').scrollIntoView({behavior:'smooth'}); cargarFotos(); };
 </script>
 </body>
 </html>
