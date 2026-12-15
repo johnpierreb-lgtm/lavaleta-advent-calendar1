@@ -104,7 +104,7 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size
     <h3 style="text-align:center">✍️ ¿Qué recuerdas?</h3>
     <div class="timer-resp" id="timerResp">60</div>
     <p style="text-align:center;color:#888;font-size:13px;margin:0">Tienes 1 minuto para escribir</p>
-    <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Escribe los objetos que recuerdas, uno por línea o separados por coma.<br>Ej: árbol, regalo, campana...</p>
+    <p style="text-align:center;color:#666;font-size:14px;margin-top:8px">Escribe los objetos que recuerdes, uno por línea o separados por coma.<br>Ej: árbol, regalo, campana...</p>
     <textarea id="respuesta" placeholder="Escribe aquí lo que recuerdes..."></textarea>
     <button class="btn btn-green" id="btnComprobar">✅ VER MI PUNTAJE</button>
   </div>
@@ -322,7 +322,6 @@ async function cargarRanking(boxId){
     ranking.forEach((p,i)=>{
       html += `<div class="ranking-row ${i===0?'top1':''}"><span>${medallas[i]||(i+1)+'°'} <b>${p.nombre}</b></span><span><b>${p.puntaje} / ${TOTAL}</b></span></div>`;
     });
-    html += '<p style="text-align:center;font-size:11px;color:#888;margin-top:8px">Se actualiza cada vez que alguien juega</p>';
     box.innerHTML = html;
   }catch(e){ box.innerHTML='<p style="text-align:center;color:#C1272D">Error cargando ranking. Revisa que el link de Apps Script esté en "Cualquier persona" y sea la última versión.</p>'; }
 }
