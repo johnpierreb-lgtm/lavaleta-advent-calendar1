@@ -108,11 +108,9 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
 </div>
 <script>
 // SIN localStorage - SOLO EL SHEET MANDA
-// Si borras del Sheet, desaparece en todos lados. No hay fantasmas.
 if(window.location.search.includes('admin=1')){ document.getElementById('adminBox').classList.add('show'); }
-// Limpia por única vez cualquier fantasma viejo que haya quedado en este navegador
 try{ localStorage.removeItem('dia16_fotos'); }catch(e){}
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw69Wjte5wysvkl_BnCyfdDRfs0W_Im5F-aRApguIKX2qxOZUaY-L1dPlqOI5r7iamhuQ/exec";
 const TEAMS_LIST = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
 const POSICIONES = [{x:50,y:14},{x:44,y:23},{x:56,y:23},{x:39,y:31},{x:50,y:31},{x:61,y:31},{x:36,y:39},{x:48,y:39},{x:60,y:39},{x:33,y:48},{x:45,y:48},{x:57,y:48},{x:67,y:48},{x:30,y:57},{x:42,y:57},{x:54,y:57},{x:66,y:57},{x:28,y:66},{x:40,y:66},{x:52,y:66},{x:64,y:66},{x:74,y:66},{x:26,y:75},{x:38,y:75},{x:50,y:75},{x:62,y:75},{x:72,y:75},{x:24,y:84},{x:36,y:84},{x:48,y:84},{x:60,y:84},{x:70,y:84},{x:32,y:92},{x:46,y:92},{x:58,y:92},{x:70,y:92}];
 (function crearNieve(){
@@ -157,7 +155,6 @@ crearBuscador(document.getElementById('nombre'), document.getElementById('sugges
 document.getElementById('btnMusica').onclick=()=>{ if(musicaSonando){ song.pause(); musicaSonando=false; document.getElementById('btnMusica').textContent='🔇'; } else { sonarMusica(); } };
 document.getElementById('treeImg').onerror=()=>{ document.getElementById('errorArbol').style.display='block'; };
 document.getElementById('treeImg').onload=()=>{ document.getElementById('errorArbol').style.display='none'; };
-// 👉 SIN localStorage - siempre empieza vacío, solo el Sheet
 let fotosArbol = [];
 let fotoActualZoom = null;
 function getId(url){ if(!url) return ''; let m1=url.match(/\/d\/([^\/\?]+)/); if(m1) return m1[1]; let m2=url.match(/[?&]id=([^&]+)/); if(m2) return m2[1]; return ''; }
@@ -172,14 +169,12 @@ function renderArbol(){
     div.innerHTML=`🎁`;
     div.onclick=()=> abrirZoom(f); box.appendChild(div);
   });
-  // NO se guarda nada en localStorage
 }
 function abrirZoom(f){ fotoActualZoom = f; document.getElementById('modalImg').src = f.foto; document.getElementById('modalNombre').textContent = '🎁 ' + f.nombre; document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨'; document.getElementById('modalFecha').textContent = f.fecha || ''; document.getElementById('modal').classList.add('open'); }
 document.getElementById('modalClose').onclick=()=> document.getElementById('modal').classList.remove('open');
 document.getElementById('modal').onclick=(e)=>{ if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); };
 document.getElementById('btnDescargarUna').onclick=()=>{ if(!fotoActualZoom) return; const a=document.createElement('a'); a.href=toDirect(fotoActualZoom.foto); a.target='_blank'; a.download = (fotoActualZoom.nombre.replace(/ /g,'_') + '_Dia16.jpg'); document.body.appendChild(a); a.click(); a.remove(); };
 document.getElementById('btnDescargarTodas').onclick=()=>{ if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; } let csv = 'Nombre,Momento,Fecha,Link Foto\n'; fotosArbol.forEach(f=>{ const clean=(t)=> '"'+(t||'').replace(/"/g,'""')+'"'; csv += [clean(f.nombre), clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n'; }); const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url); };
-// 👉 SOLO HOJA "Dia 16" - ignora la Hoja 1 y los viejos
 async function cargarFotos(){
   try{
     const r=await fetch(SCRIPT_URL + "?t=" + Date.now());
@@ -189,7 +184,6 @@ async function cargarFotos(){
     const dia16 = rows.filter(x=>{
       const hoja = (x.hoja || '').toString();
       const act = (x.actividad || x.Actividad || '').toString();
-      // Si tu Apps Script ya manda hoja, usa solo Dia 16. Si no, usa Year in Review.
       if(hoja){ return hoja === 'Dia 16' && (x.foto || x.Foto || x['Link Foto']); }
       return (act.includes('Year in Review') || act.includes('Día 16 - The Year')) && (x.foto || x.Foto || x['Link Foto']);
     });
