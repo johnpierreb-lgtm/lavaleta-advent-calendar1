@@ -65,9 +65,8 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
       </div>
     </div>
     <div class="admin-box" id="adminBox">
-      🔐 <b>SOLO PARA ADMIN - Guardar fotos</b><br>
+      🔐 <b>SOLO PARA ADMIN</b><br>
       <span style="opacity:.8">Las fotos ya se guardan solas en tu Drive + Sheet.</span>
-      <button class="btn btn-gold" id="btnDescargarTodas" type="button">⬇️ Descargar TODAS las fotos + lista en Excel</button>
     </div>
     <label>📸 Tu foto con tu equipo / compañero en el trabajo</label>
     <label class="file-label" for="foto">Haz click para elegir tu foto <b id="fileName"></b></label>
@@ -87,13 +86,13 @@ label{font-weight:800;font-size:14px;display:block;margin-top:14px;color:#0F1E3D
       <h3 id="modalNombre"></h3>
       <p id="modalMomento"></p>
       <p style="font-size:11px;color:#999" id="modalFecha"></p>
-      <button class="btn btn-dark" id="btnDescargarUna" type="button">⬇️ Descargar esta foto</button>
     </div>
   </div>
 </div>
 <script>
 // SIN localStorage - SOLO EL SHEET MANDA
 // SIN NOMBRES - solo foto + momento
+// SIN DESCARGAS - solo ver fotos
 if(window.location.search.includes('admin=1')){ document.getElementById('adminBox').classList.add('show'); }
 try{ localStorage.removeItem('dia16_fotos'); }catch(e){}
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw69Wjte5wysvkl_BnCyfdDRfs0W_Im5F-aRApguIKX2qxOZUaY-L1dPlqOI5r7iamhuQ/exec";
@@ -125,10 +124,8 @@ document.getElementById('btnMusica').onclick=()=>{ if(musicaSonando){ song.pause
 document.getElementById('treeImg').onerror=()=>{ document.getElementById('errorArbol').style.display='block'; };
 document.getElementById('treeImg').onload=()=>{ document.getElementById('errorArbol').style.display='none'; };
 let fotosArbol = [];
-let fotoActualZoom = null;
 function getId(url){ if(!url) return ''; let m1=url.match(/\/d\/([^\/\?]+)/); if(m1) return m1[1]; let m2=url.match(/[?&]id=([^&]+)/); if(m2) return m2[1]; return ''; }
 function toThumb(url){ const id=getId(url); return id ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w400' : url; }
-function toDirect(url){ const id=getId(url); return id ? 'https://drive.google.com/uc?export=view&id='+id : url; }
 function renderArbol(){
   const box=document.getElementById('gifts'); if(!box) return;
   box.innerHTML='';
@@ -139,11 +136,9 @@ function renderArbol(){
     div.onclick=()=> abrirZoom(f); box.appendChild(div);
   });
 }
-function abrirZoom(f){ fotoActualZoom = f; document.getElementById('modalImg').src = f.foto; document.getElementById('modalNombre').textContent = '🎁 Momento del año'; document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨'; document.getElementById('modalFecha').textContent = f.fecha || ''; document.getElementById('modal').classList.add('open'); }
+function abrirZoom(f){ document.getElementById('modalImg').src = f.foto; document.getElementById('modalNombre').textContent = '🎁 Momento del año'; document.getElementById('modalMomento').textContent = f.momento || 'Momento del año ✨'; document.getElementById('modalFecha').textContent = f.fecha || ''; document.getElementById('modal').classList.add('open'); }
 document.getElementById('modalClose').onclick=()=> document.getElementById('modal').classList.remove('open');
 document.getElementById('modal').onclick=(e)=>{ if(e.target.id==='modal') document.getElementById('modal').classList.remove('open'); };
-document.getElementById('btnDescargarUna').onclick=()=>{ if(!fotoActualZoom) return; const a=document.createElement('a'); a.href=toDirect(fotoActualZoom.foto); a.target='_blank'; a.download = 'Dia16_Recuerdo.jpg'; document.body.appendChild(a); a.click(); a.remove(); };
-document.getElementById('btnDescargarTodas').onclick=()=>{ if(fotosArbol.length===0){ alert('Aún no hay fotos para descargar'); return; } let csv = 'Momento,Fecha,Link Foto\n'; fotosArbol.forEach(f=>{ const clean=(t)=> '"'+(t||'').replace(/"/g,'""')+'"'; csv += [clean(f.momento), clean(f.fecha), clean(f.foto)].join(',') + '\n'; }); const blob=new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='Dia16_Todas_Las_Fotos.csv'; a.click(); URL.revokeObjectURL(url); };
 async function cargarFotos(){
   try{
     const r=await fetch(SCRIPT_URL + "?t=" + Date.now());
