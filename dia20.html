@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess the Baby 👶🎄</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#c91f32;padding:20px 12px 60px;color:#222}
+.test-badge{position:fixed;bottom:15px;left:15px;z-index:10000;background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:6px 12px;border-radius:20px;pointer-events:none;display:none}
+h1{text-align:center;color:#fff;font-size:30px;line-height:1.2}
+h1 span{font-size:38px}
+.sub{text-align:center;color:#ffe8a8;margin:8px 0 18px;font-weight:600}
+.grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
+.card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer}
+.num{background:#c91f32;color:#fff;font-weight:800;padding:6px;font-size:15px}
+.card select{width:88%;padding:10px;border-radius:10px;border:2px solid #eee;margin-top:10px;font-size:14px;font-weight:600}
+.card select.correct{border-color:#1f8b4c;background:#e8f9ef}
+.card select.wrong{border-color:#e22b3f;background:#ffecec}
+.test-answer{display:none;background:#FFF3CD;color:#856404;font-size:12px;font-weight:700;padding:6px 8px;margin:8px 10px 0;border-radius:8px}
+.result{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:16px;padding:16px;text-align:center;display:none}
+.result h2{font-size:22px}
+#btn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#00b8c4;color:#fff;border:none;padding:15px 30px;border-radius:50px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:10}
+@media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img{height:110px}h1{font-size:24px}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="test-badge" id="testBadge">🧪 MODO TEST</div>
+
+<h1>👶 Guess the Baby <span>🎄</span></h1>
+<p class="sub">Mira las 12 fotos de bebés y adivina quién es cada uno. ¡Tienes una sola oportunidad por bebé!</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="result" id="result">
+  <h2 id="scoreText"></h2>
+  <p id="scoreMsg" style="margin-top:6px;color:#666"></p>
+  <button onclick="location.reload()" style="margin-top:12px;background:#c91f32;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Jugar de nuevo</button>
+</div>
+
+<button id="btn" onclick="verificar()">✨ Ver mi puntaje</button>
+
+<script>
+// 🔧 CAMBIA ESTO: true = modo test activado (muestra respuestas), false = modo normal para publicar
+const MODO_TEST = true;
+
+// ⚠️ AQUÍ EDITAS QUIÉN ES CADA BEBÉ - Cambia solo el nombre
+const RESPUESTAS = {
+  1: "Alexandra Castillo",
+  2: "Carla Enriquez",
+  3: "Gabriela Martinez",
+  4: "Jennifer Castillo",
+  5: "John Barandiaran",
+  6: "Luis Garcia",
+  7: "Nayely Caballero",
+  8: "Nicole Ramos",
+  9: "Patrick Ruiz",
+  10: "Roisa Villanueva",
+  11: "Rosario Gomez",
+  12: "Sandra Marca"
+};
+
+const NOMBRES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
+const grid = document.getElementById('grid');
+
+if(MODO_TEST){
+  document.getElementById('testBadge').style.display = 'block';
+}
+
+for(let i=1;i<=12;i++){
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="num">BEBÉ ${i}</div>
+    <img src="bebe${i}.jpg" onclick="window.open(this.src)" onerror="this.src='https://via.placeholder.com/400x300?text=Bebe+${i}'">
+    <select id="sel${i}">
+      <option value="">¿Quién es?</option>
+      ${NOMBRES.map(n=>`<option>${n}</option>`).join('')}
+    </select>
+    <div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>
+  `;
+  grid.appendChild(div);
+  if(MODO_TEST){
+    document.getElementById('ans'+i).style.display = 'block';
+  }
+}
+
+function verificar(){
+  let aciertos = 0;
+  for(let i=1;i<=12;i++){
+    const sel = document.getElementById('sel'+i);
+    if(sel.value === RESPUESTAS[i]){
+      aciertos++;
+      sel.classList.add('correct'); sel.classList.remove('wrong');
+    } else {
+      sel.classList.add('wrong'); sel.classList.remove('correct');
+    }
+  }
+  const r = document.getElementById('result');
+  r.style.display = 'block';
+  document.getElementById('scoreText').textContent = `¡Acertaste ${aciertos} de 12! 🎉`;
+  document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
+  r.scrollIntoView({behavior:'smooth'});
+  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+}
+</script>
+</body>
+</html>
