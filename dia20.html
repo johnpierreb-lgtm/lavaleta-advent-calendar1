@@ -121,7 +121,6 @@ function launchFireworks(){ const colors=['#FFD700','#FF3333','#00FF88','#FFFFFF
 const bgMusic=document.getElementById('bgMusic'); const finalMusic=document.getElementById('finalMusic'); const musicBtn=document.getElementById('musicBtn');
 let musicPlaying=false; bgMusic.volume=0.35; finalMusic.volume=0.4;
 function updateBtn(){ musicBtn.textContent=musicPlaying?'🔊':'🔇'; }
-// ✅ La música solo se detiene si el usuario le da al botón. Nunca se pausa sola al terminar.
 musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await bgMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
 function abrirFoto(src){ document.getElementById('photoBig').src = src; document.getElementById('photoModal').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
 function cerrarFoto(){ document.getElementById('photoModal').style.display = 'none'; document.getElementById('photoBig').src = ''; document.body.style.overflow = ''; }
@@ -164,7 +163,9 @@ async function intentarEntrar(){
   const encontrado=PARTICIPANTES.find(n=>normalizar(n)===normalizar(nombreRaw));
   if(!encontrado){ msgEl.className='error'; msgEl.textContent='❌ Ese nombre no está en la lista de participantes.'; return; }
   jugador=encontrado; jugadorKey=normalizar(encontrado);
-  document.getElementById('btnEntrar').disabled=true; msgEl.className='ok'; msgEl.textContent='⏳ Revisando en Google Sheet...';
+  document.getElementById('btnEntrar').disabled=true;
+  // ✅ Revisión en segundo plano, sin mostrar nada
+  msgEl.className=''; msgEl.textContent='';
   const check = await checkEnSheet(jugador);
   document.getElementById('btnEntrar').disabled=false;
   if(check.existe && check.terminado){
@@ -181,7 +182,7 @@ async function intentarEntrar(){
     return;
   }
   datosSheet=null;
-  msgEl.className='ok'; msgEl.textContent=`✅ ¡Hola ${jugador}! Listo para empezar.`;
+  msgEl.className=''; msgEl.textContent='';
   empezarJuego(false, 120, {});
 }
 function continuarJuego(){
@@ -225,11 +226,9 @@ function verificar(porTiempo){
   document.getElementById('scoreText').textContent = porTiempo ? `⏰ ¡Se acabó el tiempo, ${jugador}! Acertaste ${aciertos} de 12` : `¡${jugador}, acertaste ${aciertos} de 12! 🎉`;
   document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
   document.getElementById('btn').style.display='none';
-  // ✅ YA NO SE PAUSA LA MÚSICA - sigue sonando
   launchFireworks(); setTimeout(launchFireworks,600);
   r.scrollIntoView({behavior:'smooth'});
 }
-// ✅ CONCURSO SOLO DÍA 20 - Revelación solo al terminar el 20 (21 dic 00:00 Perú)
 function getPeruNow(){
   const parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',day:'numeric',month:'numeric',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
   const get = t => Number(parts.find(p=>p.type===t).value);
@@ -242,7 +241,6 @@ function esMedianocheDia20(){
 let midnightMostrada=false;
 function mostrarMedianoche(esTest){
   if(midnightMostrada && !esTest) return;
-  // Solo en test o en la medianoche real del Día 20
   if(!esTest && !esMedianocheDia20()) return;
   midnightMostrada=true;
   const rg=document.getElementById('revealGrid'); rg.innerHTML='';
@@ -262,7 +260,6 @@ function mostrarMedianoche(esTest){
 function cerrarMedianoche(){
   document.getElementById('midnightModal').style.display='none';
   finalMusic.pause();
-  // Al cerrar la revelación, vuelve la canción principal
   bgMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
 }
 setInterval(()=>{ if(esMedianocheDia20()){ mostrarMedianoche(false); } },10000);
