@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Guess the Baby 👶🎄</title>
+<title>Día 20 - Guess the Baby 👶🎄</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{background:#c91f32;padding:20px 12px 80px;color:#222;overflow-x:hidden}
@@ -34,8 +34,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 #msg{margin-top:12px;font-weight:700;font-size:14px;min-height:20px}
 #msg.error{color:#c91f32}
 #msg.ok{color:#1f8b4c}
-.allowed{margin-top:16px;text-align:left;background:#fff8f0;border-radius:12px;padding:12px;font-size:13px;max-height:220px;overflow-y:auto}
-.allowed ul{columns:2;list-style:none;margin-top:6px;color:#555}
 .grid{max-width:1000px;margin:18px auto;display:none;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
 .card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer;background:#eee}
@@ -72,7 +70,7 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <span class="emoji">👶🎅🎄</span>
   <h1>GUESS<br>THE BABY!</h1>
   <p class="subtitle"><span>✨ ¿Quién es quién? ✨</span></p>
-  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">2 minutos • Solo 1 intento • A las 00:00 se revelan todos</p>
+  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">DÍA 20 • 2 minutos • Solo 1 intento • A las 00:00 se revelan todos</p>
   <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
 </div>
 
@@ -85,7 +83,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <button id="btnEntrar" onclick="intentarEntrar()">▶️ EMPEZAR JUEGO</button>
   <button id="btnContinuar" class="secondary" onclick="continuarJuego()" style="display:none">⏯️ CONTINUAR MI JUEGO</button>
   <button id="btnVerPuntaje" class="secondary" onclick="verMiPuntajeGuardado()" style="display:none">🏆 VER MI PUNTAJE</button>
-  <div class="allowed"><b>✅ Participantes que pueden jugar (113):</b><ul id="allowedUl"></ul></div>
 </div>
 
 <div id="timerBox"><div class="row"><span>👤 Jugando: <span id="currentPlayer"></span></span><span id="timer">⏰ 02:00</span></div><div class="bar"><div id="barFill"></div></div></div>
@@ -107,19 +104,14 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 </div>
 
 <script>
-const MODO_TEST = true;
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
-fetch(SCRIPT_URL + '?action=initBaby&t=' + Date.now()).catch(()=>{});
-
-// 👶 SOLO 12 BEBÉS - SON LAS RESPUESTAS
+const MODO_TEST = false;
+// ✅ MISMO SCRIPT QUE YA TENÍAS - EL DE CONCURSOS (Día 3,6,8,9,12,13,15,17,20)
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+fetch(SCRIPT_URL + '?action=initBaby&concurso=dia20&t=' + Date.now()).catch(()=>{});
 const REALES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
 const TODOS = [...REALES];
-
-// 👥 SOLO PARTICIPANTES - 113 DE LA LISTA DEL DÍA 15 - PUEDEN ENTRAR A JUGAR
 const PARTICIPANTES = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
-
 const RESPUESTAS = {}; REALES.forEach((n,idx)=>{ RESPUESTAS[idx+1]=n; });
-document.getElementById('allowedUl').innerHTML = PARTICIPANTES.map(n=>`<li>• ${n}</li>`).join('');
 document.getElementById('listaNombres').innerHTML = PARTICIPANTES.map(n=>`<option value="${n}">`).join('');
 const grid = document.getElementById('grid');
 if(MODO_TEST){ document.getElementById('testBadge').style.display='block'; document.getElementById('testMidnightBtn').style.display='block'; }
@@ -150,10 +142,10 @@ for(let i=1;i<=12;i++){
 }
 function normalizar(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,' '); }
 async function checkEnSheet(nombre){
-  try{ const r = await fetch(SCRIPT_URL + '?action=checkBaby&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now()); const j = await r.json(); return j; }catch(e){ return {existe:false, error:true}; }
+  try{ const r = await fetch(SCRIPT_URL + '?action=checkBaby&concurso=dia20&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now()); const j = await r.json(); return j; }catch(e){ return {existe:false, error:true}; }
 }
 async function guardarEnSheet(payload){
-  try{ await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({tipo:'guessBaby', ...payload})}); }catch(e){}
+  try{ await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({tipo:'DIA20', tipoConcurso:'DIA20', concurso:'dia20', ...payload})}); }catch(e){}
 }
 function getSelecciones(){ const s={}; for(let i=1;i<=12;i++) s[i]=document.getElementById('sel'+i).value; return s; }
 let guardando=false;
@@ -161,7 +153,7 @@ function guardarProgresoSheet(){
   if(!jugador || juegoTerminado) return;
   if(guardando) return; guardando=true;
   setTimeout(()=>{ guardando=false; }, 2000);
-  guardarEnSheet({nombre:jugador, puntos:'', estado:'EN_CURSO', tiempoRestante: tiempoRestante, selecciones: getSelecciones()});
+  guardarEnSheet({nombre:jugador, puntos:'', estado:'EN_CURSO', tiempoRestante: tiempoRestante, selecciones: getSelecciones(), respuesta: JSON.stringify(getSelecciones())});
 }
 let tiempoRestante=120, timerInterval=null, jugador="", jugadorKey="", juegoTerminado=false, datosSheet=null;
 const msgEl=document.getElementById('msg');
@@ -214,7 +206,7 @@ function empezarJuego(esContinuar, tiempoInicial, seleccionesPrevias){
   if(seleccionesPrevias){ for(let i=1;i<=12;i++){ if(seleccionesPrevias[i]) document.getElementById('sel'+i).value=seleccionesPrevias[i]; } }
   actualizarTimerUI();
   bgMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
-  if(!esContinuar){ guardarEnSheet({nombre:jugador, puntos:'', estado:'EN_CURSO', tiempoRestante:tiempoRestante, selecciones:getSelecciones()}); }
+  if(!esContinuar){ guardarEnSheet({nombre:jugador, puntos:'', estado:'EN_CURSO', tiempoRestante:tiempoRestante, selecciones:getSelecciones(), respuesta: JSON.stringify(getSelecciones())}); }
   clearInterval(timerInterval);
   timerInterval=setInterval(()=>{ tiempoRestante--; actualizarTimerUI(); if(tiempoRestante%5===0) guardarProgresoSheet(); if(tiempoRestante<=0){ clearInterval(timerInterval); verificar(true); } },1000);
 }
@@ -228,7 +220,7 @@ function verificar(porTiempo){
   clearInterval(timerInterval); juegoTerminado=true;
   let aciertos=0;
   for(let i=1;i<=12;i++){ const sel=document.getElementById('sel'+i); if(sel.value===RESPUESTAS[i]){ aciertos++; sel.classList.add('correct'); sel.classList.remove('wrong'); } else { sel.classList.add('wrong'); sel.classList.remove('correct'); } sel.disabled=true; }
-  guardarEnSheet({nombre:jugador, puntos:aciertos, estado:'TERMINADO', tiempoRestante:0, selecciones:getSelecciones()});
+  guardarEnSheet({nombre:jugador, puntos:aciertos, estado:'TERMINADO', tiempoRestante:0, selecciones:getSelecciones(), respuesta: JSON.stringify(getSelecciones())});
   const r=document.getElementById('result'); r.style.display='block';
   document.getElementById('scoreText').textContent = porTiempo ? `⏰ ¡Se acabó el tiempo, ${jugador}! Acertaste ${aciertos} de 12` : `¡${jugador}, acertaste ${aciertos} de 12! 🎉`;
   document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
