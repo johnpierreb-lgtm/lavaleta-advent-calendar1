@@ -13,7 +13,7 @@ h1 span{font-size:38px}
 .sub{text-align:center;color:#ffe8a8;margin:8px 0 18px;font-weight:600}
 .grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
-.card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer}
+.card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer;background:#eee}
 .num{background:#c91f32;color:#fff;font-weight:800;padding:6px;font-size:15px}
 .card select{width:88%;padding:10px;border-radius:10px;border:2px solid #eee;margin-top:10px;font-size:14px;font-weight:600}
 .card select.correct{border-color:#1f8b4c;background:#e8f9ef}
@@ -31,7 +31,7 @@ h1 span{font-size:38px}
 <div class="test-badge" id="testBadge">🧪 MODO TEST</div>
 
 <h1>👶 Guess the Baby <span>🎄</span></h1>
-<p class="sub">Mira las 12 fotos de bebés y adivina quién es cada uno. ¡Tienes una sola oportunidad por bebé!</p>
+<p class="sub">Mira las 12 fotos de bebés y adivina quién es cada uno.</p>
 
 <div class="grid" id="grid"></div>
 
@@ -44,24 +44,33 @@ h1 span{font-size:38px}
 <button id="btn" onclick="verificar()">✨ Ver mi puntaje</button>
 
 <script>
-// 🔧 CAMBIA ESTO: true = modo test activado (muestra respuestas), false = modo normal para publicar
 const MODO_TEST = true;
-const RESPUESTAS = {
-  1: "Alexandra Castillo",
-  2: "Carla Enriquez",
-  3: "Gabriela Martinez",
-  4: "Jennifer Castillo",
-  5: "John Barandiaran",
-  6: "Luis Garcia",
-  7: "Nayely Caballero",
-  8: "Nicole Ramos",
-  9: "Patrick Ruiz",
-  10: "Roisa Villanueva",
-  11: "Rosario Gomez",
-  12: "Sandra Marca"
-};
 
-const NOMBRES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
+// ✅ AQUÍ ESTÁ EL ARREGLO: Tus fotos se llaman con el nombre de la persona + .jpeg
+// El orden de esta lista = el orden que saldrá como BEBÉ 1, BEBÉ 2, etc.
+// Si quieres cambiar el orden, solo mueve la línea de lugar. NO cambies el nombre, debe ser igual al archivo.
+const FOTOS = [
+  "Alexandra Castillo.jpeg",
+  "Carla Enriquez.jpeg",
+  "Gabriela Martinez.jpeg",
+  "Jennifer Castillo.jpeg",
+  "John Barandiaran.jpeg",
+  "Luis Garcia.jpeg",
+  "Nayely Caballero.jpeg",
+  "Nicole Ramos.jpeg",
+  "Patrick Ruiz.jpeg",
+  "Roisa Villanueva.jpeg",
+  "Rosario Gomez.jpeg",
+  "Sandra Marca.jpeg"
+];
+
+// La respuesta correcta se saca automáticamente del nombre del archivo
+const RESPUESTAS = {};
+FOTOS.forEach((f, idx) => {
+  RESPUESTAS[idx+1] = f.replace('.jpeg','').replace('.jpg','').replace('.png','');
+});
+
+const NOMBRES = [...FOTOS.map(f=>f.replace('.jpeg','').replace('.jpg','').replace('.png',''))];
 const grid = document.getElementById('grid');
 
 if(MODO_TEST){
@@ -69,11 +78,12 @@ if(MODO_TEST){
 }
 
 for(let i=1;i<=12;i++){
+  const archivo = FOTOS[i-1];
   const div = document.createElement('div');
   div.className = 'card';
   div.innerHTML = `
     <div class="num">BEBÉ ${i}</div>
-    <img src="bebe${i}.jpg" onclick="window.open(this.src)" onerror="this.src='https://via.placeholder.com/400x300?text=Bebe+${i}'">
+    <img src="${encodeURI(archivo)}" onclick="window.open(this.src)">
     <select id="sel${i}">
       <option value="">¿Quién es?</option>
       ${NOMBRES.map(n=>`<option>${n}</option>`).join('')}
@@ -102,7 +112,6 @@ function verificar(){
   document.getElementById('scoreText').textContent = `¡Acertaste ${aciertos} de 12! 🎉`;
   document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
   r.scrollIntoView({behavior:'smooth'});
-  window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
 }
 </script>
 </body>
