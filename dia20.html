@@ -70,13 +70,13 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <span class="emoji">👶🎅🎄</span>
   <h1>GUESS<br>THE BABY!</h1>
   <p class="subtitle"><span>✨ ¿Quién es quién? ✨</span></p>
-  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">DÍA 20 • 2 minutos • Solo 1 intento • A las 00:00 se revelan todos</p>
+  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">2 minutos • Solo 1 intento • A las 00:00 se revelan todos</p>
   <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
 </div>
 
 <div id="startScreen">
   <h2>🎮 ¡A jugar!</h2>
-  <p style="color:#666;font-size:14px;line-height:1.5">Escribe tu nombre exacto como aparece en Teams.<br>Solo puedes jugar <b>1 vez</b>. Si sales, puedes continuar con el tiempo que te quedaba.</p>
+  <p style="color:#666;font-size:14px;line-height:1.5">Solo puedes jugar <b>1 vez</b>. Si sales, puedes continuar con el tiempo que te quedaba.</p>
   <input id="playerName" placeholder="Ej: John Barandiaran" list="listaNombres">
   <datalist id="listaNombres"></datalist>
   <div id="msg"></div>
@@ -105,7 +105,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 
 <script>
 const MODO_TEST = false;
-// ✅ MISMO SCRIPT QUE YA TENÍAS - EL DE CONCURSOS (Día 3,6,8,9,12,13,15,17,20)
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 fetch(SCRIPT_URL + '?action=initBaby&concurso=dia20&t=' + Date.now()).catch(()=>{});
 const REALES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
