@@ -34,7 +34,7 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 #msg{margin-top:12px;font-weight:700;font-size:14px;min-height:20px}
 #msg.error{color:#c91f32}
 #msg.ok{color:#1f8b4c}
-.allowed{margin-top:16px;text-align:left;background:#fff8f0;border-radius:12px;padding:12px;font-size:13px}
+.allowed{margin-top:16px;text-align:left;background:#fff8f0;border-radius:12px;padding:12px;font-size:13px;max-height:220px;overflow-y:auto}
 .allowed ul{columns:2;list-style:none;margin-top:6px;color:#555}
 .grid{max-width:1000px;margin:18px auto;display:none;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
@@ -52,6 +52,11 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 .reveal-card{background:#fff;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:10px}
 .reveal-card img{width:100%;height:150px;object-fit:cover}
 .reveal-card b{display:block;margin-top:8px;font-size:14px}
+#photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30000;justify-content:center;align-items:center;padding:20px}
+#photoModal img{max-width:92vw;max-height:82vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoomIn .3s ease}
+@keyframes zoomIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+#photoClose{position:absolute;top:12px;right:22px;font-size:52px;color:#fff;cursor:pointer;line-height:1}
+#photoHint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
 @media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:110px}h1{font-size:38px}}
 @media(max-width:420px){.grid,.reveal-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -73,14 +78,14 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 
 <div id="startScreen">
   <h2>🎮 ¡A jugar!</h2>
-  <p style="color:#666;font-size:14px;line-height:1.5">Escribe tu nombre exacto como está en la lista.<br>Solo puedes jugar <b>1 vez</b>. Si sales, puedes continuar con el tiempo que te quedaba.</p>
-  <input id="playerName" placeholder="Ej: Alexandra Castillo" list="listaNombres">
+  <p style="color:#666;font-size:14px;line-height:1.5">Escribe tu nombre exacto como aparece en Teams.<br>Solo puedes jugar <b>1 vez</b>. Si sales, puedes continuar con el tiempo que te quedaba.</p>
+  <input id="playerName" placeholder="Ej: John Barandiaran" list="listaNombres">
   <datalist id="listaNombres"></datalist>
   <div id="msg"></div>
   <button id="btnEntrar" onclick="intentarEntrar()">▶️ EMPEZAR JUEGO</button>
   <button id="btnContinuar" class="secondary" onclick="continuarJuego()" style="display:none">⏯️ CONTINUAR MI JUEGO</button>
   <button id="btnVerPuntaje" class="secondary" onclick="verMiPuntajeGuardado()" style="display:none">🏆 VER MI PUNTAJE</button>
-  <div class="allowed"><b>✅ Personas que pueden jugar:</b><ul id="allowedUl"></ul></div>
+  <div class="allowed"><b>✅ Participantes que pueden jugar (113):</b><ul id="allowedUl"></ul></div>
 </div>
 
 <div id="timerBox"><div class="row"><span>👤 Jugando: <span id="currentPlayer"></span></span><span id="timer">⏰ 02:00</span></div><div class="bar"><div id="barFill"></div></div></div>
@@ -95,40 +100,46 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <button onclick="cerrarMedianoche()" style="display:block;margin:20px auto;background:#00b8c4;color:#fff;border:none;padding:14px 30px;border-radius:30px;font-weight:800;font-size:16px;cursor:pointer">Cerrar</button>
 </div>
 
-<script>
-const MODO_TEST = false;
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
+<div id="photoModal">
+  <span id="photoClose" onclick="cerrarFoto()">&times;</span>
+  <img id="photoBig" src="">
+  <div id="photoHint">Pulsa ESC o toca fuera para cerrar • El tiempo sigue corriendo</div>
+</div>
 
-// ✅ Crea el Sheet GuessBaby automáticamente al entrar
+<script>
+const MODO_TEST = true;
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzQKS8cO390kI3492O10Orbx0LVYwEnX_2Q7odkVhOKHxfTBe7LF3S0X9AeIRFCGs3SrA/exec";
 fetch(SCRIPT_URL + '?action=initBaby&t=' + Date.now()).catch(()=>{});
 
+// 👶 SOLO 12 BEBÉS - SON LAS RESPUESTAS
 const REALES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
-const FALSOS = ["Mariana Torres","Diego Ramirez","Sofia Herrera","Carlos Mendoza","Valentina Quispe"];
-const TODOS = [...REALES, ...FALSOS];
+const TODOS = [...REALES];
+
+// 👥 SOLO PARTICIPANTES - 113 DE LA LISTA DEL DÍA 15 - PUEDEN ENTRAR A JUGAR
+const PARTICIPANTES = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
+
 const RESPUESTAS = {}; REALES.forEach((n,idx)=>{ RESPUESTAS[idx+1]=n; });
-document.getElementById('allowedUl').innerHTML = REALES.map(n=>`<li>• ${n}</li>`).join('');
-document.getElementById('listaNombres').innerHTML = REALES.map(n=>`<option value="${n}">`).join('');
+document.getElementById('allowedUl').innerHTML = PARTICIPANTES.map(n=>`<li>• ${n}</li>`).join('');
+document.getElementById('listaNombres').innerHTML = PARTICIPANTES.map(n=>`<option value="${n}">`).join('');
 const grid = document.getElementById('grid');
 if(MODO_TEST){ document.getElementById('testBadge').style.display='block'; document.getElementById('testMidnightBtn').style.display='block'; }
-
-// Nieve
 for(let i=0;i<40;i++){ const s=document.createElement('div'); s.className='snow'; s.textContent='❄'; s.style.left=Math.random()*100+'vw'; s.style.opacity=Math.random(); s.style.fontSize=(12+Math.random()*20)+'px'; s.style.animationDuration=(5+Math.random()*8)+'s'; s.style.animationDelay=(-Math.random()*10)+'s'; document.body.appendChild(s); }
-// Fuegos
 const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d'); let particles=[];
 function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } resize(); window.addEventListener('resize',resize);
 function launchFireworks(){ const colors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF']; for(let e=0;e<3;e++){ const x=Math.random()*window.innerWidth, y=Math.random()*window.innerHeight*0.5, c=colors[Math.floor(Math.random()*colors.length)]; for(let i=0;i<80;i++){ const a=Math.random()*Math.PI*2, s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color:c}); } } function anim(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; if(particles.length>0) requestAnimationFrame(anim); else ctx.clearRect(0,0,canvas.width,canvas.height); } anim(); }
-// Música
 const bgMusic=document.getElementById('bgMusic'); const finalMusic=document.getElementById('finalMusic'); const musicBtn=document.getElementById('musicBtn');
 let musicPlaying=false; bgMusic.volume=0.35; finalMusic.volume=0.4;
 function updateBtn(){ musicBtn.textContent=musicPlaying?'🔊':'🔇'; }
 musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await bgMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
-
-// Tarjetas
+function abrirFoto(src){ document.getElementById('photoBig').src = src; document.getElementById('photoModal').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
+function cerrarFoto(){ document.getElementById('photoModal').style.display = 'none'; document.getElementById('photoBig').src = ''; document.body.style.overflow = ''; }
+document.getElementById('photoModal').addEventListener('click', function(e){ if(e.target === this) cerrarFoto(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ const fotoAbierta = document.getElementById('photoModal').style.display === 'flex'; if(fotoAbierta){ cerrarFoto(); return; } const midnightAbierta = document.getElementById('midnightModal').style.display === 'block'; if(midnightAbierta){ cerrarMedianoche(); } } });
 for(let i=1;i<=12;i++){
   const nombre=REALES[i-1];
   const div=document.createElement('div'); div.className='card';
   const opciones=[...TODOS].sort(()=>Math.random()-0.5);
-  div.innerHTML=`<img id="img${i}" onclick="window.open(this.src)"><select id="sel${i}"><option value="">¿Quién es?</option>${opciones.map(n=>`<option>${n}</option>`).join('')}</select><div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>`;
+  div.innerHTML=`<img id="img${i}" onclick="abrirFoto(this.src)"><select id="sel${i}"><option value="">¿Quién es?</option>${opciones.map(n=>`<option>${n}</option>`).join('')}</select><div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>`;
   grid.appendChild(div);
   const img=document.getElementById('img'+i);
   const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
@@ -137,25 +148,14 @@ for(let i=1;i<=12;i++){
   if(MODO_TEST) document.getElementById('ans'+i).style.display='block';
   document.getElementById('sel'+i).addEventListener('change', ()=>{ guardarProgresoSheet(); });
 }
-
-// ===== GOOGLE SHEET =====
-function normalizar(n){ return n.trim().toLowerCase().replace(/\s+/g,' '); }
+function normalizar(n){ return n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,' '); }
 async function checkEnSheet(nombre){
-  try{
-    const r = await fetch(SCRIPT_URL + '?action=checkBaby&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now());
-    const j = await r.json();
-    return j;
-  }catch(e){ return {existe:false, error:true}; }
+  try{ const r = await fetch(SCRIPT_URL + '?action=checkBaby&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now()); const j = await r.json(); return j; }catch(e){ return {existe:false, error:true}; }
 }
 async function guardarEnSheet(payload){
-  try{
-    await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({tipo:'guessBaby', ...payload})});
-  }catch(e){}
+  try{ await fetch(SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({tipo:'guessBaby', ...payload})}); }catch(e){}
 }
-function getSelecciones(){
-  const s={}; for(let i=1;i<=12;i++) s[i]=document.getElementById('sel'+i).value;
-  return s;
-}
+function getSelecciones(){ const s={}; for(let i=1;i<=12;i++) s[i]=document.getElementById('sel'+i).value; return s; }
 let guardando=false;
 function guardarProgresoSheet(){
   if(!jugador || juegoTerminado) return;
@@ -163,16 +163,14 @@ function guardarProgresoSheet(){
   setTimeout(()=>{ guardando=false; }, 2000);
   guardarEnSheet({nombre:jugador, puntos:'', estado:'EN_CURSO', tiempoRestante: tiempoRestante, selecciones: getSelecciones()});
 }
-
 let tiempoRestante=120, timerInterval=null, jugador="", jugadorKey="", juegoTerminado=false, datosSheet=null;
 const msgEl=document.getElementById('msg');
-
 async function intentarEntrar(){
   const input=document.getElementById('playerName');
   const nombreRaw=input.value.trim();
   if(!nombreRaw){ msgEl.className='error'; msgEl.textContent='⚠️ Escribe tu nombre'; return; }
-  const encontrado=REALES.find(n=>normalizar(n)===normalizar(nombreRaw));
-  if(!encontrado){ msgEl.className='error'; msgEl.textContent='❌ Ese nombre no está en la lista.'; return; }
+  const encontrado=PARTICIPANTES.find(n=>normalizar(n)===normalizar(nombreRaw));
+  if(!encontrado){ msgEl.className='error'; msgEl.textContent='❌ Ese nombre no está en la lista de participantes.'; return; }
   jugador=encontrado; jugadorKey=normalizar(encontrado);
   document.getElementById('btnEntrar').disabled=true; msgEl.className='ok'; msgEl.textContent='⏳ Revisando en Google Sheet...';
   const check = await checkEnSheet(jugador);
@@ -238,14 +236,13 @@ function verificar(porTiempo){
   bgMusic.pause(); launchFireworks(); setTimeout(launchFireworks,600);
   r.scrollIntoView({behavior:'smooth'});
 }
-// Medianoche
 let midnightMostrada=false;
 function mostrarMedianoche(esTest){
   if(midnightMostrada && !esTest) return; midnightMostrada=true;
   const rg=document.getElementById('revealGrid'); rg.innerHTML='';
   REALES.forEach((nombre, idx)=>{
     const d=document.createElement('div'); d.className='reveal-card';
-    d.innerHTML=`<img id="rev${idx}"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
+    d.innerHTML=`<img id="rev${idx}" onclick="abrirFoto(this.src)"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
     rg.appendChild(d);
     const img=document.getElementById('rev'+idx);
     const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
