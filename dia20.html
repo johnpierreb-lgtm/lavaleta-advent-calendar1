@@ -6,61 +6,212 @@
 <title>Guess the Baby 👶🎄</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
-body{background:#c91f32;padding:20px 12px 60px;color:#222}
+body{background:#c91f32;padding:20px 12px 80px;color:#222;overflow-x:hidden}
 .test-badge{position:fixed;bottom:15px;left:15px;z-index:10000;background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:6px 12px;border-radius:20px;pointer-events:none;display:none}
-h1{text-align:center;color:#fff;font-size:30px;line-height:1.2}
-.sub{text-align:center;color:#ffe8a8;margin:8px 0 18px;font-weight:600}
-.grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#musicBtn{position:fixed;top:15px;left:15px;z-index:10001;background:#fff;border:none;border-radius:50%;width:46px;height:46px;cursor:pointer;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.snow{position:fixed;top:-10px;color:white;pointer-events:none;animation:snowfall linear infinite;z-index:9000}
+@keyframes snowfall{to{transform:translateY(110vh)}}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998}
+.title-box{text-align:center;margin:10px 0 5px;position:relative;z-index:2}
+.title-box .emoji{font-size:55px;display:block;animation:bounce 1.2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+h1{font-size:52px;line-height:.95;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#FFD700,#fff,#FFD700,#fff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.5s linear infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+@keyframes shine{to{background-position:200% center}}
+.subtitle{color:#fff;font-weight:800;font-size:19px;margin-top:8px}
+.subtitle span{background:#00b8c4;padding:4px 14px;border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+#timerBox{max-width:1000px;margin:14px auto;background:#fff;border-radius:16px;padding:12px 16px;display:none;position:sticky;top:10px;z-index:100;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#timerBox .row{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+#timer{font-size:26px;color:#c91f32}
+#timer.urgent{color:#fff;background:#c91f32;padding:2px 12px;border-radius:20px;animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.5}}
+.bar{height:10px;background:#eee;border-radius:20px;margin-top:8px;overflow:hidden}
+#barFill{height:100%;background:linear-gradient(90deg,#00b8c4,#FFD700);width:100%;transition:width 1s linear}
+#startScreen{max-width:520px;margin:20px auto;background:#fff;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#startScreen h2{font-size:24px;margin-bottom:8px}
+#startScreen p{color:#666;font-size:14px;line-height:1.5;margin-bottom:14px}
+#startScreen input{width:100%;padding:14px;border-radius:12px;border:2px solid #eee;font-size:16px;font-weight:700;text-align:center}
+#startScreen button{width:100%;margin-top:14px;background:#1f8b4c;color:#fff;border:none;padding:15px;border-radius:12px;font-weight:800;font-size:17px;cursor:pointer}
+.live-box{max-width:1000px;margin:14px auto;background:#fff;border-radius:16px;padding:14px;display:none}
+.live-box h3{text-align:center;color:#c91f32;font-size:17px}
+#liveRanking{margin-top:8px;font-size:14px;line-height:1.8;text-align:center}
+.grid{max-width:1000px;margin:18px auto;display:none;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
 .card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer;background:#eee}
-.num{background:#c91f32;color:#fff;font-weight:800;padding:6px;font-size:15px}
 .card select{width:88%;padding:10px;border-radius:10px;border:2px solid #eee;margin-top:10px;font-size:14px;font-weight:600}
 .card select.correct{border-color:#1f8b4c;background:#e8f9ef}
 .card select.wrong{border-color:#e22b3f;background:#ffecec}
 .test-answer{display:none;background:#FFF3CD;color:#856404;font-size:12px;font-weight:700;padding:6px 8px;margin:8px 10px 0;border-radius:8px}
-.result{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:16px;padding:16px;text-align:center;display:none}
-#btn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#00b8c4;color:#fff;border:none;padding:15px 30px;border-radius:50px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:10}
-@media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img{height:110px}h1{font-size:24px}}
-@media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+.result{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:16px;padding:20px;text-align:center;display:none}
+#btn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#00b8c4;color:#fff;border:none;padding:15px 30px;border-radius:50px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:10;display:none}
+/* 🎄 REVELACIÓN MEDIANOCHE */
+#midnightModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20000;overflow-y:auto;padding:20px}
+#midnightModal h2{text-align:center;color:#FFD700;font-size:34px;margin:10px 0}
+#midnightModal p{text-align:center;color:#fff;margin-bottom:18px}
+.reveal-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.reveal-card{background:#fff;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:10px}
+.reveal-card img{width:100%;height:150px;object-fit:cover}
+.reveal-card b{display:block;margin-top:8px;font-size:14px}
+@media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:110px}h1{font-size:38px}}
+@media(max-width:420px){.grid,.reveal-grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <div class="test-badge" id="testBadge">🧪 MODO TEST</div>
-<h1>👶 Guess the Baby 🎄</h1>
-<p class="sub">Mira las 12 fotos de bebés y adivina quién es cada uno.</p>
+<button id="musicBtn">🔇</button>
+<canvas id="fireworks"></canvas>
+
+<!-- 🎵 MÚSICA - Pon estos 2 mp3 en la misma carpeta que el html -->
+<audio id="bgMusic" loop><source src="Rockin Around the Christmas Tree - Brenda Lee.mp3" type="audio/mpeg"></audio>
+<audio id="finalMusic" loop><source src="Somewhere in My Memory - John Williams.mp3" type="audio/mpeg"></audio>
+
+<div class="title-box">
+  <span class="emoji">👶🎅🎄</span>
+  <h1>GUESS<br>THE BABY!</h1>
+  <p class="subtitle"><span>✨ ¿Quién es quién? ✨</span></p>
+  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">Tienes 2 minutos • A las 00:00 se revelan todos</p>
+  <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
+</div>
+
+<div id="startScreen">
+  <h2>🎮 ¡A jugar!</h2>
+  <p>Escribe tu nombre para empezar. Tendrás <b>2 minutos</b> para responder todo.<br>🎵 Suena <b>Rockin' Around The Christmas Tree</b> mientras juegas.</p>
+  <input id="playerName" placeholder="Escribe tu nombre aquí...">
+  <button onclick="empezarJuego()">▶️ EMPEZAR JUEGO</button>
+  <div style="margin-top:14px;font-size:13px;color:#888">🏆 El ranking en vivo aparecerá abajo cuando alguien termine</div>
+</div>
+
+<div id="timerBox"><div class="row"><span>👤 Jugando: <span id="currentPlayer"></span></span><span id="timer">⏰ 02:00</span></div><div class="bar"><div id="barFill"></div></div></div>
+
+<!-- 🏆 RANKING EN VIVO -->
+<div class="live-box" id="liveBox"><h3>🏆 RANKING EN VIVO</h3><div id="liveRanking">Esperando jugadores...</div><p style="text-align:center;font-size:12px;color:#999;margin-top:6px">Se actualiza automáticamente cada 3 segundos</p></div>
+
 <div class="grid" id="grid"></div>
-<div class="result" id="result"><h2 id="scoreText"></h2><p id="scoreMsg" style="margin-top:6px;color:#666"></p><button onclick="location.reload()" style="margin-top:12px;background:#c91f32;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Jugar de nuevo</button></div>
-<button id="btn" onclick="verificar()">✨ Ver mi puntaje</button>
+
+<div class="result" id="result">
+  <h2 id="scoreText"></h2>
+  <p id="scoreMsg" style="margin-top:6px;color:#666"></p>
+  <button onclick="location.reload()" style="margin-top:14px;background:#c91f32;color:#fff;border:none;padding:12px 22px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Jugar de nuevo</button>
+</div>
+
+<button id="btn" onclick="verificar(false)">✨ Ver mi puntaje</button>
+
+<!-- 🌙 MODAL MEDIANOCHE -->
+<div id="midnightModal">
+  <h2>🎄 ¡REVELACIÓN! 🎄</h2>
+  <p>¡Ya son las 12! Estos eran nuestros bebés ❤️<br>🎵 Somewhere In My Memory - John Williams</p>
+  <div class="reveal-grid" id="revealGrid"></div>
+  <button onclick="cerrarMedianoche()" style="display:block;margin:20px auto;background:#00b8c4;color:#fff;border:none;padding:14px 30px;border-radius:30px;font-weight:800;font-size:16px;cursor:pointer">Cerrar</button>
+</div>
+
 <script>
 const MODO_TEST = true;
-const NOMBRES_BASE = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
-const RESPUESTAS = {};
-NOMBRES_BASE.forEach((n,idx)=>{ RESPUESTAS[idx+1]=n; });
+const REALES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
+const FALSOS = ["Mariana Torres","Diego Ramirez","Sofia Herrera","Carlos Mendoza","Valentina Quispe"];
+const TODOS = [...REALES, ...FALSOS];
+const RESPUESTAS = {}; REALES.forEach((n,idx)=>{ RESPUESTAS[idx+1]=n; });
 const grid = document.getElementById('grid');
-if(MODO_TEST) document.getElementById('testBadge').style.display='block';
+if(MODO_TEST){ document.getElementById('testBadge').style.display='block'; document.getElementById('testMidnightBtn').style.display='block'; }
 
-function cargarFoto(img, nombre){
-  const intentos = [nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', nombre+'.webp', 'bebes/'+nombre+'.jpg', 'bebes/'+nombre+'.jpeg'];
-  let pos=0;
-  img.onerror=()=>{ pos++; if(pos<intentos.length){ img.src=encodeURI(intentos[pos]); } };
-  img.src=encodeURI(intentos[0]);
+// Nieve
+for(let i=0;i<40;i++){ const s=document.createElement('div'); s.className='snow'; s.textContent='❄'; s.style.left=Math.random()*100+'vw'; s.style.opacity=Math.random(); s.style.fontSize=(12+Math.random()*20)+'px'; s.style.animationDuration=(5+Math.random()*8)+'s'; s.style.animationDelay=(-Math.random()*10)+'s'; document.body.appendChild(s); }
+
+// Fuegos
+const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d'); let particles=[];
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } resize(); window.addEventListener('resize',resize);
+function launchFireworks(){ const colors=['#FFD700','#FF3333','#00FF88','#FFFFFF','#FF69B4','#00BFFF']; for(let e=0;e<3;e++){ const x=Math.random()*window.innerWidth, y=Math.random()*window.innerHeight*0.5, c=colors[Math.floor(Math.random()*colors.length)]; for(let i=0;i<80;i++){ const a=Math.random()*Math.PI*2, s=Math.random()*5+1; particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,radius:Math.random()*3+1,color:c}); } } function anim(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach((p,idx)=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.alpha-=0.012; ctx.globalAlpha=Math.max(0,p.alpha); ctx.beginPath(); ctx.arc(p.x,p.y,p.radius,0,Math.PI*2); ctx.fillStyle=p.color; ctx.fill(); if(p.alpha<=0) particles.splice(idx,1); }); ctx.globalAlpha=1; if(particles.length>0) requestAnimationFrame(anim); else ctx.clearRect(0,0,canvas.width,canvas.height); } anim(); }
+
+// Música
+const bgMusic=document.getElementById('bgMusic'); const finalMusic=document.getElementById('finalMusic'); const musicBtn=document.getElementById('musicBtn');
+let musicPlaying=false; bgMusic.volume=0.35; finalMusic.volume=0.4;
+function updateBtn(){ musicBtn.textContent=musicPlaying?'🔊':'🔇'; }
+musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await bgMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
+
+// Ranking en vivo
+function getRanking(){ try{ return JSON.parse(localStorage.getItem('babyRanking')||'[]'); }catch(e){ return []; } }
+function actualizarRankingVivo(){
+  const r=getRanking().sort((a,b)=>b.puntos-a.puntos);
+  const el=document.getElementById('liveRanking');
+  if(r.length===0){ el.innerHTML='Esperando jugadores...'; return; }
+  el.innerHTML=r.slice(0,10).map((p,i)=>`${i===0?'👑 ':i+1+'. '}<b>${p.nombre}</b> — ${p.puntos}/12 ${p.puntos===12?'🎉':''}`).join('<br>');
 }
+setInterval(()=>{ if(document.getElementById('liveBox').style.display==='block') actualizarRankingVivo(); },3000);
+
+// Crear tarjetas
 for(let i=1;i<=12;i++){
-  const nombre=NOMBRES_BASE[i-1];
+  const nombre=REALES[i-1];
   const div=document.createElement('div'); div.className='card';
-  div.innerHTML=`<div class="num">BEBÉ ${i}</div><img id="img${i}" onclick="window.open(this.src)"><select id="sel${i}"><option value="">¿Quién es?</option>${NOMBRES_BASE.map(n=>`<option>${n}</option>`).join('')}</select><div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>`;
+  const opciones=[...TODOS].sort(()=>Math.random()-0.5);
+  div.innerHTML=`<img id="img${i}" onclick="window.open(this.src)"><select id="sel${i}"><option value="">¿Quién es?</option>${opciones.map(n=>`<option>${n}</option>`).join('')}</select><div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>`;
   grid.appendChild(div);
-  cargarFoto(document.getElementById('img'+i), nombre);
+  const img=document.getElementById('img'+i);
+  const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
+  let pos=0; img.onerror=()=>{ pos++; if(pos<intentos.length) img.src=encodeURI(intentos[pos]); };
+  img.src=encodeURI(intentos[0]);
   if(MODO_TEST) document.getElementById('ans'+i).style.display='block';
 }
-function verificar(){
+
+let tiempoRestante=120, timerInterval=null, jugador="";
+function empezarJuego(){
+  const input=document.getElementById('playerName');
+  if(!input.value.trim()){ alert('⚠️ Escribe tu nombre para jugar'); return; }
+  jugador=input.value.trim();
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('grid').style.display='grid';
+  document.getElementById('timerBox').style.display='block';
+  document.getElementById('btn').style.display='block';
+  document.getElementById('liveBox').style.display='block';
+  document.getElementById('currentPlayer').textContent=jugador;
+  actualizarRankingVivo();
+  // 🎵 Empieza Rockin' Around The Christmas Tree
+  bgMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
+  timerInterval=setInterval(()=>{ tiempoRestante--; const m=Math.floor(tiempoRestante/60), s=tiempoRestante%60; const t=document.getElementById('timer'); t.textContent=`⏰ ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; document.getElementById('barFill').style.width=(tiempoRestante/120*100)+'%'; if(tiempoRestante<=20) t.classList.add('urgent'); if(tiempoRestante<=0){ clearInterval(timerInterval); verificar(true); } },1000);
+}
+
+function verificar(porTiempo){
+  clearInterval(timerInterval);
   let aciertos=0;
-  for(let i=1;i<=12;i++){ const sel=document.getElementById('sel'+i); if(sel.value===RESPUESTAS[i]){aciertos++; sel.classList.add('correct'); sel.classList.remove('wrong');} else {sel.classList.add('wrong'); sel.classList.remove('correct');} }
+  for(let i=1;i<=12;i++){ const sel=document.getElementById('sel'+i); if(sel.value===RESPUESTAS[i]){ aciertos++; sel.classList.add('correct'); sel.classList.remove('wrong'); } else { sel.classList.add('wrong'); sel.classList.remove('correct'); } sel.disabled=true; }
+  const ranking=getRanking(); ranking.push({nombre:jugador||'Sin nombre', puntos:aciertos, fecha:new Date().toLocaleTimeString()});
+  localStorage.setItem('babyRanking', JSON.stringify(ranking));
+  actualizarRankingVivo();
   const r=document.getElementById('result'); r.style.display='block';
-  document.getElementById('scoreText').textContent=`¡Acertaste ${aciertos} de 12! 🎉`;
-  document.getElementById('scoreMsg').textContent=aciertos===12?'¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑':aciertos>=8?'¡Muy bien! Casi los conoces a todos':aciertos>=4?'Algo conoces... pero te falta 😅':'¿Seguro trabajas aquí? 😂';
+  document.getElementById('scoreText').textContent = porTiempo ? `⏰ ¡Se acabó el tiempo, ${jugador}! Acertaste ${aciertos} de 12` : `¡${jugador}, acertaste ${aciertos} de 12! 🎉`;
+  document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
+  document.getElementById('btn').style.display='none';
+  bgMusic.pause();
+  launchFireworks(); setTimeout(launchFireworks,600);
   r.scrollIntoView({behavior:'smooth'});
 }
+
+// 🌙 MEDIANOCHE - Revelación automática
+let midnightMostrada=false;
+function mostrarMedianoche(esTest){
+  if(midnightMostrada && !esTest) return;
+  midnightMostrada=true;
+  const rg=document.getElementById('revealGrid'); rg.innerHTML='';
+  REALES.forEach((nombre, idx)=>{
+    const d=document.createElement('div'); d.className='reveal-card';
+    d.innerHTML=`<img id="rev${idx}"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
+    rg.appendChild(d);
+    const img=document.getElementById('rev'+idx);
+    const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
+    let pos=0; img.onerror=()=>{ pos++; if(pos<intentos.length) img.src=encodeURI(intentos[pos]); };
+    img.src=encodeURI(intentos[0]);
+  });
+  document.getElementById('midnightModal').style.display='block';
+  // 🎵 Cambia a Somewhere In My Memory
+  bgMusic.pause(); finalMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
+  launchFireworks(); setTimeout(launchFireworks,800); setTimeout(launchFireworks,1600);
+}
+function cerrarMedianoche(){ document.getElementById('midnightModal').style.display='none'; finalMusic.pause(); musicPlaying=false; updateBtn(); }
+
+// Revisa cada 10 segundos si ya son las 00:00
+setInterval(()=>{
+  const ahora=new Date();
+  if(ahora.getHours()===0 && ahora.getMinutes()===0){ mostrarMedianoche(false); }
+},10000);
+// Si entran justo a medianoche, mostrar de una
+(function(){ const a=new Date(); if(a.getHours()===0){ mostrarMedianoche(false); } })();
 </script>
 </body>
 </html>
