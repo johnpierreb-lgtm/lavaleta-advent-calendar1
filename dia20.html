@@ -9,7 +9,6 @@
 body{background:#c91f32;padding:20px 12px 60px;color:#222}
 .test-badge{position:fixed;bottom:15px;left:15px;z-index:10000;background:#FFD700;color:#000;font-size:11px;font-weight:800;padding:6px 12px;border-radius:20px;pointer-events:none;display:none}
 h1{text-align:center;color:#fff;font-size:30px;line-height:1.2}
-h1 span{font-size:38px}
 .sub{text-align:center;color:#ffe8a8;margin:8px 0 18px;font-weight:600}
 .grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
@@ -20,97 +19,46 @@ h1 span{font-size:38px}
 .card select.wrong{border-color:#e22b3f;background:#ffecec}
 .test-answer{display:none;background:#FFF3CD;color:#856404;font-size:12px;font-weight:700;padding:6px 8px;margin:8px 10px 0;border-radius:8px}
 .result{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:16px;padding:16px;text-align:center;display:none}
-.result h2{font-size:22px}
 #btn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#00b8c4;color:#fff;border:none;padding:15px 30px;border-radius:50px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:10}
 @media(max-width:700px){.grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img{height:110px}h1{font-size:24px}}
 @media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-
 <div class="test-badge" id="testBadge">🧪 MODO TEST</div>
-
-<h1>👶 Guess the Baby <span>🎄</span></h1>
+<h1>👶 Guess the Baby 🎄</h1>
 <p class="sub">Mira las 12 fotos de bebés y adivina quién es cada uno.</p>
-
 <div class="grid" id="grid"></div>
-
-<div class="result" id="result">
-  <h2 id="scoreText"></h2>
-  <p id="scoreMsg" style="margin-top:6px;color:#666"></p>
-  <button onclick="location.reload()" style="margin-top:12px;background:#c91f32;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Jugar de nuevo</button>
-</div>
-
+<div class="result" id="result"><h2 id="scoreText"></h2><p id="scoreMsg" style="margin-top:6px;color:#666"></p><button onclick="location.reload()" style="margin-top:12px;background:#c91f32;color:#fff;border:none;padding:10px 20px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Jugar de nuevo</button></div>
 <button id="btn" onclick="verificar()">✨ Ver mi puntaje</button>
-
 <script>
 const MODO_TEST = true;
-
-// ✅ AQUÍ ESTÁ EL ARREGLO: Tus fotos se llaman con el nombre de la persona + .jpeg
-// El orden de esta lista = el orden que saldrá como BEBÉ 1, BEBÉ 2, etc.
-// Si quieres cambiar el orden, solo mueve la línea de lugar. NO cambies el nombre, debe ser igual al archivo.
-const FOTOS = [
-  "Alexandra Castillo.jpeg",
-  "Carla Enriquez.jpeg",
-  "Gabriela Martinez.jpeg",
-  "Jennifer Castillo.jpeg",
-  "John Barandiaran.jpeg",
-  "Luis Garcia.jpeg",
-  "Nayely Caballero.jpeg",
-  "Nicole Ramos.jpeg",
-  "Patrick Ruiz.jpeg",
-  "Roisa Villanueva.jpeg",
-  "Rosario Gomez.jpeg",
-  "Sandra Marca.jpeg"
-];
-
-// La respuesta correcta se saca automáticamente del nombre del archivo
+const NOMBRES_BASE = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
 const RESPUESTAS = {};
-FOTOS.forEach((f, idx) => {
-  RESPUESTAS[idx+1] = f.replace('.jpeg','').replace('.jpg','').replace('.png','');
-});
-
-const NOMBRES = [...FOTOS.map(f=>f.replace('.jpeg','').replace('.jpg','').replace('.png',''))];
+NOMBRES_BASE.forEach((n,idx)=>{ RESPUESTAS[idx+1]=n; });
 const grid = document.getElementById('grid');
+if(MODO_TEST) document.getElementById('testBadge').style.display='block';
 
-if(MODO_TEST){
-  document.getElementById('testBadge').style.display = 'block';
+function cargarFoto(img, nombre){
+  const intentos = [nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', nombre+'.webp', 'bebes/'+nombre+'.jpg', 'bebes/'+nombre+'.jpeg'];
+  let pos=0;
+  img.onerror=()=>{ pos++; if(pos<intentos.length){ img.src=encodeURI(intentos[pos]); } };
+  img.src=encodeURI(intentos[0]);
 }
-
 for(let i=1;i<=12;i++){
-  const archivo = FOTOS[i-1];
-  const div = document.createElement('div');
-  div.className = 'card';
-  div.innerHTML = `
-    <div class="num">BEBÉ ${i}</div>
-    <img src="${encodeURI(archivo)}" onclick="window.open(this.src)">
-    <select id="sel${i}">
-      <option value="">¿Quién es?</option>
-      ${NOMBRES.map(n=>`<option>${n}</option>`).join('')}
-    </select>
-    <div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>
-  `;
+  const nombre=NOMBRES_BASE[i-1];
+  const div=document.createElement('div'); div.className='card';
+  div.innerHTML=`<div class="num">BEBÉ ${i}</div><img id="img${i}" onclick="window.open(this.src)"><select id="sel${i}"><option value="">¿Quién es?</option>${NOMBRES_BASE.map(n=>`<option>${n}</option>`).join('')}</select><div class="test-answer" id="ans${i}">✅ TEST: ${RESPUESTAS[i]}</div>`;
   grid.appendChild(div);
-  if(MODO_TEST){
-    document.getElementById('ans'+i).style.display = 'block';
-  }
+  cargarFoto(document.getElementById('img'+i), nombre);
+  if(MODO_TEST) document.getElementById('ans'+i).style.display='block';
 }
-
 function verificar(){
-  let aciertos = 0;
-  for(let i=1;i<=12;i++){
-    const sel = document.getElementById('sel'+i);
-    if(sel.value === RESPUESTAS[i]){
-      aciertos++;
-      sel.classList.add('correct'); sel.classList.remove('wrong');
-    } else {
-      sel.classList.add('wrong'); sel.classList.remove('correct');
-    }
-  }
-  const r = document.getElementById('result');
-  r.style.display = 'block';
-  document.getElementById('scoreText').textContent = `¡Acertaste ${aciertos} de 12! 🎉`;
-  document.getElementById('scoreMsg').textContent = aciertos===12 ? '¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑' : aciertos>=8 ? '¡Muy bien! Casi los conoces a todos' : aciertos>=4 ? 'Algo conoces... pero te falta 😅' : '¿Seguro trabajas aquí? 😂';
+  let aciertos=0;
+  for(let i=1;i<=12;i++){ const sel=document.getElementById('sel'+i); if(sel.value===RESPUESTAS[i]){aciertos++; sel.classList.add('correct'); sel.classList.remove('wrong');} else {sel.classList.add('wrong'); sel.classList.remove('correct');} }
+  const r=document.getElementById('result'); r.style.display='block';
+  document.getElementById('scoreText').textContent=`¡Acertaste ${aciertos} de 12! 🎉`;
+  document.getElementById('scoreMsg').textContent=aciertos===12?'¡ERES EL MEJOR DETECTIVE DE BEBÉS! 👑':aciertos>=8?'¡Muy bien! Casi los conoces a todos':aciertos>=4?'Algo conoces... pero te falta 😅':'¿Seguro trabajas aquí? 😂';
   r.scrollIntoView({behavior:'smooth'});
 }
 </script>
