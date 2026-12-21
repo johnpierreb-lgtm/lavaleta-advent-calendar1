@@ -42,17 +42,24 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 .card select.wrong{border-color:#e22b3f;background:#ffecec}
 .test-answer{display:none;background:#FFF3CD;color:#856404;font-size:12px;font-weight:700;padding:6px 8px;margin:8px 10px 0;border-radius:8px}
 .result{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:16px;padding:20px;text-align:center;display:none}
+#gameOverReveal{max-width:1000px;margin:18px auto 0;background:#fff;border-radius:20px;padding:22px 16px;text-align:center;display:none;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#gameOverReveal h2{color:#c91f32;font-size:26px}
+#gameOverReveal p{color:#666;font-size:14px;margin:6px 0 16px}
+#closedBanner{max-width:520px;margin:20px auto;background:#fff;border-radius:24px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4);display:none}
+#closedBanner h2{color:#c91f32;font-size:26px}
+#closedBanner p{color:#666;font-size:14px;line-height:1.5;margin-top:8px}
 #btn{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#00b8c4;color:#fff;border:none;padding:15px 30px;border-radius:50px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.4);cursor:pointer;z-index:10;display:none}
 #midnightModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:20000;overflow-y:auto;padding:20px}
 #midnightModal h2{text-align:center;color:#FFD700;font-size:34px;margin:10px 0}
 #midnightModal p{text-align:center;color:#fff;margin-bottom:18px}
 .reveal-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.reveal-card{background:#fff;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:10px}
+.reveal-card{background:#fff;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,.15);border:2px solid #ffe8a8;cursor:pointer}
 .reveal-card img{width:100%;height:150px;object-fit:cover}
 .reveal-card b{display:block;margin-top:8px;font-size:14px}
-#photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30000;justify-content:center;align-items:center;padding:20px}
-#photoModal img{max-width:92vw;max-height:82vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoomIn .3s ease}
+#photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30000;justify-content:center;align-items:center;padding:20px;flex-direction:column}
+#photoModal img{max-width:92vw;max-height:72vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoomIn .3s ease}
 @keyframes zoomIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+#photoName{margin-top:14px;background:#FFD700;color:#000;font-weight:800;font-size:20px;padding:8px 22px;border-radius:30px;display:none}
 #photoClose{position:absolute;top:12px;right:22px;font-size:52px;color:#fff;cursor:pointer;line-height:1}
 #photoHint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
 @media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:110px}h1{font-size:38px}}
@@ -70,11 +77,18 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <span class="emoji">👶🎅🎄</span>
   <h1>GUESS<br>THE BABY!</h1>
   <p class="subtitle"><span>✨ ¿Quién es quién? ✨</span></p>
-  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">2 minutos • Solo 1 intento • A las 00:00 se revelan todos</p>
+  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">Juego terminado • Ya no se puede jugar</p>
   <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
 </div>
 
-<div id="startScreen">
+<!-- ✅ JUEGO CERRADO - nadie puede jugar -->
+<div id="closedBanner">
+  <h2>🎄 JUEGO TERMINADO 🎄</h2>
+  <p>El juego ya terminó.<br>¡Gracias a todos por jugar! ❤️<br><br>Abajo están todos los bebés con su nombre.<br>Toca una foto para verla en grande.</p>
+  <button onclick="sonarCancionRevelacion()" style="margin-top:16px;background:#c91f32;color:#fff;border:none;padding:12px 22px;border-radius:30px;font-weight:800;cursor:pointer">🎵 Sonar Somewhere In My Memory</button>
+</div>
+
+<div id="startScreen" style="display:none">
   <h2>🎮 ¡A jugar!</h2>
   <p style="color:#666;font-size:14px;line-height:1.5">Solo puedes jugar <b>1 vez</b>. Si sales, puedes continuar con el tiempo que te quedaba.</p>
   <input id="playerName" placeholder="Ej: John Barandiaran" list="listaNombres">
@@ -88,6 +102,14 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 <div id="timerBox"><div class="row"><span>👤 Jugando: <span id="currentPlayer"></span></span><span id="timer">⏰ 02:00</span></div><div class="bar"><div id="barFill"></div></div></div>
 <div class="grid" id="grid"></div>
 <div class="result" id="result"><h2 id="scoreText"></h2><p id="scoreMsg" style="margin-top:6px;color:#666"></p><button onclick="location.reload()" style="margin-top:14px;background:#c91f32;color:#fff;border:none;padding:12px 22px;border-radius:20px;font-weight:800;cursor:pointer">🔄 Volver</button></div>
+
+<div id="gameOverReveal">
+  <h2>🎄 ¡Estos eran los bebés! 🎄</h2>
+  <p>❤️ Gracias por participar<br>🎵 Somewhere In My Memory - John Williams</p>
+  <div class="reveal-grid" id="gameOverGrid"></div>
+  <p style="margin-top:14px;color:#999;font-size:12px">Toca una foto para verla en grande con el nombre</p>
+</div>
+
 <button id="btn" onclick="verificar(false)">✨ Ver mi puntaje</button>
 
 <div id="midnightModal">
@@ -100,15 +122,17 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 <div id="photoModal">
   <span id="photoClose" onclick="cerrarFoto()">&times;</span>
   <img id="photoBig" src="">
-  <div id="photoHint">Pulsa ESC o toca fuera para cerrar • El tiempo sigue corriendo</div>
+  <div id="photoName"></div>
+  <div id="photoHint">Pulsa ESC o toca fuera para cerrar</div>
 </div>
 
 <script>
 const MODO_TEST = false;
+// ✅ JUEGO CERRADO - poner en false si algún día quieres reabrirlo
+const JUEGO_CERRADO = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 fetch(SCRIPT_URL + '?action=initBaby&concurso=dia20&t=' + Date.now()).catch(()=>{});
 const REALES = ["Alexandra Castillo","Carla Enriquez","Gabriela Martinez","Jennifer Castillo","John Barandiaran","Luis Garcia","Nayely Caballero","Nicole Ramos","Patrick Ruiz","Roisa Villanueva","Rosario Gomez","Sandra Marca"];
-// ✅ SOLO 5 NOMBRES PARA DESPISTAR - ninguno es bebé real
 const DISTRACTORES = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel"];
 const TODOS = [...REALES, ...DISTRACTORES];
 const PARTICIPANTES = ["Andrea Aliaga","Anggelo Arrestigue","Flavia Maza","Pool Guevara","Lucero Pimentel","Alexis Guevara","Luis García","Fernanda Peña","Nicole Ramos","Luis Bendezu","Antony Torres","Briggite Castillo","Anahi Roa","Brenda Urrea","Carlos Gonzales","Claudia Jurado","Cristian Peña","Harol Liñan","Leylla Zelayaran","Milagros Gonzales","Paola Alva","Pisciel Vargas","Richard Galindo","Robert Caycho","Xiomara Ramirez","Gustavo Maza","Jesus Camacho","Lesly Garcia","Luanda Gonzales","Claudia Carhuatanta","Diego Renato Fiestas","Gianfranco Levano","Carlos Toro","Manuel Sandoval","Alessandro Canto","Angela Garay","Luis Otalora","Estephano Ramos","Cristina Coaguila","Sleyther Valladares","Melany Martinez","Jorge Luis Merino","Camila Flores","Arianna Ramirez","Gabriela Quispe","Jeshua Sotomayor","Coraima Chuquillanqui","Diana Rojas","Franco Landers","Joel Villanueva","Alvaro Puicán","Allison Castillo","Facundo Carrasco","Davianno Vivar","Vanessa López","Alvin Timana","Alejandro Lengua","Dani Paolo Marcilla","Maria del Pilar García","Martin Robles","Diego Guichard","Alejandra Ccorisapra","Alberth Zelayaran","Giuseppe Ciurlizza","Cindy Armas","Gabriela Fiestas","Itamar Lopez","Estefania Roig","Ervin Marinas","Daniel Espejo","Roberto Gavelan","Gabriella Larsson","Linda López","Katherine Yepes","Fabiola Flores","Vanessa Hoyos","Cecilia Urbina","Nadia Laya","Maria Zevallos","Carlos Caro","Mafer Bezada","Gabriela Martinez","Stefanie Sanchez","Alonso Barandiaran","John Barandiaran","Sandra Marca","Tania Caycho","Enrique Checa","Diego Almario","Diego Pashanace","Pamela Chauca","Piero Berrocal","Kassandra Ruiz","Carla Enriquez","Fiorella Vasquez","Rosario Gomez","Brayan Tello","Josue Livia","Jhon Santos","Victor Cardenas","Sayra Cabrera","Patrick Ruiz","Ivette Cornejo","Jairo Bravo","Ximena Villanueva","Alexandra Castillo","Melissa Huamaní","Alessandro Flores","Jean Pierre Mogollon","Nayely Caballero","Eduardo Gallegos","Angel Vergara","Roisa Villanueva"];
@@ -123,11 +147,39 @@ function launchFireworks(){ const colors=['#FFD700','#FF3333','#00FF88','#FFFFFF
 const bgMusic=document.getElementById('bgMusic'); const finalMusic=document.getElementById('finalMusic'); const musicBtn=document.getElementById('musicBtn');
 let musicPlaying=false; bgMusic.volume=0.35; finalMusic.volume=0.4;
 function updateBtn(){ musicBtn.textContent=musicPlaying?'🔊':'🔇'; }
-musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await bgMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
-function abrirFoto(src){ document.getElementById('photoBig').src = src; document.getElementById('photoModal').style.display = 'flex'; document.body.style.overflow = 'hidden'; }
-function cerrarFoto(){ document.getElementById('photoModal').style.display = 'none'; document.getElementById('photoBig').src = ''; document.body.style.overflow = ''; }
+musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await finalMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
+function sonarCancionRevelacion(){
+  try{ bgMusic.pause(); finalMusic.currentTime = 0; finalMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{}); }catch(e){}
+}
+function abrirFoto(src, nombre){
+  document.getElementById('photoBig').src = src;
+  const nameEl = document.getElementById('photoName');
+  if(nombre){ nameEl.textContent = '👶 ' + nombre; nameEl.style.display = 'block'; }
+  else { nameEl.style.display = 'none'; }
+  document.getElementById('photoModal').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  if(nombre){ sonarCancionRevelacion(); }
+}
+function cerrarFoto(){ document.getElementById('photoModal').style.display = 'none'; document.getElementById('photoBig').src = ''; document.getElementById('photoName').style.display='none'; document.body.style.overflow = ''; }
 document.getElementById('photoModal').addEventListener('click', function(e){ if(e.target === this) cerrarFoto(); });
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ const fotoAbierta = document.getElementById('photoModal').style.display === 'flex'; if(fotoAbierta){ cerrarFoto(); return; } const midnightAbierta = document.getElementById('midnightModal').style.display === 'block'; if(midnightAbierta){ cerrarMedianoche(); } } });
+function construirReveal(gridId){
+  const rg=document.getElementById(gridId); rg.innerHTML='';
+  REALES.forEach((nombre, idx)=>{
+    const d=document.createElement('div'); d.className='reveal-card';
+    d.innerHTML=`<img id="${gridId}-${idx}"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
+    rg.appendChild(d);
+    const img=document.getElementById(gridId+'-'+idx);
+    img.addEventListener('click', ()=> abrirFoto(img.src, nombre));
+    const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
+    let pos=0; img.onerror=()=>{ pos++; if(pos<intentos.length) img.src=encodeURI(intentos[pos]); };
+    img.src=encodeURI(intentos[0]);
+  });
+}
+function mostrarRevelacionJuego(){
+  construirReveal('gameOverGrid');
+  document.getElementById('gameOverReveal').style.display='block';
+}
 for(let i=1;i<=12;i++){
   const nombre=REALES[i-1];
   const div=document.createElement('div'); div.className='card';
@@ -151,6 +203,7 @@ async function guardarEnSheet(payload){
 function getSelecciones(){ const s={}; for(let i=1;i<=12;i++) s[i]=document.getElementById('sel'+i).value; return s; }
 let guardando=false;
 function guardarProgresoSheet(){
+  if(JUEGO_CERRADO) return;
   if(!jugador || juegoTerminado) return;
   if(guardando) return; guardando=true;
   setTimeout(()=>{ guardando=false; }, 2000);
@@ -159,6 +212,8 @@ function guardarProgresoSheet(){
 let tiempoRestante=120, timerInterval=null, jugador="", jugadorKey="", juegoTerminado=false, datosSheet=null;
 const msgEl=document.getElementById('msg');
 async function intentarEntrar(){
+  // ✅ BLOQUEO TOTAL
+  if(JUEGO_CERRADO){ alert('🎄 El juego ya terminó. Ya nadie puede jugar.'); return; }
   const input=document.getElementById('playerName');
   const nombreRaw=input.value.trim();
   if(!nombreRaw){ msgEl.className='error'; msgEl.textContent='⚠️ Escribe tu nombre'; return; }
@@ -187,6 +242,7 @@ async function intentarEntrar(){
   empezarJuego(false, 120, {});
 }
 function continuarJuego(){
+  if(JUEGO_CERRADO){ alert('🎄 El juego ya terminó.'); return; }
   const t = datosSheet && datosSheet.tiempoRestante != null ? Number(datosSheet.tiempoRestante) : 120;
   const sel = datosSheet && datosSheet.selecciones ? datosSheet.selecciones : {};
   empezarJuego(true, t, sel);
@@ -196,8 +252,10 @@ function verMiPuntajeGuardado(){
   const r=document.getElementById('result'); r.style.display='block';
   document.getElementById('scoreText').textContent=`🏆 ${jugador}, tu puntaje fue ${datosSheet.puntos}/12`;
   document.getElementById('scoreMsg').textContent='Ya usaste tu único intento. ¡Gracias por jugar! 🎄';
+  mostrarRevelacionJuego();
 }
 function empezarJuego(esContinuar, tiempoInicial, seleccionesPrevias){
+  if(JUEGO_CERRADO) return;
   tiempoRestante = tiempoInicial;
   juegoTerminado=false;
   document.getElementById('startScreen').style.display='none';
@@ -219,6 +277,7 @@ function actualizarTimerUI(){
   if(tiempoRestante<=20) t.classList.add('urgent'); else t.classList.remove('urgent');
 }
 function verificar(porTiempo){
+  if(JUEGO_CERRADO) return;
   clearInterval(timerInterval); juegoTerminado=true;
   let aciertos=0;
   for(let i=1;i<=12;i++){ const sel=document.getElementById('sel'+i); if(sel.value===RESPUESTAS[i]){ aciertos++; sel.classList.add('correct'); sel.classList.remove('wrong'); } else { sel.classList.add('wrong'); sel.classList.remove('correct'); } sel.disabled=true; }
@@ -229,6 +288,7 @@ function verificar(porTiempo){
   document.getElementById('btn').style.display='none';
   launchFireworks(); setTimeout(launchFireworks,600);
   r.scrollIntoView({behavior:'smooth'});
+  setTimeout(mostrarRevelacionJuego, 800);
 }
 function getPeruNow(){
   const parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Lima',day:'numeric',month:'numeric',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
@@ -244,16 +304,7 @@ function mostrarMedianoche(esTest){
   if(midnightMostrada && !esTest) return;
   if(!esTest && !esMedianocheDia20()) return;
   midnightMostrada=true;
-  const rg=document.getElementById('revealGrid'); rg.innerHTML='';
-  REALES.forEach((nombre, idx)=>{
-    const d=document.createElement('div'); d.className='reveal-card';
-    d.innerHTML=`<img id="rev${idx}" onclick="abrirFoto(this.src)"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
-    rg.appendChild(d);
-    const img=document.getElementById('rev'+idx);
-    const intentos=[nombre+'.jpg', nombre+'.jpeg', nombre+'.JPG', nombre+'.JPEG', nombre+'.png', 'bebes/'+nombre+'.jpg','bebes/'+nombre+'.jpeg'];
-    let pos=0; img.onerror=()=>{ pos++; if(pos<intentos.length) img.src=encodeURI(intentos[pos]); };
-    img.src=encodeURI(intentos[0]);
-  });
+  construirReveal('revealGrid');
   document.getElementById('midnightModal').style.display='block';
   bgMusic.pause(); finalMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
   launchFireworks(); setTimeout(launchFireworks,800); setTimeout(launchFireworks,1600);
@@ -262,6 +313,16 @@ function cerrarMedianoche(){
   document.getElementById('midnightModal').style.display='none';
   finalMusic.pause();
   bgMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
+}
+// ✅ AL CARGAR: si está cerrado, mostrar solo banner + revelación, sin juego
+if(JUEGO_CERRADO){
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('closedBanner').style.display='block';
+  document.getElementById('timerBox').style.display='none';
+  document.getElementById('grid').style.display='none';
+  document.getElementById('btn').style.display='none';
+  mostrarRevelacionJuego();
+  launchFireworks(); setTimeout(launchFireworks,800);
 }
 setInterval(()=>{ if(esMedianocheDia20()){ mostrarMedianoche(false); } },10000);
 (function(){ if(esMedianocheDia20()){ mostrarMedianoche(false); } })();
