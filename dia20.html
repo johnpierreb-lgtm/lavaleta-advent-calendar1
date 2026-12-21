@@ -61,7 +61,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 @keyframes zoomIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 #photoName{margin-top:14px;background:#FFD700;color:#000;font-weight:800;font-size:20px;padding:8px 22px;border-radius:30px;display:none}
 #photoClose{position:absolute;top:12px;right:22px;font-size:52px;color:#fff;cursor:pointer;line-height:1}
-#photoHint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
 @media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:160px}h1{font-size:38px}}
 @media(max-width:420px){.grid,.reveal-grid{grid-template-columns:repeat(2,1fr)}.card img,.reveal-card img{height:150px}}
 </style>
@@ -77,13 +76,12 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <span class="emoji">👶🎅🎄</span>
   <h1>GUESS<br>THE BABY!</h1>
   <p class="subtitle"><span>✨ ¿Quién es quién? ✨</span></p>
-  <p style="color:#ffe8a8;margin-top:8px;font-weight:600;font-size:14px">Juego terminado • Ya no se puede jugar</p>
   <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
 </div>
 
 <div id="closedBanner">
   <h2>🎄 JUEGO TERMINADO 🎄</h2>
-  <p>El juego ya terminó.<br>¡Gracias a todos por jugar! ❤️</p>
+  <p>¡Gracias a todos por jugar! ❤️</p>
 </div>
 
 <div id="startScreen" style="display:none">
@@ -120,7 +118,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <span id="photoClose" onclick="cerrarFoto()">&times;</span>
   <img id="photoBig" src="">
   <div id="photoName"></div>
-  <div id="photoHint">Pulsa ESC o toca fuera para cerrar</div>
 </div>
 
 <script>
@@ -163,8 +160,8 @@ function construirReveal(gridId){
   const rg=document.getElementById(gridId); rg.innerHTML='';
   REALES.forEach((nombre, idx)=>{
     const d=document.createElement('div'); d.className='reveal-card';
-    // ✅ Bebé #1 y todos: foto completa (contain) + nombre + click para agrandar
-    d.innerHTML=`<img id="${gridId}-${idx}" style="object-fit:contain"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
+    // ✅ SIN Bebé # - solo foto completa + nombre
+    d.innerHTML=`<img id="${gridId}-${idx}" style="object-fit:contain"><b>${nombre}</b>`;
     rg.appendChild(d);
     const img=document.getElementById(gridId+'-'+idx);
     img.addEventListener('click', ()=> abrirFoto(img.src, nombre));
