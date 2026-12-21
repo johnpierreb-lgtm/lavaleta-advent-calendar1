@@ -36,7 +36,7 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 #msg.ok{color:#1f8b4c}
 .grid{max-width:1000px;margin:18px auto;display:none;grid-template-columns:repeat(4,1fr);gap:14px}
 .card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,.25);text-align:center;padding-bottom:12px}
-.card img{width:100%;height:170px;object-fit:cover;display:block;cursor:pointer;background:#eee}
+.card img{width:100%;height:200px;object-fit:contain;background:#fff;display:block;cursor:pointer;padding:6px}
 .card select{width:88%;padding:10px;border-radius:10px;border:2px solid #eee;margin-top:10px;font-size:14px;font-weight:600}
 .card select.correct{border-color:#1f8b4c;background:#e8f9ef}
 .card select.wrong{border-color:#e22b3f;background:#ffecec}
@@ -54,16 +54,16 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 #midnightModal p{text-align:center;color:#fff;margin-bottom:18px}
 .reveal-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .reveal-card{background:#fff;border-radius:16px;overflow:hidden;text-align:center;padding-bottom:10px;box-shadow:0 6px 16px rgba(0,0,0,.15);border:2px solid #ffe8a8;cursor:pointer}
-.reveal-card img{width:100%;height:150px;object-fit:cover}
+.reveal-card img{width:100%;height:200px;object-fit:contain;background:#fff;padding:6px}
 .reveal-card b{display:block;margin-top:8px;font-size:14px}
 #photoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:30000;justify-content:center;align-items:center;padding:20px;flex-direction:column}
-#photoModal img{max-width:92vw;max-height:72vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoomIn .3s ease}
+#photoModal img{max-width:92vw;max-height:72vh;object-fit:contain;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:zoomIn .3s ease;background:#fff}
 @keyframes zoomIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 #photoName{margin-top:14px;background:#FFD700;color:#000;font-weight:800;font-size:20px;padding:8px 22px;border-radius:30px;display:none}
 #photoClose{position:absolute;top:12px;right:22px;font-size:52px;color:#fff;cursor:pointer;line-height:1}
 #photoHint{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#ccc;font-size:13px}
-@media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:110px}h1{font-size:38px}}
-@media(max-width:420px){.grid,.reveal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.grid,.reveal-grid{grid-template-columns:repeat(3,1fr);gap:8px}.card img,.reveal-card img{height:160px}h1{font-size:38px}}
+@media(max-width:420px){.grid,.reveal-grid{grid-template-columns:repeat(2,1fr)}.card img,.reveal-card img{height:150px}}
 </style>
 </head>
 <body>
@@ -81,11 +81,9 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
   <button id="testMidnightBtn" onclick="mostrarMedianoche(true)" style="display:none;margin:10px auto;background:#FFD700;border:none;padding:8px 16px;border-radius:20px;font-weight:800;cursor:pointer">🧪 TEST: Simular medianoche</button>
 </div>
 
-<!-- ✅ JUEGO CERRADO - nadie puede jugar -->
 <div id="closedBanner">
   <h2>🎄 JUEGO TERMINADO 🎄</h2>
-  <p>El juego ya terminó.<br>¡Gracias a todos por jugar! ❤️<br><br>Abajo están todos los bebés con su nombre.<br>Toca una foto para verla en grande.</p>
-  <button onclick="sonarCancionRevelacion()" style="margin-top:16px;background:#c91f32;color:#fff;border:none;padding:12px 22px;border-radius:30px;font-weight:800;cursor:pointer">🎵 Sonar Somewhere In My Memory</button>
+  <p>El juego ya terminó.<br>¡Gracias a todos por jugar! ❤️</p>
 </div>
 
 <div id="startScreen" style="display:none">
@@ -105,16 +103,15 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 
 <div id="gameOverReveal">
   <h2>🎄 ¡Estos eran los bebés! 🎄</h2>
-  <p>❤️ Gracias por participar<br>🎵 Somewhere In My Memory - John Williams</p>
+  <p>❤️ Gracias por participar</p>
   <div class="reveal-grid" id="gameOverGrid"></div>
-  <p style="margin-top:14px;color:#999;font-size:12px">Toca una foto para verla en grande con el nombre</p>
 </div>
 
 <button id="btn" onclick="verificar(false)">✨ Ver mi puntaje</button>
 
 <div id="midnightModal">
   <h2>🎄 ¡REVELACIÓN! 🎄</h2>
-  <p>¡Ya son las 12! Estos eran nuestros bebés ❤️<br>🎵 Somewhere In My Memory</p>
+  <p>¡Ya son las 12! Estos eran nuestros bebés ❤️</p>
   <div class="reveal-grid" id="revealGrid"></div>
   <button onclick="cerrarMedianoche()" style="display:block;margin:20px auto;background:#00b8c4;color:#fff;border:none;padding:14px 30px;border-radius:30px;font-weight:800;font-size:16px;cursor:pointer">Cerrar</button>
 </div>
@@ -128,7 +125,6 @@ h1{font-size:52px;line-height:.95;font-weight:900;background:linear-gradient(90d
 
 <script>
 const MODO_TEST = false;
-// ✅ JUEGO CERRADO - poner en false si algún día quieres reabrirlo
 const JUEGO_CERRADO = true;
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
 fetch(SCRIPT_URL + '?action=initBaby&concurso=dia20&t=' + Date.now()).catch(()=>{});
@@ -167,7 +163,8 @@ function construirReveal(gridId){
   const rg=document.getElementById(gridId); rg.innerHTML='';
   REALES.forEach((nombre, idx)=>{
     const d=document.createElement('div'); d.className='reveal-card';
-    d.innerHTML=`<img id="${gridId}-${idx}"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
+    // ✅ Bebé #1 y todos: foto completa (contain) + nombre + click para agrandar
+    d.innerHTML=`<img id="${gridId}-${idx}" style="object-fit:contain"><b>${nombre}</b><span style="font-size:12px;color:#888">Bebé #${idx+1}</span>`;
     rg.appendChild(d);
     const img=document.getElementById(gridId+'-'+idx);
     img.addEventListener('click', ()=> abrirFoto(img.src, nombre));
@@ -212,7 +209,6 @@ function guardarProgresoSheet(){
 let tiempoRestante=120, timerInterval=null, jugador="", jugadorKey="", juegoTerminado=false, datosSheet=null;
 const msgEl=document.getElementById('msg');
 async function intentarEntrar(){
-  // ✅ BLOQUEO TOTAL
   if(JUEGO_CERRADO){ alert('🎄 El juego ya terminó. Ya nadie puede jugar.'); return; }
   const input=document.getElementById('playerName');
   const nombreRaw=input.value.trim();
@@ -314,7 +310,6 @@ function cerrarMedianoche(){
   finalMusic.pause();
   bgMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{});
 }
-// ✅ AL CARGAR: si está cerrado, mostrar solo banner + revelación, sin juego
 if(JUEGO_CERRADO){
   document.getElementById('startScreen').style.display='none';
   document.getElementById('closedBanner').style.display='block';
