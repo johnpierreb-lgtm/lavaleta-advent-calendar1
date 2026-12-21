@@ -140,10 +140,18 @@ function launchFireworks(){ const colors=['#FFD700','#FF3333','#00FF88','#FFFFFF
 const bgMusic=document.getElementById('bgMusic'); const finalMusic=document.getElementById('finalMusic'); const musicBtn=document.getElementById('musicBtn');
 let musicPlaying=false; bgMusic.volume=0.35; finalMusic.volume=0.4;
 function updateBtn(){ musicBtn.textContent=musicPlaying?'🔊':'🔇'; }
-musicBtn.addEventListener('click', async()=>{ if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await finalMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
+musicBtn.addEventListener('click', async(e)=>{ e.stopPropagation(); if(musicPlaying){ bgMusic.pause(); finalMusic.pause(); musicPlaying=false; } else { try{ await finalMusic.play(); musicPlaying=true; }catch(e){} } updateBtn(); });
 function sonarCancionRevelacion(){
-  try{ bgMusic.pause(); finalMusic.currentTime = 0; finalMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{}); }catch(e){}
+  try{ bgMusic.pause(); finalMusic.play().then(()=>{ musicPlaying=true; updateBtn(); }).catch(()=>{}); }catch(e){}
 }
+// ✅ NUEVO: Música al hacer click / tocar en cualquier lado
+function activarMusicaEnCualquierClick(e){
+  if(e.target.closest && e.target.closest('#musicBtn')) return; // el botón tiene su propio control
+  if(musicPlaying) return;
+  sonarCancionRevelacion();
+}
+document.addEventListener('click', activarMusicaEnCualquierClick);
+document.addEventListener('touchstart', activarMusicaEnCualquierClick, {passive:true});
 function abrirFoto(src, nombre){
   document.getElementById('photoBig').src = src;
   const nameEl = document.getElementById('photoName');
@@ -160,7 +168,6 @@ function construirReveal(gridId){
   const rg=document.getElementById(gridId); rg.innerHTML='';
   REALES.forEach((nombre, idx)=>{
     const d=document.createElement('div'); d.className='reveal-card';
-    // ✅ SIN Bebé # - solo foto completa + nombre
     d.innerHTML=`<img id="${gridId}-${idx}" style="object-fit:contain"><b>${nombre}</b>`;
     rg.appendChild(d);
     const img=document.getElementById(gridId+'-'+idx);
