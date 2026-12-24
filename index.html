@@ -62,7 +62,7 @@ body { background: #c91f32; overflow-x: hidden; }
 </head>
 <body>
 <div class="test-badge" id="testBadge" style="display:none">🧪 MODO TEST</div>
-<audio id="bgMusic"><source id="musicSource" src="" type="audio/mpeg"></audio>
+<audio id="bgMusic" preload="auto"></audio>
 <button id="musicBtn">🔇</button>
 <div class="calendar-container"><img src="Cover.png" class="cover" id="coverImage"><div class="doors" id="doors"></div></div>
 <div class="modal" id="modal"><span class="close" id="closeBtn">&times;</span><div style="text-align:center; width:100%; max-width:900px"><a id="modalLink" href="#"><img id="modalImage"></a><button id="openChallengeBtn" class="open-challenge-btn">✨ Comparte tu experiencia</button></div></div>
@@ -107,22 +107,24 @@ const PLAYLIST = [
   { title: 'Rockin Around the Christmas Tree - Brenda Lee', file: 'Rockin Around the Christmas Tree - Brenda Lee.mp3' },
   { title: 'Somewhere in My Memory - John Williams', file: 'Somewhere in My Memory - John Williams.mp3' }
 ];
-let currentSong = Math.floor(Math.random() * PLAYLIST.length);
-let errorCount = 0;
 const music = document.getElementById('bgMusic');
-const musicSource = document.getElementById('musicSource');
 const musicBtn = document.getElementById('musicBtn');
-let musicPlaying = false; let musicStarted = false; music.volume = 0.25;
+let currentSong = Math.floor(Math.random() * PLAYLIST.length);
+let musicPlaying = false;
+let musicStarted = false;
+let failedSongs = new Set();
+music.volume = 0.25;
 function updateMusicButton(){ musicBtn.textContent = musicPlaying ? '🔊' : '🔇'; }
-function pickRandomSong(){ let next; do { next = Math.floor(Math.random() * PLAYLIST.length); } while (next === currentSong && PLAYLIST.length > 1); return next; }
-function loadSong(index, autoplay){ currentSong = index; musicSource.src = PLAYLIST[currentSong].file; music.load(); console.log('🎵 Ahora suena:', PLAYLIST[currentSong].title); if(autoplay){ music.play().then(()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); errorCount=0; }).catch(()=>{}); } }
+function pickRandomSong(){ const available = PLAYLIST.map((_,i)=>i).filter(i => i !== currentSong && !failedSongs.has(i)); if(!available.length) return currentSong; return available[Math.floor(Math.random() * available.length)]; }
+function loadSong(index, autoplay){ currentSong = index; music.src = encodeURI(PLAYLIST[currentSong].file); music.load(); console.log('🎵 Ahora suena:', PLAYLIST[currentSong].title); if(autoplay){ music.play().then(()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); }).catch(err => console.log('No se pudo reproducir:', err)); } }
 loadSong(currentSong, false);
-async function startMusic(){ if(musicStarted) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){} }
-musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(err){} } });
+async function startMusic(){ if(musicStarted && musicPlaying) return; try{ await music.play(); musicStarted=true; musicPlaying=true; updateMusicButton(); }catch(e){ console.log('Error al reproducir:', e); } }
+document.addEventListener('click', function firstClick(){ if(!musicStarted) startMusic(); document.removeEventListener('click', firstClick); });
+musicBtn.addEventListener('click', async (e)=>{ e.stopPropagation(); if(musicPlaying){ music.pause(); musicPlaying=false; updateMusicButton(); } else { await startMusic(); } });
 music.addEventListener('ended', ()=>{ loadSong(pickRandomSong(), true); });
 music.addEventListener('play', ()=>{ musicPlaying=true; musicStarted=true; updateMusicButton(); });
 music.addEventListener('pause', ()=>{ musicPlaying=false; updateMusicButton(); });
-music.addEventListener('error', ()=>{ console.log('No se encontró:', PLAYLIST[currentSong].file); errorCount++; if(errorCount > PLAYLIST.length){ errorCount=0; return; } loadSong(pickRandomSong(), musicPlaying); });
+music.addEventListener('error', ()=>{ console.log('❌ No se encontró:', PLAYLIST[currentSong].file); failedSongs.add(currentSong); if(failedSongs.size >= PLAYLIST.length){ console.log('❌ No se encontró ninguna canción. Revisa que los MP3 estén en la misma carpeta que el index.'); return; } loadSong(pickRandomSong(), musicStarted); });
 updateMusicButton();
 const bell = new Audio('https://actions.google.com/sounds/v1/alarms/jingle_bells.ogg'); bell.volume=0.6;
 function playFireworksSound(){ const s=new Audio("Fuegos - artificiales.mp3"); s.volume=0.8; s.play().catch(()=>{}); }
