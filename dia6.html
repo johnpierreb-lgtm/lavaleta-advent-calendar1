@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concurso Día 6 - La Valeta</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
+.game{width:100%;max-width:480px;background:#fff;color:#111;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;z-index:2}
+.header{background:#0F1E3D;color:#fff;padding:18px;text-align:center;border-bottom:4px solid #C1272D;position:relative;overflow:hidden}
+.header h1{margin:0;font-size:20px;color:#fff}
+.header h1 span{color:#2EB872}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9;color:#DCEBF5}
+.screen{padding:20px;display:none}
+.screen.active{display:block}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;font-size:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;margin-top:12px}
+.btn-red{background:#C1272D;color:#fff}
+.btn-white{background:#fff;color:#0F1E3D;border:1px solid #ddd}
+.btn-green{background:#1E7A4C;color:#fff}
+.btn-musica{background:#0F1E3D;color:#fff;padding:10px 14px;border-radius:20px;font-size:13px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.3);margin-top:10px}
+.timer{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:12px 0}
+.timer-bar{height:100%;width:100%;background:#C1272D;transition:width 0.1s linear}
+.score-box{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;color:#0F1E3D}
+.leader{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.leader b{color:#C1272D}
+.leader.top1{background:#FFF0F0;border:2px solid #C1272D;border-radius:12px;margin-bottom:8px}
+.leader.top2{background:#F0F8F4;border:1px solid #1E7A4C;border-radius:12px;margin-bottom:8px}
+.leader.top3{background:#F8F8F8;border:1px solid #999;border-radius:12px;margin-bottom:8px}
+.badge{font-size:20px}
+.countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
+.snowflake{position:fixed;top:-20px;color:#fff;font-size:18px;opacity:.9;pointer-events:none;z-index:1;animation:caer linear infinite;will-change:transform}
+@keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+.snow-header{position:absolute;top:0;left:0;right:0;font-size:14px;letter-spacing:8px;opacity:.35;color:#fff;white-space:nowrap;overflow:hidden}
+.emoji-big{font-size:42px;text-align:center;letter-spacing:6px;margin:15px 0;line-height:1.4;background:#F2F6FC;padding:20px;border-radius:16px}
+.timer-text{text-align:center;font-weight:800;color:#C1272D;font-size:16px;margin-top:5px}
+.feedback{text-align:center;font-weight:800;margin-top:10px;min-height:22px}
+.live-dot{display:inline-block;width:10px;height:10px;background:#1E7A4C;border-radius:50%;margin-right:5px;animation:parpadeo 1s infinite}
+@keyframes parpadeo{0%,100%{opacity:1}50%{opacity:.3}}
+.aviso-continuar{background:#E8F5E9;border:1px solid #1E7A4C;padding:12px;border-radius:12px;font-size:13px;text-align:center;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<div id="nieve"></div>
+
+<!-- MÚSICA DE FONDO - NO SE MUESTRA EL NOMBRE -->
+<audio id="musicaFondo" loop preload="auto">
+  <source src="SOUNDTRACK EEG TROMPETAS DE SUSPENSO.mp3" type="audio/mpeg">
+</audio>
+
+<div class="game">
+  <div class="header">
+    <div class="snow-header">❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄ ❄</div>
+    <h1>🎄 DÍA 6 - <span>ADIVINA LA PELÍCULA</span> 🎄</h1>
+    <p>❄️ La Valeta • Advent Calendar • Solo 6 de Diciembre - Hasta las 11:59 PM ❄️</p>
+    <button class="btn-musica" id="btnMusica">🔊 Música: ON</button>
+  </div>
+  <div class="countdown" id="countdown">Cargando...</div>
+  <div class="screen active" id="s1">
+    <div id="bloqueoHora" style="display:none;text-align:center">
+      <h2 id="tituloBloqueo">⏰ ¡Concurso Terminado!</h2>
+      <p style="color:#666" id="textoBloqueo"></p>
+    </div>
+    <div id="formInicio">
+      <h3>🎬 ¡Adivina con Emojis!</h3>
+      <p style="color:#666;font-size:14px">❄️ Mira los emojis y <b>escribe</b> qué película es. Solo 1 intento. Tienes <b>40 segundos por película</b>. Cada correcta vale 20 pts.</p>
+      <input id="nombre" placeholder="Ej: Juan Perez">
+      <button class="btn btn-red" id="btnStart">🎮 EMPEZAR CONCURSO</button>
+
+      <div class="aviso-continuar" id="avisoContinuar">
+        <b>👋 ¡Tienes un juego sin terminar!</b><br>
+        <span id="textoContinuar"></span><br>
+        <button class="btn btn-green" id="btnContinuar" style="margin-top:10px">▶️ CONTINUAR DONDE ME QUEDÉ</button>
+      </div>
+
+      <p id="msg1" style="color:#C1272D;font-weight:700;text-align:center;margin-top:10px"></p>
+      <!-- BOTON BORRAR BLOQUEO ELIMINADO -->
+    </div>
+    <div id="ranking" style="margin-top:20px">
+      <h3 style="text-align:center;margin-bottom:10px"><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
+      <div id="ganadoresFull" style="text-align:center;color:#888;font-size:13px;padding:15px;background:#F2F6FC;border-radius:12px">Cargando ranking...</div>
+    </div>
+  </div>
+  <div class="screen" id="s2">
+    <div class="score-box"><span id="qNum">1/5</span><span id="score">0 pts</span></div>
+    <div class="timer"><div class="timer-bar" id="timerBar"></div></div>
+    <div class="timer-text" id="timerText">40s</div>
+    <h3 style="text-align:center">¿Qué película es? Escríbela</h3>
+    <div class="emoji-big" id="emojiPregunta"></div>
+    <input id="respuestaInput" placeholder="Escribe la película aquí..." autocomplete="off">
+    <button class="btn btn-red" id="btnResponder">✅ RESPONDER Y SIGUIENTE</button>
+    <div class="feedback" id="feedback"></div>
+    <p style="text-align:center;color:#888;font-size:12px;margin-top:10px">⏱️ 40 segundos por película • 20 pts por acierto ❄️</p>
+    <p style="text-align:center;color:#1E7A4C;font-size:12px">💾 Tu avance se guarda solo. Si sales, puedes volver y continuar.</p>
+  </div>
+  <div class="screen" id="s3">
+    <h2 style="text-align:center">🎄 ¡Gracias por jugar! 🎄</h2>
+    <h2 style="text-align:center" id="finalScore">0 pts</h2>
+    <p style="text-align:center;color:#666" id="finalMsg"></p>
+    <p id="msgGuardado" style="text-align:center;color:#1E7A4C;font-weight:800">💾 Guardando tu puntaje...</p>
+    <button class="btn btn-white" onclick="location.reload()">Ver Ranking en Vivo</button>
+    <div style="margin-top:20px">
+      <h3 style="text-align:center"><span class="live-dot"></span>🏆 RANKING EN VIVO</h3>
+      <div id="ganadoresFinal"></div>
+    </div>
+  </div>
+</div>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
+const MODO_TEST = false;
+// Para probar cómo se verá al cerrar, abre el juego con ?ver=cerrado al final de la URL
+// Ej: tu-juego.html?ver=cerrado
+const PARAMS = new URLSearchParams(location.search);
+const SIMULAR_CIERRE = PARAMS.get('ver') === 'cerrado';
+
+// MODO SECRETO PARA PROBAR: agrega ?reset=1 a la URL para borrar tu bloqueo
+if(PARAMS.get('reset') === '1'){
+  localStorage.removeItem('dia6_bloqueado');
+  localStorage.removeItem('dia6_terminado');
+  localStorage.removeItem('dia6_progreso');
+}
+
+// ===== MÚSICA =====
+const musica = document.getElementById('musicaFondo');
+musica.volume = 0.5;
+let musicaActiva = true;
+function actualizarBotonMusica(){
+  document.getElementById('btnMusica').textContent = musicaActiva ? '🔊 Música: ON' : '🔇 Música: OFF';
+}
+document.getElementById('btnMusica').onclick = ()=>{
+  musicaActiva = !musicaActiva;
+  if(musicaActiva){ musica.play().catch(()=>{}); } else { musica.pause(); }
+  actualizarBotonMusica();
+};
+function iniciarMusica(){
+  if(!musicaActiva) return;
+  musica.play().catch(()=>{});
+}
+
+// ===== GUARDAR AVANCE PARA CONTINUAR =====
+function guardarProgreso(){
+  try{
+    localStorage.setItem('dia6_progreso', JSON.stringify({nombre: nombre, idx: idx, score: score}));
+  }catch(e){}
+}
+function leerProgreso(){
+  try{
+    const p = localStorage.getItem('dia6_progreso');
+    return p ? JSON.parse(p) : null;
+  }catch(e){ return null; }
+}
+function limpiarProgreso(){
+  localStorage.removeItem('dia6_progreso');
+}
+function mostrarAvisoContinuar(){
+  const prog = leerProgreso();
+  const terminado = localStorage.getItem('dia6_terminado');
+  if(prog && !terminado && prog.idx < 5){
+    document.getElementById('avisoContinuar').style.display = 'block';
+    document.getElementById('textoContinuar').textContent = prog.nombre + ' • Vas en la pregunta ' + (prog.idx + 1) + ' de 5 • Llevas ' + prog.score + ' pts';
+    document.getElementById('nombre').value = prog.nombre;
+  } else {
+    document.getElementById('avisoContinuar').style.display = 'none';
+  }
+}
+mostrarAvisoContinuar();
+
+async function enviarASheet(payload){
+  try{
+    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+(function(){
+  const cont = document.getElementById('nieve');
+  const copos = ['❄','❅','❆'];
+  for(let i=0;i<15;i++){
+    const s = document.createElement('div');
+    s.className='snowflake';
+    s.textContent = copos[Math.floor(Math.random()*copos.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.fontSize = (10 + Math.random()*12) + 'px';
+    s.style.opacity = (0.4 + Math.random()*0.5);
+    s.style.animationDuration = (6 + Math.random()*6) + 's';
+    s.style.animationDelay = (Math.random()*5) + 's';
+    s.style.willChange = 'transform';
+    cont.appendChild(s);
+  }
+})();
+const PREGUNTAS = [
+  {emoji:"🏠👦😱🎄🕵️‍♂️🕵️‍♂️", correcta:"Mi Pobre Angelito (Home Alone)", aceptadas:["mi pobre angelito","pobre angelito","home alone","solo en casa"], t:40},
+  {emoji:"💚😠🎄🎁🏔️🐶", correcta:"El Grinch", aceptadas:["el grinch","grinch"], t:40},
+  {emoji:"🚂❄️🎅🔔🌙", correcta:"El Expreso Polar", aceptadas:["el expreso polar","expreso polar","the polar express","polar express"], t:40},
+  {emoji:"🎃💀➡️🎄🎅", correcta:"El Extraño Mundo de Jack", aceptadas:["el extraño mundo de jack","extraño mundo de jack","the nightmare before christmas","nightmare before christmas"], t:40},
+  {emoji:"🎅📜👨‍👦🦌", correcta:"Santa Clausula", aceptadas:["santa clausula","santa claus","the santa clause","santa clause"], t:40},
+];
+function normalizar(txt){ return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g," "); }
+function esCorrecta(respuesta, pregunta){
+  const r = normalizar(respuesta);
+  if(!r) return false;
+  return pregunta.aceptadas.some(a => r === normalizar(a) || r.includes(normalizar(a)) || normalizar(a).includes(r));
+}
+function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Lima'})); }
+function estadoConcurso(){
+  if(SIMULAR_CIERRE) return 'CERRADO';
+  if(MODO_TEST) return 'ABIERTO';
+  const h = horaPeru();
+  const esDia6 = (h.getDate()===6 && h.getMonth()===11);
+  if(esDia6) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,6)) return 'NO_ABRE';
+  return 'CERRADO';
+}
+function actualizarCountdown(){
+  try{
+    const estado = estadoConcurso();
+    const el = document.getElementById('countdown');
+    if(!el) return;
+    if(estado==='ABIERTO'){
+      if(MODO_TEST){ el.textContent = '🧪 MODO TEST - Abierto para probar'; }
+      else { const h = horaPeru(); el.textContent = `⏰ Cierra hoy a las 11:59 PM - Falta ${23-h.getHours()}h ${59-h.getMinutes()}m ${59-h.getSeconds()}s`; }
+      document.getElementById('formInicio').style.display='block';
+      document.getElementById('bloqueoHora').style.display='none';
+    } else if(estado==='NO_ABRE'){
+      el.textContent = '🔒 Abre el 6 de Diciembre - Hasta las 11:59 PM';
+      document.getElementById('formInicio').style.display='none';
+      document.getElementById('bloqueoHora').style.display='block';
+      document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre';
+      document.getElementById('textoBloqueo').textContent='El concurso abre solo el 6 de Diciembre hasta las 11:59 PM.';
+    } else {
+      el.textContent = '⏰ CONCURSO CERRADO - 6 Dic 11:59 PM';
+      document.getElementById('formInicio').style.display='none';
+      document.getElementById('bloqueoHora').style.display='block';
+      document.getElementById('tituloBloqueo').textContent='⏰ ¡Concurso Terminado!';
+      document.getElementById('textoBloqueo').textContent='El concurso cerró el 6 de Diciembre a las 11:59 PM.';
+    }
+  }catch(e){ console.log(e); }
+}
+actualizarCountdown();
+setInterval(actualizarCountdown, 1000);
+let nombre="", idx=0, score=0, timer, yaGuardado=false, yaRespondio=false;
+
+async function empezarJuego(continuar){
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 6 de Diciembre hasta las 11:59 PM'); return; }
+  nombre = document.getElementById('nombre').value.trim();
+  if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
+
+  // Solo se bloquea si YA TERMINÓ, no si quedó a la mitad
+  if(localStorage.getItem('dia6_terminado')){
+    document.getElementById('msg1').textContent='❌ Ya terminaste el juego. Solo 1 vez.';
+    return;
+  }
+
+  document.getElementById('msg1').textContent='Verificando...';
+
+  // Si es continuar, no vuelve a verificar en el Sheet, usa su progreso guardado
+  if(!continuar){
+    try{
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(), 3000);
+      const r = await fetch(SCRIPT_URL + '?concurso=dia6&check='+encodeURIComponent(nombre)+'&t='+Date.now(), {signal: controller.signal});
+      clearTimeout(timeout);
+      const d = await r.json();
+      if(d.existe){ document.getElementById('msg1').textContent='❌ Este nombre ya participó. Solo 1 vez.'; return; }
+      if(d.no_abre || d.cerrado){ document.getElementById('msg1').textContent='⏰ Fuera de horario: Solo 6 Dic hasta 11:59 PM.'; return; }
+    }catch(e){ console.log('Verificación falló, se deja jugar igual'); }
+  }
+
+  document.getElementById('msg1').textContent='¡Vamos!';
+
+  if(continuar){
+    const prog = leerProgreso();
+    if(prog && prog.nombre === nombre){
+      idx = prog.idx;
+      score = prog.score;
+    } else {
+      idx = 0; score = 0;
+    }
+  } else {
+    // Si empieza de nuevo con el mismo nombre y tenía progreso, lo retoma. Si es otro nombre, empieza de 0
+    const prog = leerProgreso();
+    if(prog && prog.nombre === nombre && prog.idx < 5){
+      idx = prog.idx;
+      score = prog.score;
+    } else {
+      idx = 0; score = 0;
+    }
+  }
+
+  // Guardar que empezó, pero sin bloquear todavía
+  localStorage.setItem('dia6_bloqueado', nombre);
+  guardarProgreso();
+  enviarASheet({tipoConcurso:'DIA6_INICIO', nombre:nombre, puntaje:score, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  iniciarMusica();
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.add('active');
+  yaGuardado=false; showQ();
+}
+
+document.getElementById('btnStart').onclick = ()=> empezarJuego(false);
+document.getElementById('btnContinuar').onclick = ()=> empezarJuego(true);
+
+function responder(){
+  if(yaRespondio) return;
+  yaRespondio = true;
+  clearInterval(timer);
+  const p = PREGUNTAS[idx];
+  const valor = document.getElementById('respuestaInput').value;
+  const ok = esCorrecta(valor, p);
+  if(ok){ score+=20; }
+  document.getElementById('feedback').textContent='✅ Respuesta guardada, siguiente...';
+  document.getElementById('feedback').style.color='#0F1E3D';
+  document.getElementById('score').textContent=`${score} pts`;
+  idx++;
+  guardarProgreso();
+  setTimeout(()=>{ showQ(); }, 800);
+}
+document.getElementById('btnResponder').onclick = responder;
+document.getElementById('respuestaInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); responder(); } });
+function showQ(){
+  if(estadoConcurso()!=='ABIERTO'){ alert('⏰ Se acabó el tiempo'); location.reload(); return; }
+  if(idx>=PREGUNTAS.length){ endGame(); return; }
+  const p = PREGUNTAS[idx];
+  yaRespondio = false;
+  document.getElementById('qNum').textContent=`${idx+1}/${PREGUNTAS.length}`;
+  document.getElementById('score').textContent=`${score} pts`;
+  document.getElementById('emojiPregunta').textContent=p.emoji;
+  document.getElementById('respuestaInput').value='';
+  document.getElementById('feedback').textContent='';
+  document.getElementById('respuestaInput').focus();
+  let total=p.t; let left=total;
+  document.getElementById('timerBar').style.width='100%';
+  document.getElementById('timerText').textContent = left + 's';
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    left--; 
+    document.getElementById('timerBar').style.width=(left/total*100)+'%';
+    document.getElementById('timerText').textContent = left + 's';
+    if(left<=0){
+      clearInterval(timer);
+      if(!yaRespondio){
+        yaRespondio=true;
+        document.getElementById('feedback').textContent='⏰ Tiempo agotado, siguiente...';
+        document.getElementById('feedback').style.color='#C1272D';
+        idx++;
+        guardarProgreso();
+        setTimeout(()=>{ showQ(); }, 800);
+      }
+    }
+  },1000);
+}
+function endGame(){
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s3').classList.add('active');
+  document.getElementById('finalScore').textContent=`${score} / 100 pts`;
+  document.getElementById('finalMsg').textContent= score===100 ? '¡PERFECTO! 🎅' : score>=60 ? '¡Muy bien! 🎄' : score>=40 ? '¡Buen intento! ❄️' : '¡Gracias por participar! ⛄';
+  // AHORA SÍ se bloquea, porque ya terminó
+  localStorage.setItem('dia6_terminado', nombre);
+  limpiarProgreso();
+  if(!yaGuardado){
+    yaGuardado = true;
+    enviarASheet({tipoConcurso:'DIA6_ACTUALIZAR', nombre:nombre, puntaje:score, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+    document.getElementById('msgGuardado').textContent = `✅ Puntaje guardado automáticamente: ${score} pts`;
+  }
+  loadRanking();
+}
+async function loadRanking(){
+  try{
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 4000);
+    const r=await fetch(SCRIPT_URL+'?concurso=dia6&t='+Date.now(), {signal: controller.signal});
+    clearTimeout(timeout);
+    let data=await r.json(); if(data.data) data=data.data;
+    if(!Array.isArray(data)) return;
+    const todos = data.filter(x=>x.nombre||x.Nombre).sort((a,b)=>(b.puntaje ?? b.Puntaje ?? 0)-(a.puntaje ?? a.Puntaje ?? 0));
+    const medallas=['🥇','🥈','🥉'];
+    let html = '';
+    if(todos.length===0){
+      html = '<div style="text-align:center;color:#888;font-size:13px;padding:15px">Aún no hay participantes. ¡Sé la primera persona en el ranking! 🎄</div>';
+    } else {
+      html = todos.map((x,i)=>{
+        const cls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+        const medalla = i<3 ? medallas[i] : `${i+1}.`;
+        const estado = (x.estado||x.Estado)==='JUGANDO' ? ' • jugando...' : '';
+        return `<div class="leader ${cls}"><span><span class="badge">${medalla}</span> ${x.nombre||x.Nombre}${estado}</span><b>${x.puntaje ?? x.Puntaje ?? 0} pts</b></div>`;
+      }).join('') + `<p style="text-align:center;color:#888;font-size:12px;margin-top:10px">Total participantes: ${todos.length} • Se actualiza solo</p>`;
+    }
+    const elInicio = document.getElementById('ganadoresFull');
+    const elFinal = document.getElementById('ganadoresFinal');
+    if(elInicio) elInicio.innerHTML = html;
+    if(elFinal) elFinal.innerHTML = html;
+  }catch(e){}
+}
+loadRanking();
+setInterval(()=>loadRanking(), 10000);
+</script>
+</body>
+</html>
